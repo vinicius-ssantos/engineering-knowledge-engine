@@ -1,0 +1,3 @@
+# Threat model
+
+Assets: private source, metadata, embeddings, identity and evidence. Threats: cross-tenant disclosure, stale/revoked content, secret ingestion, malicious repository instructions, unbounded resource use and unauthorized egress. Controls: explicit repository allowlist, immutable snapshots, reject symlinks and untracked files, secret scanning before embedding, deny-by-default caller scope before search and before delivery, deletion/invalidation tests, bounded chunks/results, audit without raw sensitive text, treat retrieved content as untrusted data. Fail closed on unknown authorization or freshness. Never use retrieval output to grant permissions. Production disabled pending negative tests.
