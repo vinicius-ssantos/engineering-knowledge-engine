@@ -1,5 +1,5 @@
-# ADR 0002 — Local resource strategy
+# ADR 0002 — Estratégia de recursos locais
 
-Status: Proposed
+Estado: Proposta.
 
-Use native Ollama with qwen3-embedding:0.6b first; evaluate 4B only if justified. PostgreSQL + pgvector (1024 dimensions), full-text search, RRF, Flyway, JGit, Testcontainers. Prefer Java 25 aligned with platform; verify installed JDK and compatible stable Spring Boot/Spring AI BOM before implementation. Start with 1 worker, 4 GiB incremental host RAM budget and measured VRAM. Pause ingestion under pressure. Never prune shared Docker resources automatically. No generative model required.
+Ollama nativo com qwen3-embedding:0.6b inicialmente; 4B somente se justificado. PostgreSQL + pgvector (1.024 dimensões propostas), busca textual, RRF, Flyway, JGit e Testcontainers. Java 25 alinhado à plataforma. Spring Boot 4.2.0 e Spring AI 2.1.0 como candidatos GA, conforme anúncio oficial de 20/11/2026: https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now/. Confirmar BOM por build e dimensões por execução. Um worker, orçamento adicional de 4 GiB de RAM, VRAM medida. Pausar ingestão sob pressão. Nunca limpar Docker compartilhado automaticamente. Sem LLM generativo obrigatório.

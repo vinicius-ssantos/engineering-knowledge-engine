@@ -1,11 +1,11 @@
 # Roadmap
 
-- KE-M0: foundation, pinned corpus, benchmark protocol, threat model and resource preflight.
-- KE-M1: lexical baseline and Spring AI/Ollama embedding prototype.
-- KE-M2: versioned incremental indexing, hybrid RRF, provenance and invalidation.
-- KE-M3: bounded context API, authorization and negative security tests.
-- KE-M4: opt-in Repo Research integration and fallback, no new public MCP surface.
-- KE-M5: qualification and GO/NO-GO.
-- KE-M6: optional code, issues and PR ingestion after qualification.
+- KE-M0: fundação, snapshots fixados, protocolo de benchmark, ameaças e recursos.
+- KE-M1: baseline lexical e protótipo Spring AI/Ollama.
+- KE-M2: indexação incremental versionada, RRF híbrido, procedência e invalidação.
+- KE-M3: API de contexto limitada, autorização e testes negativos.
+- KE-M4: integração opt-in com Repo Research e fallback, sem nova superfície MCP pública.
+- KE-M5: qualificação e decisão GO/NO-GO automatizável.
+- KE-M6: ingestão opcional de código, issues e PRs após qualificação.
 
-All milestones start unqualified. Evidence must be attached to the exact revision.
+Todos os milestones começam não qualificados. Evidências devem estar ligadas à revisão exata. Não há gate humano obrigatório.

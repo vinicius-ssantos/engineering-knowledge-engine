@@ -1,0 +1,302 @@
+[
+  {
+    "id": "D01",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0001-central-mcp-gateway.md",
+    "query": "Qual componente é a única superfície MCP pública?"
+  },
+  {
+    "id": "D02",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0002-oauth-for-public-clients.md",
+    "query": "OAuth public client authentication"
+  },
+  {
+    "id": "D03",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0003-internal-token-injection.md",
+    "query": "Como são inseridos tokens internos de serviço?"
+  },
+  {
+    "id": "D04",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0004-tool-aggregation-and-allowlist.md",
+    "query": "tool aggregation explicit allowlist"
+  },
+  {
+    "id": "D05",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0010-rate-limiting-and-abuse-protection.md",
+    "query": "Como limitar abuso de requisições?"
+  },
+  {
+    "id": "D06",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0012-upstream-failure-handling.md",
+    "query": "O que fazer quando um upstream falha?"
+  },
+  {
+    "id": "D07",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0013-tool-naming-and-namespace-convention.md",
+    "query": "tool naming namespace convention"
+  },
+  {
+    "id": "D08",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0017-result-bounding.md",
+    "query": "Como diminuir tamanho dos resultados e gasto de tokens?"
+  },
+  {
+    "id": "D09",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0018-unified-authorization-decision-point.md",
+    "query": "unified authorization decision point"
+  },
+  {
+    "id": "D10",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0019-side-effect-tier-taxonomy.md",
+    "query": "classificação de efeitos colaterais das operações de escrita"
+  },
+  {
+    "id": "D11",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0020-policy-bounded-transparent-autonomy.md",
+    "query": "policy bounded transparent autonomy"
+  },
+  {
+    "id": "D12",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0021-oauth-resource-owner-authentication.md",
+    "query": "Quem autentica o proprietário para consentimento OAuth?"
+  },
+  {
+    "id": "D13",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0022-registered-oauth-clients.md",
+    "query": "client-scoped grants registered OAuth clients"
+  },
+  {
+    "id": "D14",
+    "repo": "mcp-dev-workspace",
+    "path": "docs/adr/0001-java-spring-runtime.md",
+    "query": "Qual runtime Java e Spring foi escolhido?"
+  },
+  {
+    "id": "D15",
+    "repo": "mcp-dev-workspace",
+    "path": "docs/adr/0002-modular-monolith-hexagonal.md",
+    "query": "modular monolith hexagonal architecture"
+  },
+  {
+    "id": "D16",
+    "repo": "mcp-dev-workspace",
+    "path": "docs/adr/0003-workspace-security-boundary.md",
+    "query": "Como delimitar operações de um workspace?"
+  },
+  {
+    "id": "D17",
+    "repo": "mcp-dev-workspace",
+    "path": "docs/adr/0004-typed-task-execution.md",
+    "query": "typed task execution"
+  },
+  {
+    "id": "D18",
+    "repo": "mcp-dev-workspace",
+    "path": "docs/adr/0005-atomic-stale-safe-mutations.md",
+    "query": "Como evitar sobrescrever alterações concorrentes ou obsoletas?"
+  },
+  {
+    "id": "D19",
+    "repo": "mcp-dev-workspace",
+    "path": "docs/adr/0006-git-cli-adapter.md",
+    "query": "git CLI adapter"
+  },
+  {
+    "id": "D20",
+    "repo": "mcp-dev-workspace",
+    "path": "docs/adr/0007-process-lifecycle.md",
+    "query": "Como gerenciar ciclo de vida de processos?"
+  },
+  {
+    "id": "D21",
+    "repo": "mcp-dev-workspace",
+    "path": "docs/adr/0008-streamable-http.md",
+    "query": "streamable HTTP primary transport"
+  },
+  {
+    "id": "D22",
+    "repo": "mcp-dev-workspace",
+    "path": "docs/adr/0009-gateway-boundary.md",
+    "query": "Qual fronteira integra workspace ao gateway?"
+  },
+  {
+    "id": "D23",
+    "repo": "mcp-dev-workspace",
+    "path": "docs/adr/0010-sandbox-boundary.md",
+    "query": "mcp-code-sandbox responsibility boundary"
+  },
+  {
+    "id": "D24",
+    "repo": "mcp-dev-workspace",
+    "path": "docs/adr/0011-secrets-environment.md",
+    "query": "Como lidar com segredos e variáveis de ambiente?"
+  },
+  {
+    "id": "D25",
+    "repo": "mcp-dev-workspace",
+    "path": "docs/adr/0012-browser-boundary.md",
+    "query": "browser automation boundary"
+  },
+  {
+    "id": "D26",
+    "repo": "mcp-dev-workspace",
+    "path": "docs/adr/0013-web-runtime-egress-first.md",
+    "query": "Como impor limite independente de tráfego de saída do navegador?"
+  },
+  {
+    "id": "D27",
+    "repo": "mcp-code-runtime",
+    "path": "docs/adr/0001-runtime-boundary.md",
+    "query": "Por que Code Mode é um serviço independente com executor substituível?"
+  },
+  {
+    "id": "D28",
+    "repo": "mcp-code-runtime",
+    "path": "docs/adr/0002-sandbox-candidate-selection.md",
+    "query": "sandbox candidate selection"
+  },
+  {
+    "id": "D29",
+    "repo": "mcp-code-runtime",
+    "path": "docs/adr/0003-synthetic-guest-broker.md",
+    "query": "broker JSON-lines guest fixtures sintéticas"
+  },
+  {
+    "id": "D30",
+    "repo": "mcp-code-runtime",
+    "path": "docs/adr/0004-resource-quota-tenant-auth.md",
+    "query": "Como impor quotas de recurso e autenticar tenants no broker?"
+  },
+  {
+    "id": "D31",
+    "repo": "mcp-code-runtime",
+    "path": "docs/adr/0005-ephemeral-selfhosted-lab.md",
+    "query": "ephemeral selfhosted lab"
+  },
+  {
+    "id": "D32",
+    "repo": "mcp-code-runtime",
+    "path": "docs/adr/0007-typescript-typing-strategy.md",
+    "query": "Como tipar JavaScript sem migrar para TypeScript?"
+  },
+  {
+    "id": "D33",
+    "repo": "mcp-code-runtime",
+    "path": "docs/adr/0008-audit-sink-architecture.md",
+    "query": "audit sink architecture retention failure"
+  },
+  {
+    "id": "D34",
+    "repo": "mcp-code-runtime",
+    "path": "docs/adr/0009-supply-chain-dependency-pin-policy.md",
+    "query": "Como fixar versões e digests de dependências?"
+  },
+  {
+    "id": "D35",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/executor-boundary/spec.md",
+    "query": "executor disabled by default replaceable"
+  },
+  {
+    "id": "D36",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/gateway-authorization-rpc/spec.md",
+    "query": "Como o runtime deve enviar pedidos de autorização ao gateway?"
+  },
+  {
+    "id": "D37",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/dryrun-cost-token-harness/spec.md",
+    "query": "cálculo determinístico de custo e tokens"
+  },
+  {
+    "id": "D38",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/secure-host-bridge/spec.md",
+    "query": "autorização terminal por chamada de ferramenta"
+  },
+  {
+    "id": "D39",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/adr/0001-standard-boundary.md",
+    "query": "shared standard versus execution"
+  },
+  {
+    "id": "D40",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/adr/0002-control-plane-and-authority.md",
+    "query": "Como separar control plane e autoridade?"
+  },
+  {
+    "id": "D41",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/adr/0003-adoption-decision-governance.md",
+    "query": "adoption decisions and qualification"
+  },
+  {
+    "id": "D42",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/standards/autonomy.md",
+    "query": "Como definir classes de operação e limites de autonomia?"
+  },
+  {
+    "id": "D43",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/standards/contract-alignment.md",
+    "query": "contract alignment"
+  },
+  {
+    "id": "D44",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/standards/multi-agent-collaboration.md",
+    "query": "Como delegar tarefas e isolar papéis de vários agentes?"
+  },
+  {
+    "id": "D45",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/standards/pilot-measurement.md",
+    "query": "pilot measurement protocol comparison metrics"
+  },
+  {
+    "id": "D46",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/standards/portable-role-skills.md",
+    "query": "Como tornar skills de papéis portáveis entre clientes?"
+  },
+  {
+    "id": "D47",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/standards/role-proposal-output.md",
+    "query": "role proposal output interface"
+  },
+  {
+    "id": "D48",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/standards/task-lifecycle.md",
+    "query": "Como coordenar claim, concorrência e dependências de tarefas autônomas?"
+  },
+  {
+    "id": "D49",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/standards/versioned-contracts.md",
+    "query": "versioned engineering contracts"
+  },
+  {
+    "id": "D50",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/standards/multi-agent-collaboration.md",
+    "query": "review and handoff between agents"
+  }
+]
