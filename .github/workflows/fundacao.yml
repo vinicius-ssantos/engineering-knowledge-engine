@@ -33,3 +33,5 @@ jobs:
         run: python scripts/validar_resultado_holdout.py
       - name: Verificar integridade do inventário e medições
         run: python scripts/validar_preflight.py
+      - name: Avaliar prontidão KE-M0 sem promover milestone
+        run: python scripts/qualificar_m0.py
