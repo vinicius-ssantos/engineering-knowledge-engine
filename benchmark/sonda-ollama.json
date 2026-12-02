@@ -1,0 +1,35 @@
+{
+  "model": "qwen3-embedding:0.6b",
+  "digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+  "size_bytes": 639150858,
+  "dimensions": 1024,
+  "samples": 11,
+  "cold_ms": 22766.084,
+  "warm_median_ms": 237.916,
+  "warm_p95_ms": 3049.186,
+  "warm_samples_ms": [
+    3049.186,
+    217.157,
+    234.137,
+    246.063,
+    241.695,
+    244.718,
+    250.275,
+    225.365,
+    208.361,
+    227.499
+  ],
+  "norm_min": 1.0,
+  "norm_max": 1.0,
+  "gpu_before": {
+    "used_mib": 1357,
+    "free_mib": 6593
+  },
+  "gpu_after": {
+    "used_mib": 6932,
+    "free_mib": 1018
+  },
+  "model_loaded": true,
+  "model_size_vram_bytes": 5776426925,
+  "scope": "synthetic-api-smoke-not-retrieval-benchmark"
+}
