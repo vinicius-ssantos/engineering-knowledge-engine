@@ -31,3 +31,5 @@ jobs:
         run: ./mvnw -B -ntp verify
       - name: Verificar integridade do conjunto de avaliação separado
         run: python scripts/validar_resultado_holdout.py
+      - name: Verificar integridade do inventário e medições
+        run: python scripts/validar_preflight.py

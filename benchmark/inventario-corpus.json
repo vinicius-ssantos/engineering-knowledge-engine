@@ -1,0 +1,774 @@
+{
+  "scope": "snapshot-offline-sem-autoridade-normativa",
+  "snapshots": {
+    "central-mcp-gateway": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+    "mcp-dev-workspace": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+    "mcp-code-runtime": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+    "agentic-engineering-standard": "4cbe39cda8af9505c59ae276b920b95a74e4c495"
+  },
+  "scan": {
+    "engine": "gitleaks",
+    "exit_code": 0,
+    "documents": 75,
+    "scope": "blobs selecionados; sem garantia absoluta de aus\u00eancia de segredos"
+  },
+  "counts": {
+    "proposta": 12,
+    "contrato_nao_qualificado": 8,
+    "aceito_declarado": 36,
+    "substituido": 1,
+    "especificacao_snapshot": 18
+  },
+  "documents": [
+    {
+      "repository": "agentic-engineering-standard",
+      "commit": "4cbe39cda8af9505c59ae276b920b95a74e4c495",
+      "path": "docs/adr/0001-standard-boundary.md",
+      "sha256": "34370570613bd0ce926536f4ba7e340773c6624e85feff2eea030ee14d6e3d85",
+      "lines": 11,
+      "bytes": 975,
+      "status": "proposta",
+      "normative_authority": false
+    },
+    {
+      "repository": "agentic-engineering-standard",
+      "commit": "4cbe39cda8af9505c59ae276b920b95a74e4c495",
+      "path": "docs/adr/0002-control-plane-and-authority.md",
+      "sha256": "3265fb54b765e1db353d72633ab8a08b78d8eb4c68fc2ce25b86b114d6e07bd7",
+      "lines": 9,
+      "bytes": 1099,
+      "status": "proposta",
+      "normative_authority": false
+    },
+    {
+      "repository": "agentic-engineering-standard",
+      "commit": "4cbe39cda8af9505c59ae276b920b95a74e4c495",
+      "path": "docs/adr/0003-adoption-decision-governance.md",
+      "sha256": "4eeb9ea0d60850a952fb4f9747915d82f5da62f68fd1b85e8947e0a23ee36f32",
+      "lines": 11,
+      "bytes": 1991,
+      "status": "proposta",
+      "normative_authority": false
+    },
+    {
+      "repository": "agentic-engineering-standard",
+      "commit": "4cbe39cda8af9505c59ae276b920b95a74e4c495",
+      "path": "docs/standards/autonomy.md",
+      "sha256": "a3fb800bbc415f4eae4816b9d29969e3be422187c224cf1e9e7025ee4e6c1488",
+      "lines": 29,
+      "bytes": 3857,
+      "status": "contrato_nao_qualificado",
+      "normative_authority": false
+    },
+    {
+      "repository": "agentic-engineering-standard",
+      "commit": "4cbe39cda8af9505c59ae276b920b95a74e4c495",
+      "path": "docs/standards/contract-alignment.md",
+      "sha256": "ca1e3ad34c885ae70fe532df8c409a6e459da38b15548dca60c02e2c4ea92737",
+      "lines": 7,
+      "bytes": 1723,
+      "status": "contrato_nao_qualificado",
+      "normative_authority": false
+    },
+    {
+      "repository": "agentic-engineering-standard",
+      "commit": "4cbe39cda8af9505c59ae276b920b95a74e4c495",
+      "path": "docs/standards/multi-agent-collaboration.md",
+      "sha256": "160ffd98589fc9e36405568bdaa87bc9adbc72d9a1f99eb3ae1ea9086e3cba5a",
+      "lines": 23,
+      "bytes": 4303,
+      "status": "contrato_nao_qualificado",
+      "normative_authority": false
+    },
+    {
+      "repository": "agentic-engineering-standard",
+      "commit": "4cbe39cda8af9505c59ae276b920b95a74e4c495",
+      "path": "docs/standards/pilot-measurement.md",
+      "sha256": "f62f26e54894baec3b9686e473630398fb0992f618b22bb110c2c5042801e6df",
+      "lines": 26,
+      "bytes": 4324,
+      "status": "contrato_nao_qualificado",
+      "normative_authority": false
+    },
+    {
+      "repository": "agentic-engineering-standard",
+      "commit": "4cbe39cda8af9505c59ae276b920b95a74e4c495",
+      "path": "docs/standards/portable-role-skills.md",
+      "sha256": "f6a3c6ce04aa2d18bb3dcf33427a5cc63b0f96da2cb058384f63f2e44e188426",
+      "lines": 13,
+      "bytes": 3031,
+      "status": "contrato_nao_qualificado",
+      "normative_authority": false
+    },
+    {
+      "repository": "agentic-engineering-standard",
+      "commit": "4cbe39cda8af9505c59ae276b920b95a74e4c495",
+      "path": "docs/standards/role-proposal-output.md",
+      "sha256": "93d9380b4ae56c92c7390c599142682000f9222290fa70acc6b2df4bb2ae4154",
+      "lines": 5,
+      "bytes": 1993,
+      "status": "contrato_nao_qualificado",
+      "normative_authority": false
+    },
+    {
+      "repository": "agentic-engineering-standard",
+      "commit": "4cbe39cda8af9505c59ae276b920b95a74e4c495",
+      "path": "docs/standards/task-lifecycle.md",
+      "sha256": "1eeb686bc5d6b3fad07c9e8414997b27634d9ba1d90dbe5fab65d356283a6b8d",
+      "lines": 23,
+      "bytes": 4451,
+      "status": "contrato_nao_qualificado",
+      "normative_authority": false
+    },
+    {
+      "repository": "agentic-engineering-standard",
+      "commit": "4cbe39cda8af9505c59ae276b920b95a74e4c495",
+      "path": "docs/standards/versioned-contracts.md",
+      "sha256": "240f88fe6baab7c1ff73987b43607303fc980bb82d6358c2510e873bffde60ae",
+      "lines": 19,
+      "bytes": 2995,
+      "status": "contrato_nao_qualificado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0001-central-mcp-gateway.md",
+      "sha256": "6449c91c7fa81f55af415fcceba4c350609016428e46f7e65bfa51b62c315eca",
+      "lines": 32,
+      "bytes": 1290,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0002-oauth-for-public-clients.md",
+      "sha256": "4347eb2fb3370ea95812167dda1a3c9a7ddea71d785c1a906335534e839a935f",
+      "lines": 26,
+      "bytes": 1012,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0003-internal-token-injection.md",
+      "sha256": "323690df0610ebe0dbdb222e30580b0b0023ad37733eb236881d76d4ecafcf84",
+      "lines": 29,
+      "bytes": 1056,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0004-tool-aggregation-and-allowlist.md",
+      "sha256": "d9d1f5cfb99c9513d93b1cd38e21a62c95cc326c1495f7a7e1e4b302facdd4ef",
+      "lines": 31,
+      "bytes": 960,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0005-phased-delivery.md",
+      "sha256": "989267b8685ecd33ca41c45d9452171394c20e548566343af480006c999dd2c1",
+      "lines": 31,
+      "bytes": 1126,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0006-gateway-runtime-stack.md",
+      "sha256": "83ca8505fbb020e6e15631426723304cbed4d425662d880ec546fbe36325cce1",
+      "lines": 53,
+      "bytes": 2024,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0007-public-endpoint-contract.md",
+      "sha256": "7c8e2e213979050212a4529d2b7414d4c7666037fd3a1cc7664312d9c78b2659",
+      "lines": 63,
+      "bytes": 2085,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0008-secrets-and-configuration-contract.md",
+      "sha256": "cd1f4812a35885c9923761a492dab7a124de058e399f02383ae23d65c64caf2b",
+      "lines": 61,
+      "bytes": 2069,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0009-audit-log-and-privacy-policy.md",
+      "sha256": "a4f59dbe84da433eb4903c758ab3592f7720727867393fe5783ab727d8e50949",
+      "lines": 54,
+      "bytes": 1764,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0010-rate-limiting-and-abuse-protection.md",
+      "sha256": "c02ff62067b6a304167765fbe9256536e6efc07abdb8e211e90c0a01050167dc",
+      "lines": 54,
+      "bytes": 1800,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0011-confirmation-policy-for-risky-tools.md",
+      "sha256": "a433af02728463c8931f0ff69ea0163b12eccb40e3f82056658ae1b4f36283a4",
+      "lines": 59,
+      "bytes": 2075,
+      "status": "substituido",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0012-upstream-failure-handling.md",
+      "sha256": "50ed37ad1ab8b14ac81726c3ad1025008b969b72cbf038ac6167b6ac7303071b",
+      "lines": 51,
+      "bytes": 1677,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0013-tool-naming-and-namespace-convention.md",
+      "sha256": "0e766f3ec66e9ad2cc00140b6f7305f8d7d911c190bfe365e186627ccce3ca90",
+      "lines": 64,
+      "bytes": 1839,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0014-local-development-and-test-strategy.md",
+      "sha256": "a47ab3b74ad93b3de2aedb10fe6e32e647e201e0833f19a6b92353182c20f38f",
+      "lines": 61,
+      "bytes": 1872,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0015-infra-deployment-integration.md",
+      "sha256": "04b07ece8b98d4e94d2e94a1415c0f66676eb108824a522f1c03d1b9ed4e15f3",
+      "lines": 54,
+      "bytes": 1862,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0016-upstream-declared-tool-contract.md",
+      "sha256": "3d5c38a05936a4f38ba11d91e0cbe1fd8528e0a2fc891897d6a1cf5a26bbf104",
+      "lines": 248,
+      "bytes": 14653,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0017-result-bounding.md",
+      "sha256": "1b5424137b3ed0ab01c388a51a3c620f602abff4a8b148c5659dc006d2aa19b4",
+      "lines": 59,
+      "bytes": 2977,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0018-unified-authorization-decision-point.md",
+      "sha256": "0244c9fbef447a260e031542a8cc48f839e2ccd7746ddcf217a42cfca7ebb341",
+      "lines": 169,
+      "bytes": 8044,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0019-side-effect-tier-taxonomy.md",
+      "sha256": "68097fb50d1c3d97553e8f4fd5f497f49a31427832df846cb3c1d474f33bf2f4",
+      "lines": 188,
+      "bytes": 9786,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0020-policy-bounded-transparent-autonomy.md",
+      "sha256": "fc7887a6225db61c89f5feb7c693c55296ba92f4406e20e95619bf4789efa739",
+      "lines": 124,
+      "bytes": 8683,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0021-oauth-resource-owner-authentication.md",
+      "sha256": "d716fb0cf248bb20f4011fc1ad420764ad23db01a987f54f49c734413976526e",
+      "lines": 195,
+      "bytes": 11355,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0022-registered-oauth-clients.md",
+      "sha256": "574f40688f97946773d53048c0404c922d3513b9e713f707dad9840bdae8fc23",
+      "lines": 39,
+      "bytes": 8358,
+      "status": "proposta",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "docs/adr/0023-discovery-diff-summary-is-a-shared-cursor.md",
+      "sha256": "2a397e874f9c8f55c2679385592168a76dadb14ae5f4ec9daf64441f55758ede",
+      "lines": 100,
+      "bytes": 5727,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "central-mcp-gateway",
+      "commit": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "path": "openspec/specs/catalog-drift-detection/spec.md",
+      "sha256": "e381a942fc863733bb98b3f46436e8cc2468cb207a5a6be90c2d00b0a44574a5",
+      "lines": 92,
+      "bytes": 4962,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "docs/adr/0001-runtime-boundary.md",
+      "sha256": "777696a04ca9022830dddd87330cb3cc7b31f224370a183e5c4bc2f1852c25bd",
+      "lines": 26,
+      "bytes": 1992,
+      "status": "proposta",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "docs/adr/0002-sandbox-candidate-selection.md",
+      "sha256": "9205beb383c1d2ebb6abd02bf7d14ec8bcfdea34b484d975e9ee7131c593155e",
+      "lines": 60,
+      "bytes": 6488,
+      "status": "proposta",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "docs/adr/0003-synthetic-guest-broker.md",
+      "sha256": "5e448711ec3422ea0c7fb5d9303062294c9db4f5fda3819609ff21c6dcdf7b42",
+      "lines": 34,
+      "bytes": 2661,
+      "status": "proposta",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "docs/adr/0004-resource-quota-tenant-auth.md",
+      "sha256": "a8a3750f765f873568962ba9ce037cc640b1010ade203e91ad561b2fba7e5e0b",
+      "lines": 54,
+      "bytes": 9570,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "docs/adr/0005-ephemeral-selfhosted-lab.md",
+      "sha256": "5a89cb98950532f2ce23d585e8c9026c4959c031dda694bc282e28f60aecf324",
+      "lines": 52,
+      "bytes": 9589,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "docs/adr/0006-code-executor-qualification-and-opt-in.md",
+      "sha256": "782d228164bf890f47c54b56089252492d7f7db2c51c8ecf66574a47fc10ef64",
+      "lines": 48,
+      "bytes": 4126,
+      "status": "proposta",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "docs/adr/0007-typescript-typing-strategy.md",
+      "sha256": "891c41bda07e10ab0de64c3c827c3ec2b7ae6607a41bcfbaec3fc91f6f2da5f2",
+      "lines": 35,
+      "bytes": 4285,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "docs/adr/0008-audit-sink-architecture.md",
+      "sha256": "e231f10c72c0dfc93f9e413bcf3da32f78da36d56d4db661cfd7259f46ff7718",
+      "lines": 35,
+      "bytes": 4299,
+      "status": "proposta",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "docs/adr/0009-supply-chain-dependency-pin-policy.md",
+      "sha256": "58f6eb8be13bebcb7ea58c38f3baf1d8ce4093c5b1f26831b5373c83f4512495",
+      "lines": 35,
+      "bytes": 5090,
+      "status": "proposta",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "openspec/specs/audit-sink/spec.md",
+      "sha256": "84a4e5cccbbfe03a0d54cc97eb16d563e0c839413de34567b1d272bfd3e530d8",
+      "lines": 85,
+      "bytes": 5510,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "openspec/specs/code-executor-proposal-readiness/spec.md",
+      "sha256": "74b5449f8a650a59544de9b06d20852172fdd95453bd583e4e64fd8fbf24733b",
+      "lines": 46,
+      "bytes": 3110,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "openspec/specs/codemode-comparison-report/spec.md",
+      "sha256": "2f5583622ef6304b7fe38c8f21517b65e15745ce3dac0d97e9b83165bf6bfd84",
+      "lines": 93,
+      "bytes": 8162,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "openspec/specs/dryrun-cost-token-harness/spec.md",
+      "sha256": "8b7fd2c4d7931ec37767bd5724a9fee54b86e0354d187ee1470c0d1fe9b9c0b9",
+      "lines": 56,
+      "bytes": 3781,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "openspec/specs/ephemeral-selfhosted-provisioning/spec.md",
+      "sha256": "4f57d60ec5c108fa7e6611462f2cae14b00743e3ffab0b5bfcb49f2c8b87e067",
+      "lines": 58,
+      "bytes": 5107,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "openspec/specs/executor-boundary/spec.md",
+      "sha256": "5cfc9e25be2e263f587a0bfa51585f56e9fd3749eba70a4b2f9104892bdcf38b",
+      "lines": 43,
+      "bytes": 2380,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "openspec/specs/gateway-authorization-rpc/spec.md",
+      "sha256": "7a66945e46c3040da7eaf530b1d82008fd738c81330cf53a3f376a51c901e516",
+      "lines": 152,
+      "bytes": 10546,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "openspec/specs/independent-security-review-handoff/spec.md",
+      "sha256": "7ac30e6faa3abda21f40c0dc2fcdc645ab2248f17dd8c8fdecf2c02b8ae943c2",
+      "lines": 33,
+      "bytes": 2203,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "openspec/specs/opt-in-rollout-criteria/spec.md",
+      "sha256": "b2fff83e8a6a044e2589ece88d1fe6e2955085a092ee15b157be52bfed670269",
+      "lines": 22,
+      "bytes": 2259,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "openspec/specs/runtime-architecture-assurance/spec.md",
+      "sha256": "ac732f7f8af5205d832738b34df9391881dcc6f17872c17b402e518bca18c544",
+      "lines": 76,
+      "bytes": 3255,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "openspec/specs/sandbox-selection-evidence/spec.md",
+      "sha256": "962be93663228fe64e4671e98b3ea3c1741dfd91b8a4d0b7a5c8616d4cc2b76f",
+      "lines": 24,
+      "bytes": 1953,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "openspec/specs/secure-host-bridge/spec.md",
+      "sha256": "d8729b307b0bd8f310c9180535beb9b3bb3f99512e8daed1a9466d86d6d6a1d0",
+      "lines": 48,
+      "bytes": 2748,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "openspec/specs/synthetic-guest-composition/spec.md",
+      "sha256": "c2a18a99e2d4b4e7cb297dc1bd80e7b06584b710070d448238882337e2998757",
+      "lines": 126,
+      "bytes": 7463,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-code-runtime",
+      "commit": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "path": "openspec/specs/tenant-workload-overlap-evidence/spec.md",
+      "sha256": "aef5794eb98baad96eafe74976f77731f333fa6e24b38727294864d662e5ad71",
+      "lines": 21,
+      "bytes": 1297,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "docs/adr/0001-java-spring-runtime.md",
+      "sha256": "1678c967f094e5e968eb02bd3c129f95906e61c503cbf033874155518676a567",
+      "lines": 5,
+      "bytes": 365,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "docs/adr/0002-modular-monolith-hexagonal.md",
+      "sha256": "e6baf3790e55207a9e8d0440078ab953b173f779283aa4bb7855df3104b09fae",
+      "lines": 5,
+      "bytes": 312,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "docs/adr/0003-workspace-security-boundary.md",
+      "sha256": "0a2affbc6ce241b0d323620f391abc8f1401dd65d535ac08029d8431397d8073",
+      "lines": 5,
+      "bytes": 388,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "docs/adr/0004-typed-task-execution.md",
+      "sha256": "da60ea393f22c53b22c9987171d8a4e4b35bcd6c8397b468bcdc8e196fe26a62",
+      "lines": 5,
+      "bytes": 326,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "docs/adr/0005-atomic-stale-safe-mutations.md",
+      "sha256": "54c9559dcc6fdf3f4619422afa3edcee0ae242ad709b3b0a885e27f12fd34804",
+      "lines": 5,
+      "bytes": 346,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "docs/adr/0006-git-cli-adapter.md",
+      "sha256": "a540579ad1230217542bc754b1cb57f8e0ab963b029c815333602aafc9339896",
+      "lines": 5,
+      "bytes": 303,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "docs/adr/0007-process-lifecycle.md",
+      "sha256": "f8abedd7cdc81926e62e785676066e490a7ec4ede95e52ac006c604e5b4da38c",
+      "lines": 5,
+      "bytes": 264,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "docs/adr/0008-streamable-http.md",
+      "sha256": "3d1e390376a393fc73b0aac856ccae0e596b045dd5c6ceaaeb66018e406d2a92",
+      "lines": 5,
+      "bytes": 274,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "docs/adr/0009-gateway-boundary.md",
+      "sha256": "bdc4fcc47bf7997ee353cf00cb04184e120ce4f07d697ddf90bcaabc925173b7",
+      "lines": 110,
+      "bytes": 4579,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "docs/adr/0010-sandbox-boundary.md",
+      "sha256": "4739e544ab840f9e4475cae9ea1759ee3f7238e576b275f98c67fd1f4bd280fa",
+      "lines": 5,
+      "bytes": 299,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "docs/adr/0011-secrets-environment.md",
+      "sha256": "591b6258f5f2eda90a98d70ec2688b7b7d768e9e47a6adf8e7f012c3b8ed3f8d",
+      "lines": 5,
+      "bytes": 322,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "docs/adr/0012-browser-boundary.md",
+      "sha256": "25150cd9d5dba75f4a3dffa276bda63543008c282f8a10a030689663d626eada",
+      "lines": 5,
+      "bytes": 270,
+      "status": "aceito_declarado",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "docs/adr/0013-web-runtime-egress-first.md",
+      "sha256": "74cff9e690faa89b906817c8b838b6610d2a8777c2ec881e68a932dc28a64d50",
+      "lines": 30,
+      "bytes": 3252,
+      "status": "proposta",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "docs/adr/0014-browser-network-none-egress-prototype.md",
+      "sha256": "2b72c7ac639646255c97ff4fc7e498f57deac25391da25103a85367291c717db",
+      "lines": 69,
+      "bytes": 10612,
+      "status": "proposta",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "openspec/specs/registered-task-execution/spec.md",
+      "sha256": "6a425c06ce59e8861aaa0c57d4e22a4e21c6177cec1ca8a3359c350a1fdddbe7",
+      "lines": 48,
+      "bytes": 2447,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "openspec/specs/spec-governance/spec.md",
+      "sha256": "9c6b51c70d1541f0bf7f88f6b43890c14cc7e8699437c13941798728270fd229",
+      "lines": 43,
+      "bytes": 2301,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    },
+    {
+      "repository": "mcp-dev-workspace",
+      "commit": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "path": "openspec/specs/workspace-security-boundary/spec.md",
+      "sha256": "577ef54ddd38680466f46c7316ee8d0fa680a29893b89fdd93b30e3005aefa29",
+      "lines": 53,
+      "bytes": 2783,
+      "status": "especificacao_snapshot",
+      "normative_authority": false
+    }
+  ]
+}

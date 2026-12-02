@@ -1,0 +1,16 @@
+{
+  "scope": "host-shared-observational-aborted",
+  "base_commit": "d9232a57f02c38090bd40b212922e3cb074045b1",
+  "date": "2026-12-02",
+  "status": "ABORTED_RESOURCE_GUARD",
+  "exit_code": 1,
+  "reason": "RAM livre abaixo de 4 GiB; experimento interrompido",
+  "host_ram_free_gib_before": 5.83,
+  "host_ram_free_gib_after": 4.02,
+  "gpu_used_mib_before": 1362,
+  "gpu_used_mib_after": 3531,
+  "model_vram_bytes_after": 2127382445,
+  "elapsed_process_seconds": 26.32,
+  "qualification": "NOT_PROVEN",
+  "note": "Valores pontuais externos à sonda; amostras internas não persistidas na primeira versão. Sem inferir pico ou consumo isolado. Indexação progrediu até pelo menos 204/240 chunks e falha ocorreu na etapa de consultas."
+}
