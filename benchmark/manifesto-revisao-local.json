@@ -1,0 +1,14 @@
+{
+  "status": "PREPARED_NOT_REVIEWED",
+  "queries": 50,
+  "packet_sha256": "8b962c1d7f8b2c8dbff8dfe9d6b86d8abeae7d88cded2d56fa1921b8cb3212d7",
+  "query_sha256": "e117a86c9665b31ee964e7bbf57341da20a6389d423f359a801ae6b8372e12ad",
+  "snapshots": {
+    "central-mcp-gateway": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+    "mcp-dev-workspace": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+    "mcp-code-runtime": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+    "agentic-engineering-standard": "4cbe39cda8af9505c59ae276b920b95a74e4c495"
+  },
+  "contains_rankings": false,
+  "scope": "local-only"
+}
