@@ -1,3 +1,5 @@
 # Protocolo de qualificação
 
 Usar pelo menos 50 consultas em português e inglês (identificadores, semântica e tarefas multirrepositório). Fixar SHAs e rotular caminhos/linhas relevantes antes de ajustar algoritmos. Comparar MCP remoto, lexical local, vetorial e híbrido no mesmo corpus autorizado. Medir Recall@10, MRR, p95 frio/quente, tokens, chamadas, sucesso de tarefas, RAM/VRAM e impacto no CI. Metas propostas: Recall@10 >=85%; ganho híbrido de 10 pontos percentuais sobre lexical ou ganho equivalente em tarefas; chamadas -40%; tokens líquidos -25%; sem regressão de sucesso; p95 quente <=2s; RAM incremental <=4 GiB; impacto CI <=5%; referências verificáveis 100%; zero resultados não autorizados/revogados observados. Resultados preliminares por arquivo não equivalem à qualificação por chunk; rótulos derivados de títulos são conjunto de desenvolvimento, não holdout independente. Separar holdout antes de KE-M5. Registrar falhas e incerteza.
+
+Experimento preliminar lexical/vetorial/RRF: ver [EXPERIMENTO-RECUPERACAO.md](EXPERIMENTO-RECUPERACAO.md). Não é holdout nem qualificação KE-M5.
