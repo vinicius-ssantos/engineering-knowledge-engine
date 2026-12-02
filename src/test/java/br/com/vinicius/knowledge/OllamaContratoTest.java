@@ -7,7 +7,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
-import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -54,12 +53,14 @@ class OllamaContratoTest {
         servidor.stop(0);
     }
 
-    @Autowired EmbeddingModel model;
+    @Autowired SondaEmbedding sonda;
 
     @Test
     void contratoHttpEnviaModeloConfiguradoEDecodificaVetor() {
-        assertArrayEquals(new float[]{0.6f, 0.8f}, model.embed("Consulta sintética"), 0.00001f);
+        assertArrayEquals(new float[]{0.6f, 0.8f}, sonda.gerar("Consulta sintética"), 0.00001f);
         assertNotNull(corpo.get());
+        assertTrue(corpo.get().contains("\"num_ctx\":2048"));
+        assertTrue(corpo.get().contains("\"truncate\":false"));
         assertTrue(corpo.get().contains("\"model\":\"qwen3-embedding:0.6b\""), "Modelo configurado não foi enviado");
         assertTrue(corpo.get().contains("Consulta sintética"));
     }

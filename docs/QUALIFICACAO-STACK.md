@@ -17,3 +17,5 @@ Referência: https://docs.spring.io/spring-ai/reference/api/embeddings/ollama-em
 Decisão: compatibilidade do build aprovada localmente; qualificação do modelo e KE-M0 pendentes. Nenhuma implantação, mudança em infraestrutura compartilhada ou uso de conteúdo privado no teste.
 
 Terceiro verify: BUILD SUCCESS, 7,639 s; 2 testes aprovados (contexto Spring e contrato HTTP sintético, incluindo modelo enviado e vetor decodificado), 1 teste real ignorado, zero falhas/erros.
+
+Atualização: download retomado e concluído; teste real e limite de contexto aprovados. Evidências em [QUALIFICACAO-EMBEDDINGS.md](QUALIFICACAO-EMBEDDINGS.md).
