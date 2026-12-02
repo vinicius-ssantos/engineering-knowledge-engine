@@ -1,0 +1,48 @@
+{
+  "scope": "host-shared-observational-preflight",
+  "status": "BLOCKED",
+  "qualification": "NOT_PROVEN",
+  "baseline": [
+    {
+      "available_ram_bytes": 5125926912,
+      "gpu_used_mib": 1283,
+      "gpu_free_mib": 6667
+    },
+    {
+      "available_ram_bytes": 5136789504,
+      "gpu_used_mib": 1283,
+      "gpu_free_mib": 6667
+    },
+    {
+      "available_ram_bytes": 5218418688,
+      "gpu_used_mib": 1283,
+      "gpu_free_mib": 6667
+    },
+    {
+      "available_ram_bytes": 5232828416,
+      "gpu_used_mib": 1283,
+      "gpu_free_mib": 6667
+    },
+    {
+      "available_ram_bytes": 5218762752,
+      "gpu_used_mib": 1256,
+      "gpu_free_mib": 6694
+    }
+  ],
+  "disk_free_bytes": 35855818752,
+  "ollama": {
+    "online": false,
+    "idle": false,
+    "model_match": false
+  },
+  "blockers": [
+    "RAM_START_BELOW_8_GIB",
+    "OLLAMA_UNAVAILABLE"
+  ],
+  "benchmark_started": false,
+  "thresholds": {
+    "start_ram_bytes": 8589934592,
+    "run_ram_bytes": 4294967296,
+    "disk_bytes": 16106127360
+  }
+}
