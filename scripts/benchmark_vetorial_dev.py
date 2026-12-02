@@ -1,4 +1,5 @@
 """Experimento local de recuperação; não é serviço nem holdout independente."""
+import argparse
 import collections
 import ctypes
 import hashlib
@@ -132,9 +133,17 @@ def position(ranked,target):
     return ranked.index(target)+1 if target in ranked else None
 
 def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--dataset",choices=["dev","holdout"],default="dev")
+    args=parser.parse_args()
+    dataset=b.DATA/("consultas-"+args.dataset+".json")
+    if args.dataset=="holdout":
+        frozen=json.loads((b.DATA/"manifesto-holdout.json").read_text(encoding="utf-8"))
+        if hashlib.sha256(dataset.read_bytes()).hexdigest()!=frozen["query_sha256"]:
+            raise RuntimeError("Hash do conjunto divergente")
     started=time.perf_counter()
     manifest=json.loads((b.DATA/"snapshots.json").read_text(encoding="utf-8"))
-    cases=json.loads((b.DATA/"consultas-dev.json").read_text(encoding="utf-8"))
+    cases=json.loads(dataset.read_text(encoding="utf-8"))
     if len(cases)!=50 or len({c["id"] for c in cases})!=50:
         raise RuntimeError("Conjunto inesperado")
     docs=load_docs(manifest)
@@ -175,15 +184,15 @@ def main():
         hrank=rrf(lrank,vrank)
         rows.append({"id":case["id"],"lexical":position(lrank,key),"vetorial":position(vrank,key),
                      "hibrido":position(hrank,key),"ms":round((time.perf_counter()-start)*1000,3)})
-    report={"status":"preliminar-dev-nao-holdout","model":MODEL,"digest":DIGEST,"num_ctx":2048,
+    report={"status":"preliminar-dev-nao-holdout" if args.dataset=="dev" else "candidato-holdout-sem-revisao-independente","model":MODEL,"digest":DIGEST,"num_ctx":2048,
             "snapshots":manifest,"documents":len(docs),"categories":dict(categories),
             "corpus_bytes":sum(map(len,docs.values())),"chunks":len(segments),"chunk_max_chars":MAX_CHARS,
             "security_scan":security,"queries":len(rows),
-            "query_sha256":hashlib.sha256((b.DATA/"consultas-dev.json").read_bytes()).hexdigest(),
+            "query_sha256":hashlib.sha256(dataset.read_bytes()).hexdigest(),
             "index_seconds":index_seconds,"total_seconds":round(time.perf_counter()-started,3),
             "metrics":{k:metrics(rows,k) for k in ("lexical","vetorial","hibrido")},
             "query_p95_ms":sorted(r["ms"] for r in rows)[math.ceil(.95*len(rows))-1],"results":rows}
-    print(json.dumps(report,ensure_ascii=False,indent=2))
+    print(json.dumps(report,ensure_ascii=True,indent=2))
 
 if __name__=="__main__":
     main()

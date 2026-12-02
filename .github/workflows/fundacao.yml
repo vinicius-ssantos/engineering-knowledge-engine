@@ -29,3 +29,5 @@ jobs:
           java-version: '25'
       - name: Compilar Java e validar o contexto Spring
         run: ./mvnw -B -ntp verify
+      - name: Verificar integridade do conjunto de avaliação separado
+        run: python scripts/validar_resultado_holdout.py

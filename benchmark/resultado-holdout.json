@@ -1,0 +1,398 @@
+{
+  "status": "candidato-holdout-sem-revisao-independente",
+  "model": "qwen3-embedding:0.6b",
+  "digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+  "num_ctx": 2048,
+  "snapshots": {
+    "central-mcp-gateway": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+    "mcp-dev-workspace": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+    "mcp-code-runtime": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+    "agentic-engineering-standard": "4cbe39cda8af9505c59ae276b920b95a74e4c495"
+  },
+  "documents": 75,
+  "categories": {
+    "adr": 49,
+    "especificacao": 18,
+    "contrato": 8
+  },
+  "corpus_bytes": 267115,
+  "chunks": 240,
+  "chunk_max_chars": 1400,
+  "security_scan": {
+    "engine": "gitleaks",
+    "exit_code": 0,
+    "documents": 75,
+    "scope": "blobs selecionados; sem garantia absoluta de ausência de segredos"
+  },
+  "queries": 50,
+  "query_sha256": "e117a86c9665b31ee964e7bbf57341da20a6389d423f359a801ae6b8372e12ad",
+  "index_seconds": 17.991,
+  "total_seconds": 30.037,
+  "metrics": {
+    "lexical": {
+      "hits_at_10": 29,
+      "mrr": 0.4393
+    },
+    "vetorial": {
+      "hits_at_10": 46,
+      "mrr": 0.6348
+    },
+    "hibrido": {
+      "hits_at_10": 37,
+      "mrr": 0.5068
+    }
+  },
+  "query_p95_ms": 263.781,
+  "results": [
+    {
+      "id": "H01",
+      "lexical": null,
+      "vetorial": 1,
+      "hibrido": 61,
+      "ms": 133.0
+    },
+    {
+      "id": "H02",
+      "lexical": 2,
+      "vetorial": 1,
+      "hibrido": 1,
+      "ms": 161.261
+    },
+    {
+      "id": "H03",
+      "lexical": 28,
+      "vetorial": 7,
+      "hibrido": 13,
+      "ms": 133.114
+    },
+    {
+      "id": "H04",
+      "lexical": 10,
+      "vetorial": 2,
+      "hibrido": 2,
+      "ms": 153.216
+    },
+    {
+      "id": "H05",
+      "lexical": 54,
+      "vetorial": 1,
+      "hibrido": 17,
+      "ms": 144.341
+    },
+    {
+      "id": "H06",
+      "lexical": 6,
+      "vetorial": 2,
+      "hibrido": 2,
+      "ms": 154.761
+    },
+    {
+      "id": "H07",
+      "lexical": null,
+      "vetorial": 1,
+      "hibrido": 28,
+      "ms": 131.077
+    },
+    {
+      "id": "H08",
+      "lexical": 3,
+      "vetorial": 4,
+      "hibrido": 1,
+      "ms": 137.7
+    },
+    {
+      "id": "H09",
+      "lexical": 43,
+      "vetorial": 14,
+      "hibrido": 26,
+      "ms": 144.689
+    },
+    {
+      "id": "H10",
+      "lexical": 8,
+      "vetorial": 4,
+      "hibrido": 3,
+      "ms": 132.952
+    },
+    {
+      "id": "H11",
+      "lexical": 26,
+      "vetorial": 1,
+      "hibrido": 6,
+      "ms": 140.257
+    },
+    {
+      "id": "H12",
+      "lexical": 5,
+      "vetorial": 3,
+      "hibrido": 3,
+      "ms": 132.24
+    },
+    {
+      "id": "H13",
+      "lexical": 31,
+      "vetorial": 3,
+      "hibrido": 11,
+      "ms": 119.625
+    },
+    {
+      "id": "H14",
+      "lexical": 1,
+      "vetorial": 2,
+      "hibrido": 1,
+      "ms": 156.443
+    },
+    {
+      "id": "H15",
+      "lexical": 26,
+      "vetorial": 1,
+      "hibrido": 8,
+      "ms": 164.109
+    },
+    {
+      "id": "H16",
+      "lexical": 1,
+      "vetorial": 1,
+      "hibrido": 1,
+      "ms": 164.965
+    },
+    {
+      "id": "H17",
+      "lexical": 50,
+      "vetorial": 1,
+      "hibrido": 17,
+      "ms": 127.956
+    },
+    {
+      "id": "H18",
+      "lexical": 1,
+      "vetorial": 2,
+      "hibrido": 1,
+      "ms": 136.557
+    },
+    {
+      "id": "H19",
+      "lexical": 26,
+      "vetorial": 1,
+      "hibrido": 9,
+      "ms": 133.028
+    },
+    {
+      "id": "H20",
+      "lexical": 1,
+      "vetorial": 2,
+      "hibrido": 1,
+      "ms": 148.831
+    },
+    {
+      "id": "H21",
+      "lexical": 1,
+      "vetorial": 1,
+      "hibrido": 1,
+      "ms": 154.103
+    },
+    {
+      "id": "H22",
+      "lexical": 5,
+      "vetorial": 2,
+      "hibrido": 2,
+      "ms": 138.638
+    },
+    {
+      "id": "H23",
+      "lexical": 1,
+      "vetorial": 12,
+      "hibrido": 1,
+      "ms": 162.357
+    },
+    {
+      "id": "H24",
+      "lexical": 31,
+      "vetorial": 1,
+      "hibrido": 9,
+      "ms": 167.374
+    },
+    {
+      "id": "H25",
+      "lexical": 1,
+      "vetorial": 2,
+      "hibrido": 1,
+      "ms": 171.968
+    },
+    {
+      "id": "H26",
+      "lexical": 17,
+      "vetorial": 1,
+      "hibrido": 4,
+      "ms": 148.994
+    },
+    {
+      "id": "H27",
+      "lexical": 1,
+      "vetorial": 1,
+      "hibrido": 1,
+      "ms": 171.779
+    },
+    {
+      "id": "H28",
+      "lexical": 17,
+      "vetorial": 12,
+      "hibrido": 11,
+      "ms": 153.197
+    },
+    {
+      "id": "H29",
+      "lexical": 1,
+      "vetorial": 3,
+      "hibrido": 1,
+      "ms": 196.833
+    },
+    {
+      "id": "H30",
+      "lexical": 9,
+      "vetorial": 1,
+      "hibrido": 2,
+      "ms": 188.856
+    },
+    {
+      "id": "H31",
+      "lexical": 1,
+      "vetorial": 1,
+      "hibrido": 1,
+      "ms": 210.187
+    },
+    {
+      "id": "H32",
+      "lexical": 1,
+      "vetorial": 1,
+      "hibrido": 1,
+      "ms": 185.848
+    },
+    {
+      "id": "H33",
+      "lexical": 1,
+      "vetorial": 1,
+      "hibrido": 1,
+      "ms": 191.281
+    },
+    {
+      "id": "H34",
+      "lexical": null,
+      "vetorial": 6,
+      "hibrido": 61,
+      "ms": 182.398
+    },
+    {
+      "id": "H35",
+      "lexical": 1,
+      "vetorial": 1,
+      "hibrido": 1,
+      "ms": 205.271
+    },
+    {
+      "id": "H36",
+      "lexical": 33,
+      "vetorial": 2,
+      "hibrido": 5,
+      "ms": 196.923
+    },
+    {
+      "id": "H37",
+      "lexical": 1,
+      "vetorial": 25,
+      "hibrido": 6,
+      "ms": 195.462
+    },
+    {
+      "id": "H38",
+      "lexical": 38,
+      "vetorial": 9,
+      "hibrido": 16,
+      "ms": 198.953
+    },
+    {
+      "id": "H39",
+      "lexical": 8,
+      "vetorial": 8,
+      "hibrido": 6,
+      "ms": 212.233
+    },
+    {
+      "id": "H40",
+      "lexical": 1,
+      "vetorial": 1,
+      "hibrido": 1,
+      "ms": 211.331
+    },
+    {
+      "id": "H41",
+      "lexical": 1,
+      "vetorial": 1,
+      "hibrido": 1,
+      "ms": 228.531
+    },
+    {
+      "id": "H42",
+      "lexical": 11,
+      "vetorial": 4,
+      "hibrido": 4,
+      "ms": 262.921
+    },
+    {
+      "id": "H43",
+      "lexical": 1,
+      "vetorial": 1,
+      "hibrido": 1,
+      "ms": 248.345
+    },
+    {
+      "id": "H44",
+      "lexical": 28,
+      "vetorial": 4,
+      "hibrido": 10,
+      "ms": 245.535
+    },
+    {
+      "id": "H45",
+      "lexical": null,
+      "vetorial": 1,
+      "hibrido": 28,
+      "ms": 263.781
+    },
+    {
+      "id": "H46",
+      "lexical": 1,
+      "vetorial": 4,
+      "hibrido": 1,
+      "ms": 278.278
+    },
+    {
+      "id": "H47",
+      "lexical": 40,
+      "vetorial": 1,
+      "hibrido": 13,
+      "ms": 264.797
+    },
+    {
+      "id": "H48",
+      "lexical": 1,
+      "vetorial": 1,
+      "hibrido": 1,
+      "ms": 251.863
+    },
+    {
+      "id": "H49",
+      "lexical": null,
+      "vetorial": 2,
+      "hibrido": 31,
+      "ms": 259.742
+    },
+    {
+      "id": "H50",
+      "lexical": 2,
+      "vetorial": 6,
+      "hibrido": 3,
+      "ms": 249.473
+    }
+  ]
+}
