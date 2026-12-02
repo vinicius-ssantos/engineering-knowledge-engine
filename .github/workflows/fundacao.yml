@@ -23,3 +23,9 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Verificar integridade do conjunto preliminar
         run: python scripts/validar_evidencia.py
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Compilar Java e validar o contexto Spring
+        run: ./mvnw -B -ntp verify
