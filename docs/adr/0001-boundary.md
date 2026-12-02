@@ -1,5 +1,5 @@
-# ADR 0001 — Knowledge service boundary
+# ADR 0001 — Limite do serviço de conhecimento
 
-Status: Proposed
+Estado: Proposta.
 
-Use a separate Java/Spring AI retrieval service behind existing Repo Research MCP. Existing Gateway remains identity and authorization boundary; retrieval independently enforces authorized corpus scope. Git and deterministic policy remain authoritative. No new public endpoint, write authority, or automatic deployment. Compare lexical, vector and hybrid retrieval before adopting embeddings permanently. Reject stale, revoked and unauthorized sources. No raw secrets or arbitrary workspace crawl. No LLM-generated policy decisions.
+Serviço Java/Spring AI separado atrás do Repo Research MCP existente. Gateway permanece limite de identidade e autorização; a recuperação aplica o escopo autorizado independentemente. Git e políticas determinísticas permanecem autoridades. Sem nova superfície pública, autoridade de escrita ou deploy automático. Comparar recuperação lexical, vetorial e híbrida antes de adoção permanente. Rejeitar fontes revogadas, desatualizadas ou não autorizadas. Não ingerir segredos nem varrer workspace arbitrariamente. Nenhuma decisão de política gerada por LLM.

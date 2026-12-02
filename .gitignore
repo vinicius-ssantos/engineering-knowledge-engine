@@ -4,3 +4,6 @@ target/
 *.log
 .local/
 .idea/
+
+__pycache__/
+*.pyc
