@@ -22,7 +22,7 @@
     "engine": "gitleaks",
     "exit_code": 0,
     "documents": 75,
-    "scope": "blobs selecionados; sem garantia absoluta de ausência de segredos"
+    "scope": "blobs selecionados; sem garantia absoluta de ausÃªncia de segredos"
   },
   "queries": 50,
   "query_sha256": "a3bd4e59b87a086d572a0360f64b7e884815e943a100b6abf6544c32631d8e2a",
