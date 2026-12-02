@@ -1,0 +1,452 @@
+[
+  {
+    "id": "H01",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0005-phased-delivery.md",
+    "start": 16,
+    "end": 29,
+    "query": "Em qual ordem a autenticação pública deve ser introduzida em relação ao roteamento básico?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H02",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0005-phased-delivery.md",
+    "start": 16,
+    "end": 29,
+    "query": "Why could the initial releases reuse the existing path proxy without exposing all capabilities immediately?",
+    "language": "en"
+  },
+  {
+    "id": "H03",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0007-public-endpoint-contract.md",
+    "start": 16,
+    "end": 25,
+    "query": "Qual verificação HTTP informa que o processo está vivo sem consultar dependências?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H04",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0007-public-endpoint-contract.md",
+    "start": 16,
+    "end": 25,
+    "query": "Which public HTTP path is intended for the MCP client rather than direct access to internal services?",
+    "language": "en"
+  },
+  {
+    "id": "H05",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0008-secrets-and-configuration-contract.md",
+    "start": 15,
+    "end": 18,
+    "query": "Qual arquivo de configuração pode entrar no Git sem carregar credenciais reais?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H06",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0008-secrets-and-configuration-contract.md",
+    "start": 15,
+    "end": 18,
+    "query": "Who supplies secrets to Kubernetes instead of committing them with the application?",
+    "language": "en"
+  },
+  {
+    "id": "H07",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0009-audit-log-and-privacy-policy.md",
+    "start": 14,
+    "end": 29,
+    "query": "Como manter uma trilha de investigação sem registrar conteúdo confidencial por padrão?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H08",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0009-audit-log-and-privacy-policy.md",
+    "start": 14,
+    "end": 29,
+    "query": "Which fields in a security event distinguish the authenticated caller, operation outcome and duration?",
+    "language": "en"
+  },
+  {
+    "id": "H09",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0011-confirmation-policy-for-risky-tools.md",
+    "start": 21,
+    "end": 36,
+    "query": "Segundo a proposta original, o que fazer com operações destrutivas antes de existir confirmação adequada?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H10",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0011-confirmation-policy-for-risky-tools.md",
+    "start": 21,
+    "end": 36,
+    "query": "How does the original proposal distinguish ordinary reads from high-risk writes when requesting consent?",
+    "language": "en"
+  },
+  {
+    "id": "H11",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0015-infra-deployment-integration.md",
+    "start": 14,
+    "end": 27,
+    "query": "Qual repositório deve consumir a imagem publicada pelo serviço central?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H12",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0015-infra-deployment-integration.md",
+    "start": 14,
+    "end": 27,
+    "query": "How is a single externally accessible service intended to replace individually exposed internal services?",
+    "language": "en"
+  },
+  {
+    "id": "H13",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0016-upstream-declared-tool-contract.md",
+    "start": 55,
+    "end": 69,
+    "query": "Quem deve declarar o esquema verdadeiro e a descrição de uma ferramenta?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H14",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0016-upstream-declared-tool-contract.md",
+    "start": 55,
+    "end": 69,
+    "query": "Where should the response trust classification and deprecation aliases originate?",
+    "language": "en"
+  },
+  {
+    "id": "H15",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0023-discovery-diff-summary-is-a-shared-cursor.md",
+    "start": 59,
+    "end": 68,
+    "query": "Se dois clientes consultarem mudanças quase juntos, por que um pode não receber todas as novidades?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H16",
+    "repo": "central-mcp-gateway",
+    "path": "docs/adr/0023-discovery-diff-summary-is-a-shared-cursor.md",
+    "start": 59,
+    "end": 68,
+    "query": "Does the discovery change summary remember the last observation separately for each caller?",
+    "language": "en"
+  },
+  {
+    "id": "H17",
+    "repo": "central-mcp-gateway",
+    "path": "openspec/specs/catalog-drift-detection/spec.md",
+    "start": 8,
+    "end": 20,
+    "query": "Reordenar propriedades de um JSON equivalente deve alterar o hash semântico do catálogo?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H18",
+    "repo": "central-mcp-gateway",
+    "path": "openspec/specs/catalog-drift-detection/spec.md",
+    "start": 8,
+    "end": 20,
+    "query": "What sensitive values must be omitted when exporting diagnostics for tool compatibility?",
+    "language": "en"
+  },
+  {
+    "id": "H19",
+    "repo": "mcp-dev-workspace",
+    "path": "docs/adr/0014-browser-network-none-egress-prototype.md",
+    "start": 13,
+    "end": 18,
+    "query": "Por que um navegador em um contêiner sem rede não alcança o servidor de desenvolvimento do Windows pelo loopback?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H20",
+    "repo": "mcp-dev-workspace",
+    "path": "docs/adr/0014-browser-network-none-egress-prototype.md",
+    "start": 13,
+    "end": 18,
+    "query": "What is the preferred initial topology for testing an isolated browser against an approved local fixture?",
+    "language": "en"
+  },
+  {
+    "id": "H21",
+    "repo": "mcp-dev-workspace",
+    "path": "openspec/specs/registered-task-execution/spec.md",
+    "start": 11,
+    "end": 21,
+    "query": "Um cliente consegue iniciar uma tarefa cadastrada em ambiente que só permite leitura?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H22",
+    "repo": "mcp-dev-workspace",
+    "path": "openspec/specs/registered-task-execution/spec.md",
+    "start": 11,
+    "end": 21,
+    "query": "What conditions must a named one-shot command satisfy before execution is permitted?",
+    "language": "en"
+  },
+  {
+    "id": "H23",
+    "repo": "mcp-dev-workspace",
+    "path": "openspec/specs/spec-governance/spec.md",
+    "start": 9,
+    "end": 24,
+    "query": "Quais artefatos devem existir antes de implementar uma nova capacidade MCP?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H24",
+    "repo": "mcp-dev-workspace",
+    "path": "openspec/specs/spec-governance/spec.md",
+    "start": 9,
+    "end": 24,
+    "query": "Can a feature specification silently override a frozen architectural decision?",
+    "language": "en"
+  },
+  {
+    "id": "H25",
+    "repo": "mcp-dev-workspace",
+    "path": "openspec/specs/workspace-security-boundary/spec.md",
+    "start": 11,
+    "end": 21,
+    "query": "Um arquivo de instruções do agente pode ampliar a permissão dada pelo servidor?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H26",
+    "repo": "mcp-dev-workspace",
+    "path": "openspec/specs/workspace-security-boundary/spec.md",
+    "start": 11,
+    "end": 21,
+    "query": "What must happen to files when a write is requested against a read-only workspace?",
+    "language": "en"
+  },
+  {
+    "id": "H27",
+    "repo": "mcp-code-runtime",
+    "path": "docs/adr/0006-code-executor-qualification-and-opt-in.md",
+    "start": 17,
+    "end": 22,
+    "query": "Segundo a proposta histórica, o cumprimento de gates da sandbox já permite implantar execução arbitrária?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H28",
+    "repo": "mcp-code-runtime",
+    "path": "docs/adr/0006-code-executor-qualification-and-opt-in.md",
+    "start": 17,
+    "end": 22,
+    "query": "In that historical proposal, does the isolated guest receive the end user's OAuth token?",
+    "language": "en"
+  },
+  {
+    "id": "H29",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/audit-sink/spec.md",
+    "start": 10,
+    "end": 23,
+    "query": "Se nenhum destino de auditoria estiver configurado, a gravação pode retornar sucesso?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H30",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/audit-sink/spec.md",
+    "start": 10,
+    "end": 23,
+    "query": "How should two successive JSON event writes avoid erasing previous evidence?",
+    "language": "en"
+  },
+  {
+    "id": "H31",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/codemode-comparison-report/spec.md",
+    "start": 8,
+    "end": 19,
+    "query": "Quais três implementações precisam aparecer para cada um dos quatro cenários de comparação?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H32",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/codemode-comparison-report/spec.md",
+    "start": 8,
+    "end": 19,
+    "query": "What source defines the traditional workflow's sequential LLM-to-tool round trips?",
+    "language": "en"
+  },
+  {
+    "id": "H33",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/ephemeral-selfhosted-provisioning/spec.md",
+    "start": 10,
+    "end": 22,
+    "query": "O que o host deve fazer com uma VM de teste quando o job expira ou falha?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H34",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/ephemeral-selfhosted-provisioning/spec.md",
+    "start": 10,
+    "end": 22,
+    "query": "Who proves that state from the previous execution was destroyed, and how?",
+    "language": "en"
+  },
+  {
+    "id": "H35",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/opt-in-rollout-criteria/spec.md",
+    "start": 9,
+    "end": 22,
+    "query": "Documentar o plano de habilitação gradual já autoriza criar flags e mecanismos operacionais?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H36",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/opt-in-rollout-criteria/spec.md",
+    "start": 9,
+    "end": 22,
+    "query": "What default executor must remain wired when the safety prerequisites are only documented?",
+    "language": "en"
+  },
+  {
+    "id": "H37",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/runtime-architecture-assurance/spec.md",
+    "start": 9,
+    "end": 23,
+    "query": "Depois de uma consulta preliminar permitir a operação, como deve ocorrer o despacho concreto?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H38",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/runtime-architecture-assurance/spec.md",
+    "start": 9,
+    "end": 23,
+    "query": "Which kind of runner should be selected for an isolated internal pull request?",
+    "language": "en"
+  },
+  {
+    "id": "H39",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/sandbox-selection-evidence/spec.md",
+    "start": 9,
+    "end": 23,
+    "query": "Uma tecnologia que só recebeu uma decisão arquitetural pode ser considerada aprovada sem testes?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H40",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/sandbox-selection-evidence/spec.md",
+    "start": 9,
+    "end": 23,
+    "query": "Does passing every dimension for one backend authorize the summary to declare the comparative choice?",
+    "language": "en"
+  },
+  {
+    "id": "H41",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/synthetic-guest-composition/spec.md",
+    "start": 10,
+    "end": 20,
+    "query": "O que acontece quando o broker recebe um nome de cenário desconhecido ou código arbitrário?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H42",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/synthetic-guest-composition/spec.md",
+    "start": 10,
+    "end": 20,
+    "query": "How many controlled read operations must the registered W1 or W3 fixture combine at minimum?",
+    "language": "en"
+  },
+  {
+    "id": "H43",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/tenant-workload-overlap-evidence/spec.md",
+    "start": 9,
+    "end": 21,
+    "query": "O que deve ocorrer quando uma evidência de atividade pertence a outra tentativa?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H44",
+    "repo": "mcp-code-runtime",
+    "path": "openspec/specs/tenant-workload-overlap-evidence/spec.md",
+    "start": 9,
+    "end": 21,
+    "query": "How must a retry of one member of a pair affect the correlation identifier used to evaluate isolation?",
+    "language": "en"
+  },
+  {
+    "id": "H45",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/standards/pilot-measurement.md",
+    "start": 5,
+    "end": 18,
+    "query": "Como comparar dois fluxos de engenharia sem confundir diferenças de tarefa, risco ou orçamento?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H46",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/standards/pilot-measurement.md",
+    "start": 5,
+    "end": 18,
+    "query": "When attributable expenditure is unknown, what value should the pilot report rather than claiming zero cost?",
+    "language": "en"
+  },
+  {
+    "id": "H47",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/standards/role-proposal-output.md",
+    "start": 3,
+    "end": 5,
+    "query": "Qual ambiguidade foi descoberta nos experimentos diretos com o modelo local sobre propor versus executar operações?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H48",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/standards/role-proposal-output.md",
+    "start": 3,
+    "end": 5,
+    "query": "What did the initial local model probes reveal about decision accuracy and missing deliverable labels?",
+    "language": "en"
+  },
+  {
+    "id": "H49",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/standards/versioned-contracts.md",
+    "start": 3,
+    "end": 15,
+    "query": "O consumidor deve aceitar uma versão de contrato desconhecida ou migrar silenciosamente tarefas em andamento?",
+    "language": "pt-BR"
+  },
+  {
+    "id": "H50",
+    "repo": "agentic-engineering-standard",
+    "path": "docs/standards/versioned-contracts.md",
+    "start": 3,
+    "end": 15,
+    "query": "Does the requested operation list in an agent envelope represent actual authorization?",
+    "language": "en"
+  }
+]
