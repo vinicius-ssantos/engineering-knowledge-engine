@@ -25,6 +25,14 @@
     "agentic-engineering-standard": "4cbe39cda8af9505c59ae276b920b95a74e4c495"
   },
   "benchmark_model_digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
-  "impacto_ci": "NOT_MEASURED",
+  "impacto_ci": {
+    "linha_de_base_workflow": "Qualificação da fundação (ubuntu-latest, GitHub-hosted)",
+    "runs_com_sucesso_analisados": 21,
+    "mediana_s": 42,
+    "min_s": 17,
+    "max_s": 71,
+    "delta_medido_nesta_mudanca": "NOT_MEASURED",
+    "motivo": "Commits de 05/12 no branch claude/lucid-gates-62lutc não disparam o workflow (on: pull_request e push em main); medição exige PR ou push em main, não autorizado."
+  },
   "qualification": "NOT_PROVEN"
 }
