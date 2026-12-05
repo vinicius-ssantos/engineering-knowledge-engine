@@ -1,0 +1,49 @@
+{
+  "data": "2026-12-05",
+  "origem": "avaliar_valor_incremental.py",
+  "corpus_digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+  "holdout_sha256": "74f1a133f125273560a55591c89b7d0ef68710c529d979f7a243675c429d866f",
+  "resultado": {
+    "n_queries": 50,
+    "limite_recall": 10,
+    "lexical_hits_at_10": 29,
+    "vetorial_hits_at_10": 46,
+    "hits_ambos": 27,
+    "hits_vetorial_only": 19,
+    "hits_lexical_only": 2,
+    "hits_nenhum": 2,
+    "valor_incremental_absoluto": 19,
+    "valor_incremental_pct_sobre_lexical": 65.5,
+    "recuperacao_de_misses_lexical_pct": 90.5,
+    "ids_vetorial_only": [
+      "H01",
+      "H03",
+      "H05",
+      "H07",
+      "H11",
+      "H13",
+      "H15",
+      "H17",
+      "H19",
+      "H24",
+      "H26",
+      "H34",
+      "H36",
+      "H38",
+      "H42",
+      "H44",
+      "H45",
+      "H47",
+      "H49"
+    ],
+    "ids_lexical_only": [
+      "H23",
+      "H37"
+    ],
+    "ids_nenhum": [
+      "H09",
+      "H28"
+    ]
+  },
+  "interpretacao": "Das 50 queries do holdout, o KE vetorial encontra 19 queries que a busca lexical pura perderia (65.5% a mais que lexical). Das 21 queries que lexical perde, KE recupera 90.5%."
+}
