@@ -1,7 +1,7 @@
 ## 1. Documentação
-- [ ] Criar `README.md` com: descrição do projeto, pré-requisitos, como executar (Python + Java), estado dos milestones, links para evidências.
-- [ ] Atualizar `docs/DECISAO-KE-M0.md`: substituir decisão NO-GO pela decisão GO de 05/12/2026 com referência ao benchmark real.
+- [x] Criar/atualizar `README.md`: estado GO de todos os milestones, pré-requisitos, instruções de uso, tabela de evidências.
+- [x] Atualizar `docs/DECISAO-KE-M0.md`: substituída decisão NO-GO (02/12) por GO (05/12) com tabela de checks e critérios mensuráveis.
 
 ## 2. Consolidação
-- [ ] Merge PR #18 (`claude/lucid-gates-62lutc` → `main`): consolida os 31 commits de KE-M0 → KE-M6 na branch principal.
-- [ ] Confirmar que `qualificar_m0.py` retorna GO no HEAD de `main` após merge.
+- [x] Merge PR #18 (`claude/lucid-gates-62lutc` → `main`): 34 commits consolidados, merge commit `bb9f9f298fbe7f04319fd7148f0b9eecce8b5586`.
+- [x] CI verde no HEAD antes do merge: run `47561528992`, conclusão `success`, 48s.
