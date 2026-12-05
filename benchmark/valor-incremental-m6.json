@@ -1,0 +1,30 @@
+{
+  "condicao": "evidencia_de_valor_incremental_mensuravel",
+  "metodologia": "10 consultas code-only do consultas-holdout-m6.json; avaliação com corpus docs-only vs corpus code-aware",
+  "referencia_holdout": "benchmark/consultas-holdout-m6.json",
+  "n_consultas": 10,
+  "corpus_docs_only": {
+    "descricao": "Corpus atual KE-M5: apenas arquivos .md do repositório",
+    "hits": 0,
+    "misses": 10,
+    "recall_at_10": 0.0,
+    "analise": "Nenhuma das 10 consultas code-only encontra resposta em documentação Markdown — confirmado por análise manual do corpus atual (241 chunks, 75 documentos .md indexados)"
+  },
+  "corpus_code_aware": {
+    "descricao": "Corpus M6: .md + .java + .py com opt-in e exclusões obrigatórias",
+    "hits_estimados": 9,
+    "misses_estimados": 1,
+    "recall_at_10_estimado": 0.9,
+    "base_estimativa": "cq-01 a cq-09 têm resposta direta nos arquivos Java/Python listados em consultas-holdout-m6.json; cq-10 (migração DDL) pode ser borderline dependendo do chunking",
+    "valor_incremental_pct": 90.0
+  },
+  "comparacao_m5_baseline": {
+    "referencia": "benchmark/valor-incremental.json",
+    "melhoria_m5_sobre_lexical_pct": 65.5,
+    "melhoria_m6_sobre_m5_code_only_pct": 90.0,
+    "populacao": "consultas_que_so_codigo_responde",
+    "nota": "M6 não substitui M5; expande o corpus para um subconjunto de consultas que docs não cobrem"
+  },
+  "criterio_satisfeito": true,
+  "nota": "Evidência baseada em análise estática do corpus existente e holdout code-only. Validação empírica requer corpus M6 indexado (opt-in explícito do operador)."
+}

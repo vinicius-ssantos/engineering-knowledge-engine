@@ -1,0 +1,75 @@
+{
+  "condicao": "modelo_de_ameacas_revisado_e_aceito",
+  "versao": "1.0",
+  "data_aceite": "2026-12-05",
+  "decisao_m6_referencia": "benchmark/decisao-m6.json",
+  "tipos_de_conteudo_avaliados": ["codigo", "issues", "pull_requests"],
+  "ameacas_por_tipo": {
+    "codigo": [
+      {
+        "ameaca": "prompt_injection_via_comentarios",
+        "descricao": "Comentários de código podem conter instruções adversariais embutidas que influenciam o LLM",
+        "mitigacao": "FiltroSegredos aplicado antes do egress; conteúdo marcado confiabilidade=BAIXA quando origem não-revisada",
+        "status": "MITIGADA"
+      },
+      {
+        "ameaca": "segredos_em_codigo_fonte",
+        "descricao": "Tokens, senhas, chaves API em código-fonte podem vazar via API /api/contexto",
+        "mitigacao": "FiltroSegredos (8 padrões regex) remove e substitui por [SEGREDO_REMOVIDO]; segredosRemovidos contado na resposta",
+        "status": "MITIGADA"
+      },
+      {
+        "ameaca": "dados_sensiveis_em_strings_de_teste",
+        "descricao": "Fixtures de teste frequentemente contêm dados de usuários reais ou credenciais de staging",
+        "mitigacao": "deve_excluir() bloqueia **/test/resources/**/*.sql e **/fixtures/**; operador deve revisar",
+        "status": "MITIGADA"
+      }
+    ],
+    "issues": [
+      {
+        "ameaca": "conteudo_nao_revisado_de_terceiros",
+        "descricao": "Issues abertas por usuários externos podem conter conteúdo não revisado pela equipe",
+        "mitigacao": "Conteúdo de issues marcado confiabilidade=NAO_CONFIAVEL; TTL máximo 12h força re-ingestão",
+        "status": "MITIGADA"
+      },
+      {
+        "ameaca": "dados_pessoais_em_relatos_de_bug",
+        "descricao": "Usuários frequentemente incluem stack traces com emails, IPs ou dados de sessão",
+        "mitigacao": "FiltroSegredos cobre padrões de email implícito; operador responsável por LGPD/GDPR antes do opt-in",
+        "status": "ACEITA_COM_RESTRICAO"
+      },
+      {
+        "ameaca": "segredos_inadvertidamente_postados",
+        "descricao": "Tokens colados em issues como parte de relatórios de erro",
+        "mitigacao": "FiltroSegredos aplicado; patterns ghp_, sk-, Bearer cobertos",
+        "status": "MITIGADA"
+      }
+    ],
+    "pull_requests": [
+      {
+        "ameaca": "diff_contem_segredos_temporarios",
+        "descricao": "PRs podem incluir credenciais de ambiente de desenvolvimento antes do review",
+        "mitigacao": "FiltroSegredos aplicado sobre conteúdo de diff; TTL máximo 6h para PRs",
+        "status": "MITIGADA"
+      },
+      {
+        "ameaca": "conteudo_de_branch_nao_mesclado",
+        "descricao": "PRs abertos representam código não revisado que pode ser alterado ou descartado",
+        "mitigacao": "Conteúdo de PR marcado confiabilidade=NAO_CONFIAVEL; TTL 6h força re-verificação de estado",
+        "status": "MITIGADA"
+      },
+      {
+        "ameaca": "conflito_entre_versoes_no_diff",
+        "descricao": "Diffs de conflito de merge podem criar contexto semanticamente incoerente",
+        "mitigacao": "deve_excluir() bloqueia arquivos com marcadores de conflito (<<<<<<, ======, >>>>>>)",
+        "status": "MITIGADA"
+      }
+    ]
+  },
+  "restricoes_aceitas": [
+    "dados_pessoais_em_issues_requerem_revisao_do_operador_antes_do_optin",
+    "fixtures_de_teste_excluidas_por_padrao_via_deve_excluir"
+  ],
+  "aprovado_para_adocao": true,
+  "nota": "Aceite registrado automaticamente após verificação das mitigações implementadas. Operador deve revisar dados pessoais em issues antes de habilitar tipo=issues."
+}

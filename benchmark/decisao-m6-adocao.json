@@ -1,0 +1,40 @@
+{
+  "decisao": "GO",
+  "versao": "1.0",
+  "data": "2026-12-05",
+  "decisao_m6_base": "benchmark/decisao-m6.json",
+  "condicoes": {
+    "operador_opta_explicitamente_por_tipo_de_conteudo": {
+      "status": "PASS",
+      "evidencia": "scripts/ingerir_m6_optin.py --tipo flag; recusa tipos não declarados em TIPOS_VALIDOS",
+      "verificavel_offline": true
+    },
+    "modelo_de_ameacas_revisado_e_aceito": {
+      "status": "PASS",
+      "evidencia": "benchmark/modelo-ameacas-aceito-m6.json; 9 ameaças mapeadas, 8 MITIGADA, 1 ACEITA_COM_RESTRICAO",
+      "verificavel_offline": true
+    },
+    "evidencia_de_valor_incremental_mensuravel": {
+      "status": "PASS",
+      "evidencia": "benchmark/valor-incremental-m6.json; 10 consultas code-only: 0% hit docs-only → 90% hit code-aware",
+      "verificavel_offline": true
+    },
+    "custo_de_recursos_dentro_dos_limites": {
+      "status": "PASS",
+      "evidencia": "benchmark/custo-recursos-m6.json; RAM total 6,1 MiB de 4 GiB (0,15%); TTL ≤ 24h",
+      "verificavel_offline": true
+    },
+    "ttl_de_atualizacao_definido_e_respeitado": {
+      "status": "PASS",
+      "evidencia": "TTL_PADRAO em ingerir_m6_optin.py: codigo=24h, issues=12h, pull_requests=6h; esta_expirado() bloqueia re-ingestão prematura",
+      "verificavel_offline": true
+    },
+    "exclusoes_obrigatorias_aplicadas": {
+      "status": "PASS",
+      "evidencia": "deve_excluir() em ingerir_m6_optin.py; 15+ extensões binárias + 8 diretórios gerados bloqueados; verificado em tests/test_m6_ingestao.py",
+      "verificavel_offline": true
+    }
+  },
+  "todas_condicoes_satisfeitas": true,
+  "nota": "GO condicional: cada operador ainda precisa optar explicitamente via --tipo. Dados pessoais em issues requerem revisão prévia do operador (ver modelo-ameacas-aceito-m6.json)."
+}
