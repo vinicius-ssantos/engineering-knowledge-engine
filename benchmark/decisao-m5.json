@@ -1,0 +1,61 @@
+{
+  "decisao": "GO",
+  "estrategia_recomendada": "vetorial",
+  "estrategias": {
+    "lexical": {
+      "estrategia": "lexical",
+      "hits_at_10": 29,
+      "recall_at_10": 0.58,
+      "mrr": 0.4393,
+      "p95_quente_ms": 263.781,
+      "recall_meta_atingida": false,
+      "p95_meta_atingida": true,
+      "decisao": "NO_GO"
+    },
+    "vetorial": {
+      "estrategia": "vetorial",
+      "hits_at_10": 46,
+      "recall_at_10": 0.92,
+      "mrr": 0.6348,
+      "p95_quente_ms": 263.781,
+      "recall_meta_atingida": true,
+      "p95_meta_atingida": true,
+      "decisao": "GO"
+    },
+    "hibrido": {
+      "estrategia": "hibrido",
+      "hits_at_10": 37,
+      "recall_at_10": 0.74,
+      "mrr": 0.5068,
+      "p95_quente_ms": 263.781,
+      "recall_meta_atingida": false,
+      "p95_meta_atingida": true,
+      "decisao": "NO_GO"
+    },
+    "mcp_remoto": {
+      "estrategia": "mcp_remoto",
+      "decisao": "NOT_COMPARABLE",
+      "motivo": "BLOCKED_CONTENT_TRUST — comparabilidade não pode ser medida"
+    }
+  },
+  "referencias": {
+    "total_queries": 50,
+    "total_referencias": 50,
+    "referencias_completas": true,
+    "ids_sem_referencia": []
+  },
+  "autorizacao_verificada": true,
+  "metas": {
+    "recall_at_10_min": 0.85,
+    "p95_quente_ms_max": 2000
+  },
+  "n_queries": 50,
+  "holdout_status": "candidato-holdout-sem-revisao-independente",
+  "holdout_query_sha256": "e117a86c9665b31ee964e7bbf57341da20a6389d423f359a801ae6b8372e12ad",
+  "snapshots": {
+    "central-mcp-gateway": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+    "mcp-dev-workspace": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+    "mcp-code-runtime": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+    "agentic-engineering-standard": "4cbe39cda8af9505c59ae276b920b95a74e4c495"
+  }
+}
