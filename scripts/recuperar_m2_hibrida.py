@@ -5,7 +5,10 @@ import pathlib
 import time
 import urllib.request
 
-import psycopg
+try:
+    import psycopg
+except ImportError:
+    psycopg = None  # type: ignore
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MODEL = "qwen3-embedding:0.6b"
