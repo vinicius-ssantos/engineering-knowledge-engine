@@ -41,13 +41,14 @@ class M1IntegracaoTest(unittest.TestCase):
 
     def test_upsert_nao_duplica_chunk(self):
         antes = self.consulta("SELECT count(*) FROM fonte_chunk")[0][0]
-        self.consulta(
-            """INSERT INTO fonte_chunk (repositorio, commit_sha, caminho, linha_inicio, linha_fim, conteudo, embedding, modelo_digest)
-               SELECT repositorio, commit_sha, caminho, linha_inicio, linha_fim, conteudo, embedding, modelo_digest
-               FROM fonte_chunk ORDER BY id LIMIT 1
-               ON CONFLICT (repositorio, commit_sha, caminho, linha_inicio, linha_fim)
-               DO UPDATE SET conteudo = EXCLUDED.conteudo, embedding = EXCLUDED.embedding, modelo_digest = EXCLUDED.modelo_digest"""
-        )
+        with self.conn.cursor() as cur:
+            cur.execute(
+                """INSERT INTO fonte_chunk (repositorio, commit_sha, caminho, linha_inicio, linha_fim, conteudo, embedding, modelo_digest)
+                   SELECT repositorio, commit_sha, caminho, linha_inicio, linha_fim, conteudo, embedding, modelo_digest
+                   FROM fonte_chunk ORDER BY id LIMIT 1
+                   ON CONFLICT (repositorio, commit_sha, caminho, linha_inicio, linha_fim)
+                   DO UPDATE SET conteudo = EXCLUDED.conteudo, embedding = EXCLUDED.embedding, modelo_digest = EXCLUDED.modelo_digest"""
+            )
         depois = self.consulta("SELECT count(*) FROM fonte_chunk")[0][0]
         self.assertEqual(antes, depois)
 
