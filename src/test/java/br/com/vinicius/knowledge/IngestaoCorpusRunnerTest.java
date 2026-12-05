@@ -16,11 +16,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Testes de integração para IngestaoCorpusRunner.
- * Skipped sem KE_M1_DSN. Requer ke.pilot-dir apontando para o workspace com os repositórios do corpus.
+ * Skipped sem KE_DSN. Requer ke.pilot-dir apontando para o workspace com os repositórios do corpus.
  */
 @SpringBootTest
 @ActiveProfiles({"recuperacao-pgvector", "ingestao-corpus"})
-@EnabledIfEnvironmentVariable(named = "KE_M1_DSN", matches = ".+")
+@EnabledIfEnvironmentVariable(named = "KE_DSN", matches = ".+")
 class IngestaoCorpusRunnerTest {
 
     private static final HttpServer OLLAMA = iniciarOllama();
@@ -47,7 +47,7 @@ class IngestaoCorpusRunnerTest {
 
     @DynamicPropertySource
     static void props(DynamicPropertyRegistry r) {
-        String dsn = System.getenv("KE_M1_DSN");
+        String dsn = System.getenv("KE_DSN");
         URI uri = URI.create(dsn.replace("postgresql://", "http://"));
         String jdbc = "jdbc:postgresql://" + uri.getHost() + ":" + uri.getPort() + uri.getPath();
         r.add("spring.datasource.url", () -> jdbc);

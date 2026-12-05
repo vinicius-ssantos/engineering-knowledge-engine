@@ -60,16 +60,16 @@ class ServicoRecuperacaoHibridaTest {
         }
     }
 
-    // ---- Integração com banco (guarda KE_M1_DSN) ----
+    // ---- Integração com banco (guarda KE_DSN) ----
 
     @SpringBootTest
     @ActiveProfiles("recuperacao-pgvector")
-    @EnabledIfEnvironmentVariable(named = "KE_M1_DSN", matches = ".+")
+    @EnabledIfEnvironmentVariable(named = "KE_DSN", matches = ".+")
     static class Integracao {
 
         @DynamicPropertySource
         static void props(DynamicPropertyRegistry r) {
-            String raw = System.getenv("KE_M1_DSN");
+            String raw = System.getenv("KE_DSN");
             final String dsn = (raw != null && raw.startsWith("postgresql://")) ? "jdbc:" + raw : raw;
             r.add("spring.datasource.url", () -> dsn);
         }

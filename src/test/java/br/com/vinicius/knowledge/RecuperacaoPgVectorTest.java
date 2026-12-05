@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @ActiveProfiles("recuperacao-pgvector")
-@EnabledIfEnvironmentVariable(named = "KE_M1_DSN", matches = ".+")
+@EnabledIfEnvironmentVariable(named = "KE_DSN", matches = ".+")
 class RecuperacaoPgVectorTest {
 
     // Servidor Ollama sintético: retorna vetor 1024-dim com 1.0 na posição 0 para qualquer texto.
@@ -44,7 +44,7 @@ class RecuperacaoPgVectorTest {
 
     @DynamicPropertySource
     static void configurar(DynamicPropertyRegistry r) {
-        String dsn = System.getenv("KE_M1_DSN");
+        String dsn = System.getenv("KE_DSN");
         if (dsn == null || dsn.isBlank()) return;
         try {
             var uri = new URI(dsn);
