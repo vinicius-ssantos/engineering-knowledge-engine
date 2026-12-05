@@ -54,14 +54,21 @@ def main():
     parser.add_argument("--pilot-dir", required=True)
     parser.add_argument("--dsn", required=True)
     parser.add_argument("--ollama", default="http://127.0.0.1:11434")
+    parser.add_argument("--inventario", default=str(ROOT / "benchmark" / "inventario-corpus.json"))
     args = parser.parse_args()
     snapshots = json.loads((ROOT / "benchmark" / "snapshots.json").read_text(encoding="utf-8"))
+    inventario = json.loads(pathlib.Path(args.inventario).read_text(encoding="utf-8"))["documents"]
+    permitidos = {(d["repository"], d["path"]) for d in inventario}
     pilot = pathlib.Path(args.pilot_dir)
     total = 0
     with psycopg.connect(args.dsn, autocommit=True) as conn:
+        with conn.cursor() as cur:
+            cur.execute("TRUNCATE fonte_chunk RESTART IDENTITY")
         for repo, sha in snapshots.items():
             itens = []
             for caminho, texto in documentos(pilot / repo, sha):
+                if (repo, caminho) not in permitidos:
+                    continue
                 for inicio, fim, conteudo in chunks(texto):
                     itens.append((caminho, inicio, fim, conteudo))
             for i in range(0, len(itens), BATCH):
