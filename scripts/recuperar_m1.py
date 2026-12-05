@@ -2,6 +2,7 @@
 import argparse
 import json
 import pathlib
+import time
 import urllib.request
 
 import psycopg
@@ -30,8 +31,10 @@ def main():
     consultas = json.loads((ROOT / "benchmark" / "consultas-holdout.json").read_text(encoding="utf-8"))
     acertos, rr = 0, 0.0
     detalhes = []
+    latencias = []
     with psycopg.connect(args.dsn) as conn:
         for c in consultas:
+            inicio = time.perf_counter()
             v = vetor(embed(args.ollama, c["query"]))
             with conn.cursor() as cur:
                 cur.execute(
@@ -41,6 +44,7 @@ def main():
                     (c["repo"], DIGEST, v),
                 )
                 linhas = cur.fetchall()
+            latencias.append((time.perf_counter() - inicio) * 1000)
             arquivos = []
             for _, caminho, _, _ in linhas:
                 if caminho not in arquivos:
@@ -52,10 +56,14 @@ def main():
                 acertos += 1
                 rr += 1.0 / (arquivos.index(c["path"]) + 1)
             detalhes.append({"id": c["id"], "hit10": hit, "rank": arquivos.index(c["path"]) + 1 if hit else None})
+    quentes = sorted(latencias[1:])
+    p95 = quentes[min(len(quentes) - 1, int(0.95 * len(quentes)))]
     print(json.dumps({
         "consultas": len(consultas),
         "hit_at_10": acertos,
         "mrr": round(rr / len(consultas), 4),
+        "latencia_fria_ms": round(latencias[0], 2),
+        "latencia_quente_p95_ms": round(p95, 2),
         "escopo": "busca restrita ao repositório de cada consulta, arquivo máximo por consulta",
         "detalhes": detalhes,
     }, ensure_ascii=False))
