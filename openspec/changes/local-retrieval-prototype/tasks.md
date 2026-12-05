@@ -6,5 +6,5 @@
 - [x] Implementar pipeline de ingestão reproduzível (snapshot → chunk → embedding → upsert) sobre o corpus de 75 documentos: `scripts/ingerir_m1.py`, 241 chunks, em 05/12/2026.
 - [x] Implementar recuperação sobre pgvector com testes de integração: `scripts/recuperar_m1.py` e `tests/test_m1_integracao.py` (5/5 aprovados). Ressalva: implementação em Python, não em Spring Boot/Spring AI como descrito na proposta.
 - [x] Medir latência fria/quente de consulta e variação de RAM/GPU na máquina de desenvolvimento: `benchmark/recursos-m1-pgvector-2026-12-05.json` (p95 quente 248 ms; RAM -77 MB; GPU +11 MiB). Ressalva: amostra única, sem medição de pico durante a ingestão.
-- [ ] Refazer a implementação do protótipo em Spring Boot/Spring AI, conforme a proposta original — pendente.
-- [ ] Confirmar que o protótipo permanece isolado, sem integração operacional com consumidores existentes.
+- [x] Refazer a implementação do protótipo em Spring Boot/Spring AI: `ServicoIngestao.java` e `ServicoRecuperacao.java` usam JdbcTemplate + SondaEmbedding contra a tabela `fonte_chunk` (pgvector); ativados exclusivamente via `@Profile("recuperacao-pgvector")`.
+- [x] Confirmar que o protótipo permanece isolado: sem API exposta, sem beans ativos fora do perfil `recuperacao-pgvector`, sem consumidores referenciando os novos serviços.
