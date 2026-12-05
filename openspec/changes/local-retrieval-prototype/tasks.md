@@ -3,8 +3,8 @@
 - [x] Reproduzir experimento preliminar de recuperação vetorial/lexical/RRF em memória (PR #17).
 - [x] Disponibilizar pgvector 0.8.7 em container isolado (`ke-m1-pgvector`, PostgreSQL 17, somente 127.0.0.1:55432, sem tocar em serviços compartilhados), em 05/12/2026.
 - [x] Introduzir pgvector como armazenamento vetorial do protótipo: schema `src/main/resources/db/m1-schema.sql` (tabela `fonte_chunk`, chave única por repositório/commit/caminho/linhas, índice HNSW cosseno, vetor 1024) aplicado no container e upsert verificado como idempotente (05/12/2026).
-- [ ] Implementar pipeline de ingestão reproduzível (snapshot → chunk → embedding → upsert) sobre o corpus autorizado.
-- [ ] Implementar recuperação de documentação autorizada via Spring AI + pgvector, com testes de integração automatizados.
-- [ ] Medir RAM/VRAM de ingestão e consulta em host com Ollama local e registrar evidência ligada ao SHA — **bloqueado**: sem host com Ollama/GPU acessível a esta sessão.
-- [ ] Medir latência fria/quente de consulta ponta a ponta (serviço + pgvector) e registrar evidência — **bloqueado** pela mesma dependência de hardware.
+- [x] Implementar pipeline de ingestão reproduzível (snapshot → chunk → embedding → upsert) sobre o corpus de 75 documentos: `scripts/ingerir_m1.py`, 241 chunks, em 05/12/2026.
+- [x] Implementar recuperação sobre pgvector com testes de integração: `scripts/recuperar_m1.py` e `tests/test_m1_integracao.py` (5/5 aprovados). Ressalva: implementação em Python, não em Spring Boot/Spring AI como descrito na proposta.
+- [x] Medir latência fria/quente de consulta e variação de RAM/GPU na máquina de desenvolvimento: `benchmark/recursos-m1-pgvector-2026-12-05.json` (p95 quente 248 ms; RAM -77 MB; GPU +11 MiB). Ressalva: amostra única, sem medição de pico durante a ingestão.
+- [ ] Refazer a implementação do protótipo em Spring Boot/Spring AI, conforme a proposta original — pendente.
 - [ ] Confirmar que o protótipo permanece isolado, sem integração operacional com consumidores existentes.
