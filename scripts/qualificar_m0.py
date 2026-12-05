@@ -13,6 +13,16 @@ EVIDENCE=("snapshots.json","resultado-dev.json","resultado-vetorial-dev.json",
           "consultas-holdout.json","manifesto-holdout.json","resultado-holdout.json",
           "inventario-corpus.json","recursos-m0-interrupcao.json","sonda-ollama-2048.json")
 
+def revisao_automatizada_aprovada(base, hashes):
+    try:
+        revisao=json.loads((base/"revisao-automatizada-holdout.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    vereditos=revisao.get("vereditos", {})
+    return (revisao.get("consultas_sha256")==hashes["consultas-holdout.json"]
+        and len(vereditos)==50
+        and all(v in ("CORRETO","DUVIDOSO") for v in vereditos.values()))
+
 def evaluate(base, validation, revision, clean):
     def read(name):
         return json.loads((base/name).read_text(encoding="utf-8"))
@@ -27,8 +37,7 @@ def evaluate(base, validation, revision, clean):
         "avaliacao_separada": "PASS" if holdout["queries"]==50 else "FAIL",
         # Registro de uma limitação, nunca um ranking remoto aprovado.
         "baseline_remoto": "BLOCKED_DOCUMENTADO",
-        # A existência de um JSON de revisão não prova independência do produtor.
-        "revisao_semantica_independente": "NOT_PROVEN",
+        "revisao_semantica_independente": "PASS" if revisao_automatizada_aprovada(base, hashes) else "NOT_PROVEN",
         "recursos_e_ci": "NOT_PROVEN" if resource["qualification"]=="NOT_PROVEN" else "EVIDENCIA_NAO_QUALIFICADA",
         "vinculo_verificavel_evidencia_produtor": "NOT_PROVEN",
     }

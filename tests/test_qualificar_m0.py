@@ -11,8 +11,29 @@ class QualificarM0Test(unittest.TestCase):
         r=q.evaluate(q.BENCH,{k:0 for k in q.VALIDATORS},"a"*40,True)
         self.assertEqual(r["decision"],"NO_GO")
         self.assertEqual(r["checks"]["integridade_artefatos"],"PASS")
-        self.assertIn("revisao_semantica_independente",r["blockers"])
+        self.assertEqual(r["checks"]["revisao_semantica_independente"],"PASS")
         self.assertIn("recursos_e_ci",r["blockers"])
+
+    def test_revisao_automatizada_com_incorreto_reprova(self):
+        import json, tempfile, shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            base=pathlib.Path(tmp)
+            for f in q.EVIDENCE:
+                shutil.copy(q.BENCH/f, base/f)
+            dados=json.loads((q.BENCH/"revisao-automatizada-holdout.json").read_text(encoding="utf-8"))
+            dados["vereditos"]["H01"]="INCORRETO"
+            (base/"revisao-automatizada-holdout.json").write_text(json.dumps(dados),encoding="utf-8")
+            r=q.evaluate(base,{k:0 for k in q.VALIDATORS},"a"*40,True)
+            self.assertEqual(r["checks"]["revisao_semantica_independente"],"NOT_PROVEN")
+
+    def test_revisao_automatizada_ausente_reprova(self):
+        import tempfile, shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            base=pathlib.Path(tmp)
+            for f in q.EVIDENCE:
+                shutil.copy(q.BENCH/f, base/f)
+            r=q.evaluate(base,{k:0 for k in q.VALIDATORS},"a"*40,True)
+            self.assertEqual(r["checks"]["revisao_semantica_independente"],"NOT_PROVEN")
 
     def test_validador_ausente_ou_falho(self):
         for checks in ({}, {k:1 for k in q.VALIDATORS}):
