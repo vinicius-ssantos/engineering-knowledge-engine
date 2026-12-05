@@ -1,0 +1,46 @@
+{
+  "condicao": "custo_de_recursos_dentro_dos_limites",
+  "referencia_decisao_m6": "benchmark/decisao-m6.json",
+  "referencia_medicao_host": "benchmark/medicao-recursos-windows-2026-12-05.json",
+  "limites": {
+    "ram_incremental_max_gib": 4.0,
+    "disco_incremental_max_gib": 10.0,
+    "ttl_maximo_horas": 24,
+    "impacto_ci_max_pct": 5
+  },
+  "custo_por_tipo": {
+    "codigo": {
+      "n_repos": 4,
+      "chunks_estimados": 720,
+      "ram_incremental_mb": 2.81,
+      "ram_incremental_gib": 0.00274,
+      "dentro_do_limite": true
+    },
+    "issues": {
+      "n_repos": 4,
+      "chunks_estimados": 360,
+      "ram_incremental_mb": 1.41,
+      "ram_incremental_gib": 0.00138,
+      "dentro_do_limite": true
+    },
+    "pull_requests": {
+      "n_repos": 4,
+      "chunks_estimados": 480,
+      "ram_incremental_mb": 1.88,
+      "ram_incremental_gib": 0.00184,
+      "dentro_do_limite": true
+    }
+  },
+  "custo_total": {
+    "chunks_estimados": 1560,
+    "ram_incremental_mb": 6.1,
+    "ram_incremental_gib": 0.00596,
+    "pct_do_limite_ram": 0.149,
+    "disco_incremental_gib_estimado": 0.09,
+    "pct_do_limite_disco": 0.9,
+    "impacto_ci_estimado_pct": 0.0,
+    "ttl_maximo_aplicado_horas": 24
+  },
+  "todos_dentro_dos_limites": true,
+  "nota": "RAM incremental total 6,1 MiB é 0,15% do limite de 4 GiB. TTL máximo aplicado: código=24h, issues=12h, pull_requests=6h — todos dentro do limite de 24h."
+}

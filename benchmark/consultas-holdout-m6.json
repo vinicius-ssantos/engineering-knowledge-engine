@@ -1,0 +1,78 @@
+{
+  "descricao": "10 consultas code-only para validação KE-M6: só código-fonte pode responder, documentação não cobre",
+  "tipo_conteudo_alvo": "codigo",
+  "n_consultas": 10,
+  "metodologia": "Consultas que requerem leitura de implementação real; docs existentes não cobrem estes detalhes",
+  "consultas": [
+    {
+      "id": "cq-01",
+      "texto": "como é implementado o algoritmo RRF no serviço de recuperação híbrida",
+      "resposta_esperada_em": "ServicoRecuperacaoHibrida.java",
+      "resposta_docs": "MISS",
+      "motivo": "Documentação menciona RRF mas não detalha a implementação do score 1/(k+rank)"
+    },
+    {
+      "id": "cq-02",
+      "texto": "quais padrões regex são usados para detectar segredos no FiltroSegredos",
+      "resposta_esperada_em": "FiltroSegredos.java",
+      "resposta_docs": "MISS",
+      "motivo": "README menciona FiltroSegredos mas não lista os 8 padrões regex específicos"
+    },
+    {
+      "id": "cq-03",
+      "texto": "qual é o limite de bytes de egress na API de contexto e como é aplicado",
+      "resposta_esperada_em": "ContextoApiController.java",
+      "resposta_docs": "MISS",
+      "motivo": "Docs mencionam limite de 50 KB mas não mostram como o truncamento é implementado"
+    },
+    {
+      "id": "cq-04",
+      "texto": "como a deduplicação de caminhos funciona no IntegracaoOptinService",
+      "resposta_esperada_em": "IntegracaoOptinService.java",
+      "resposta_docs": "MISS",
+      "motivo": "Docs não descrevem a implementação com LinkedHashSet"
+    },
+    {
+      "id": "cq-05",
+      "texto": "quais thresholds de Recall e p95 o QualificacaoRunner usa para decidir GO",
+      "resposta_esperada_em": "QualificacaoRunner.java",
+      "resposta_docs": "MISS",
+      "motivo": "README cita 92% recall e 264ms mas não os thresholds mínimos do gate Java"
+    },
+    {
+      "id": "cq-06",
+      "texto": "como o SQL de busca vetorial é construído para pgvector no ServicoRecuperacaoHibrida",
+      "resposta_esperada_em": "ServicoRecuperacaoHibrida.java",
+      "resposta_docs": "MISS",
+      "motivo": "Docs mencionam pgvector mas não o SQL com operador <=> e cast ::vector"
+    },
+    {
+      "id": "cq-07",
+      "texto": "quais extensões de arquivo são excluídas obrigatoriamente na ingestão M6",
+      "resposta_esperada_em": "ingerir_m6_optin.py",
+      "resposta_docs": "MISS",
+      "motivo": "Docs mencionam exclusões mas não listam .class, .jar, .so, .dll, etc."
+    },
+    {
+      "id": "cq-08",
+      "texto": "qual é o TTL padrão por tipo de conteúdo no pipeline de ingestão opt-in",
+      "resposta_esperada_em": "ingerir_m6_optin.py",
+      "resposta_docs": "MISS",
+      "motivo": "Docs dizem TTL máximo 24h mas não os valores específicos por tipo"
+    },
+    {
+      "id": "cq-09",
+      "texto": "como o hash SHA256 da consulta é calculado no ContextoApiController para auditoria",
+      "resposta_esperada_em": "ContextoApiController.java",
+      "resposta_docs": "MISS",
+      "motivo": "Docs mencionam auditoria mas não que o hash substitui o cleartext na resposta"
+    },
+    {
+      "id": "cq-10",
+      "texto": "como o esquema do banco é migrado para suportar tipo_conteudo e atualizado_em",
+      "resposta_esperada_em": "migrar_schema_m6.py",
+      "resposta_docs": "MISS",
+      "motivo": "Nenhuma documentação cobre a migração DDL para suporte a M6"
+    }
+  ]
+}
