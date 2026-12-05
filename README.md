@@ -16,6 +16,19 @@ Comece por [roadmap](docs/ROADMAP.md), [governança](AGENTS.md) e [OpenSpec](ope
 | KE-M5: qualificação | **GO** | vetorial 92% Recall@10, MRR 0.63, p95 264ms |
 | KE-M6: escopo multi-repo | **CONDICIONAL** | 6 condições de adoção; valor incremental +65,5% |
 
+## Pipeline Java (sem Python)
+
+```bash
+# API de contexto REST (POST /api/contexto)
+./mvnw spring-boot:run -Dspring-boot.run.profiles=recuperacao-pgvector,contexto-api
+
+# Gate de qualificação GO/NO-GO
+./mvnw spring-boot:run -Dspring-boot.run.profiles=qualificacao
+./mvnw spring-boot:run -Dspring-boot.run.profiles=qualificacao -Dspring-boot.run.arguments=--require-go
+```
+
+Componentes Java: `FiltroSegredos`, `ServicoRecuperacaoHibrida` (RRF), `ContextoApiController`, `IntegracaoOptinService`, `QualificacaoRunner`.
+
 ## Executar testes
 
 ```bash
@@ -38,8 +51,12 @@ python scripts/ingerir_m1.py --pilot-dir ~/workspace --dsn "$KE_M1_DSN"
 ## Gate de prontidão
 
 ```bash
+# Python
 python scripts/qualificar_m0.py            # 0 = integridade OK
 python scripts/qualificar_m0.py --require-go  # 2 = decisão != GO
+
+# Java (equivalente)
+./mvnw spring-boot:run -Dspring-boot.run.profiles=qualificacao
 ```
 
 ## Pré-requisitos
