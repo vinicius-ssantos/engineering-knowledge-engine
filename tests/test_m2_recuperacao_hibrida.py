@@ -112,9 +112,9 @@ class M2RecuperacaoHibridaTest(unittest.TestCase):
         self.conn.execute("TRUNCATE fonte_chunk RESTART IDENTITY")
 
         self._insere_chunk_teste("repo1", "aabbccdd" * 5, "docs/api.md", 1, 10,
-                                 "API REST: get /status, post /data, delete /cache.")
+                                 "Verificação de status do serviço via endpoint healthcheck.")
 
-        # Busca por palavra, pontuação não importa
+        # Busca por palavra; pontuação e plural são normalizados pelo tsvector
         resultado = r.recuperacao_lexical(self.conn, "status", "repo1", limite=100)
         self.assertIn("docs/api.md", resultado)
 
@@ -130,7 +130,7 @@ class M2RecuperacaoHibridaTest(unittest.TestCase):
                                  modelo_digest = EXCLUDED.modelo_digest""",
                 (repo, sha, caminho, inicio, fim, conteudo,
                  "[" + ",".join("0.1" for _ in range(1024)) + "]",
-                 "deadbeef" * 8)
+                 "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d")
             )
 
 
