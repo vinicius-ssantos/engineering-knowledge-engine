@@ -1,0 +1,114 @@
+{
+  "recomendacao": "CONDICIONAL",
+  "prereq_m5": {
+    "satisfeita": true,
+    "decisao_m5": "GO",
+    "estrategia_recomendada": "vetorial"
+  },
+  "conteudos_candidatos": {
+    "codigo": {
+      "tipo": "codigo",
+      "ameacas": [
+        "prompt_injection_via_comentarios",
+        "segredos_em_codigo_fonte",
+        "dados_sensiveis_em_strings_de_teste"
+      ],
+      "mitigacoes_necessarias": [
+        "exclusao_de_segredos_via_m3",
+        "marcacao_nao_confiavel_via_m3",
+        "ttl_de_atualizacao"
+      ],
+      "aprovado_para_adocao_condicional": true
+    },
+    "issues": {
+      "tipo": "issues",
+      "ameacas": [
+        "conteudo_nao_revisado_de_terceiros",
+        "dados_pessoais_em_relatos_de_bug",
+        "segredos_inadvertidamente_postados"
+      ],
+      "mitigacoes_necessarias": [
+        "exclusao_de_segredos_via_m3",
+        "marcacao_nao_confiavel_via_m3",
+        "ttl_de_atualizacao"
+      ],
+      "aprovado_para_adocao_condicional": true
+    },
+    "pull_requests": {
+      "tipo": "pull_requests",
+      "ameacas": [
+        "diff_contem_segredos_temporarios",
+        "conteudo_de_branch_nao_mesclado",
+        "conflito_entre_versoes_no_diff"
+      ],
+      "mitigacoes_necessarias": [
+        "exclusao_de_segredos_via_m3",
+        "marcacao_nao_confiavel_via_m3",
+        "ttl_de_atualizacao"
+      ],
+      "aprovado_para_adocao_condicional": true
+    }
+  },
+  "exclusoes_obrigatorias": [
+    "artefatos_compilados",
+    "binarios",
+    "fixtures_com_segredos",
+    "arquivos_gerados"
+  ],
+  "modelo_ameacas": {
+    "codigo": [
+      "prompt_injection_via_comentarios",
+      "segredos_em_codigo_fonte",
+      "dados_sensiveis_em_strings_de_teste"
+    ],
+    "issues": [
+      "conteudo_nao_revisado_de_terceiros",
+      "dados_pessoais_em_relatos_de_bug",
+      "segredos_inadvertidamente_postados"
+    ],
+    "pull_requests": [
+      "diff_contem_segredos_temporarios",
+      "conteudo_de_branch_nao_mesclado",
+      "conflito_entre_versoes_no_diff"
+    ]
+  },
+  "custo_estimado": {
+    "codigo": {
+      "tipo": "codigo",
+      "n_repos": 4,
+      "chunks_estimados": 720,
+      "ram_incremental_mb": 2.81,
+      "dentro_do_limite_ram": true
+    },
+    "issues": {
+      "tipo": "issues",
+      "n_repos": 4,
+      "chunks_estimados": 360,
+      "ram_incremental_mb": 1.41,
+      "dentro_do_limite_ram": true
+    },
+    "pull_requests": {
+      "tipo": "pull_requests",
+      "n_repos": 4,
+      "chunks_estimados": 480,
+      "ram_incremental_mb": 1.88,
+      "dentro_do_limite_ram": true
+    }
+  },
+  "custo_dentro_dos_limites": true,
+  "requisitos_custo": {
+    "ram_incremental_max_gib": 4,
+    "disco_incremental_max_gib": 10,
+    "ttl_maximo_horas": 24,
+    "impacto_ci_max_pct": 5
+  },
+  "condicoes_para_adocao": [
+    "operador_opta_explicitamente_por_tipo_de_conteudo",
+    "modelo_de_ameacas_revisado_e_aceito",
+    "evidencia_de_valor_incremental_mensuravel",
+    "custo_de_recursos_dentro_dos_limites",
+    "ttl_de_atualizacao_definido_e_respeitado",
+    "exclusoes_obrigatorias_aplicadas"
+  ],
+  "nota": "M6 não é GO automático. Cada tipo de conteúdo requer opt-in explícito, modelo de ameaças aceito e evidência de valor incremental antes da adoção."
+}

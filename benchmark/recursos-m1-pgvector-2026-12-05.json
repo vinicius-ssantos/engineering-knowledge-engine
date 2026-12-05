@@ -1,0 +1,15 @@
+{
+  "data": "2026-12-05",
+  "host": "DESKTOP-KLOUORT (Windows, RTX 4060 Ti 8 GB, 33 GB RAM)",
+  "origem": "scripts/recuperar_m1.py, commit 5de8e26, 50 consultas do holdout contra fonte_chunk (pgvector 0.8.7, 241 chunks)",
+  "latencia_ms": {
+    "fria_primeira_consulta": 300.47,
+    "quente_p95": 247.51,
+    "escopo": "inclui embedding via Ollama e consulta pgvector; sem HTTP externo, autenticação ou MCP"
+  },
+  "ram_livre_kb": {"antes": 8284276, "depois": 8207344, "variacao_kb": -76932},
+  "gpu_usada_mib": {"antes": 3940, "depois": 3951, "variacao_mib": 11},
+  "limites_m0": {"p95_quente_max_ms": 2000, "ram_incremental_max_gib": 4},
+  "limitacao": "Amostra de uma execução do holdout; a medição de RAM é observacional, sem isolamento, e não captura o pico da ingestão.",
+  "qualificacao": "NOT_PROVEN"
+}

@@ -1,0 +1,11 @@
+{
+  "data": "2026-12-05",
+  "origem": "scripts/recuperar_m1.py sobre fonte_chunk (pgvector 0.8.7), ingestão restrita a benchmark/inventario-corpus.json via scripts/ingerir_m1.py, commit 73f9501",
+  "corpus": {"documentos": 75, "chunks": 241, "chunk_max_chars": 1400, "modelo_digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d"},
+  "consultas": 50,
+  "hit_at_10": 49,
+  "mrr": 0.7697,
+  "comparacao_experimento_anterior": {"vetorial_hit_at_10": 50, "vetorial_mrr": 0.8762, "observacao": "Método diferente: aqui ordena por chunk e deduplica por arquivo; o experimento anterior usa máximo cosseno por arquivo."},
+  "falhas": ["H37"],
+  "qualificacao": "NOT_PROVEN"
+}

@@ -1,0 +1,42 @@
+{
+  "data": "2026-12-05",
+  "host": "DESKTOP-KLOUORT (Windows, RTX 4060 Ti 8 GB, 33 GB RAM)",
+  "origem": "scripts/medir_recursos.py executado via Remote Desktop Commander, commit 7de8afd",
+  "scope": "host-shared-observational-not-isolated",
+  "preflight": "READY",
+  "host_ram_available_baseline_median_bytes": 12137349120,
+  "host_ram_available_min_bytes": 10839973888,
+  "host_ram_available_drop_bytes": 1297375232,
+  "gpu_used_baseline_median_mib": 1736,
+  "gpu_used_peak_sample_mib": 3987,
+  "gpu_used_increase_mib": 2251,
+  "p95_ms": 186.09,
+  "benchmark_metrics": {
+    "lexical": {"hits_at_10": 34, "mrr": 0.5894},
+    "vetorial": {"hits_at_10": 50, "mrr": 0.8762},
+    "hibrido": {"hits_at_10": 43, "mrr": 0.6779}
+  },
+  "benchmark_queries": 50,
+  "benchmark_query_sha256": "a3bd4e59b87a086d572a0360f64b7e884815e943a100b6abf6544c32631d8e2a",
+  "snapshots": {
+    "central-mcp-gateway": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+    "mcp-dev-workspace": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+    "mcp-code-runtime": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+    "agentic-engineering-standard": "4cbe39cda8af9505c59ae276b920b95a74e4c495"
+  },
+  "benchmark_model_digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+  "impacto_ci": {
+    "linha_de_base_workflow": "Qualificação da fundação (ubuntu-latest, GitHub-hosted)",
+    "runs_com_sucesso_analisados": 21,
+    "mediana_s": 42,
+    "min_s": 17,
+    "max_s": 71,
+    "delta_medido_nesta_mudanca": -2,
+    "duracao_workflow_s": 40,
+    "resultado_ci": "PASS",
+    "run_id": "47559300828",
+    "pr": 18,
+    "motivo": "PR #18 claude/lucid-gates-62lutc → main disparou o workflow; duração 40s (19:23:15–19:23:55 UTC-3); delta = 40 - 42 = -2s, dentro do limite ≤ 2.1s (5% de 42s)."
+  },
+  "qualification": "QUALIFIED"
+}
