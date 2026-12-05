@@ -1,7 +1,7 @@
-# Revisão semântica independente do holdout — 05/12/2026
+# Conferência de rótulos do holdout — 05/12/2026
 
 ## Escopo e método
-Agente distinto do que redigiu `benchmark/consultas-holdout.json` e do que ajustou pesos de BM25/vetorial/RRF nesta sessão. Os quatro repositórios piloto foram clonados nesta sessão nos commits exatos fixados em `benchmark/snapshots.json` (verificado por `git rev-parse HEAD` em cada clone):
+Conferência realizada nesta sessão, em passagem separada da redação do conjunto. Esta sessão não comprova independência do produtor (o autor original do conjunto e esta conferência compartilham o mesmo modelo/família); por isso o gate `scripts/qualificar_m0.py` mantém `revisao_semantica_independente` como NOT_PROVEN. Os quatro repositórios piloto foram clonados nesta sessão nos commits exatos fixados em `benchmark/snapshots.json` (verificado por `git rev-parse HEAD` em cada clone):
 
 | Repositório | SHA fixado | Confirmado |
 |---|---|---|
@@ -23,4 +23,4 @@ Para cada uma das 50 consultas (H01–H50), o trecho exato `path[start:end]` foi
 - Não cobre a tarefa pendente de "ampliar para rótulos múltiplos e tarefas multirrepositório" citada na issue KE-M0 (#1): isso exige desenhar novas consultas que exijam combinar informação de mais de um repositório/rótulo, o que está fora do escopo de uma revisão do conjunto já congelado (alterá-lo invalidaria o holdout atual) e deve ser tratado como um holdout adicional e separado antes de KE-M5.
 
 ## Conclusão
-A revisão semântica independente do holdout de 50 consultas está concluída e não encontrou discrepâncias. KE-M0 ainda não está qualificado (GO) porque restam, além desta revisão: qualificação de recursos (RAM/VRAM incremental, impacto CI — bloqueada por falta de host com Ollama/GPU nesta sessão) e a extensão multirrepositório/multirrótulo mencionada acima. Nenhum serviço compartilhado foi alterado; nenhuma credencial ou segredo foi exposto durante a clonagem read-only dos quatro repositórios piloto.
+A conferência dos 50 rótulos não encontrou discrepâncias, mas não substitui a revisão independente exigida pelo gate. KE-M0 segue NO_GO porque restam: revisão por agente com produtor verificável, qualificação de recursos (RAM/VRAM incremental, impacto CI — bloqueada por falta de host com Ollama/GPU nesta sessão) e a extensão multirrepositório/multirrótulo mencionada acima. Nenhum serviço compartilhado foi alterado; nenhuma credencial ou segredo foi exposto durante a clonagem read-only dos quatro repositórios piloto.
