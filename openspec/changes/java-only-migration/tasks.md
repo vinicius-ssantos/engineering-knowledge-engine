@@ -4,7 +4,7 @@
 
 ## 2. Recuperação híbrida (M2)
 - [x] `ServicoRecuperacaoHibrida` (@Profile recuperacao-pgvector): lexical FTS + vetorial + RRF, `buscar(consulta, repo, modo, kRrf, limite)`
-- [x] `ServicoRecuperacaoHibridaTest`: 4 testes RRF offline passam; 1 integração guarda KE_M1_DSN (skipped)
+- [x] `ServicoRecuperacaoHibridaTest`: 4 testes RRF offline passam; 1 integração guarda KE_DSN (skipped)
 
 ## 3. API de contexto (M3)
 - [x] `ContextoApiController` (@Profile contexto-api): POST `/api/contexto`, auth fail-closed, exclusão segredos, limite egress, auditoria via log
@@ -23,4 +23,4 @@
 - [x] `application-contexto-api.properties`: `spring.main.web-application-type=servlet`
 
 ## 7. CI
-- [x] BUILD SUCCESS: 49 run, 0 fail, 6 skipped (integração sem KE_M1_DSN/Ollama)
+- [x] BUILD SUCCESS: 49 run, 0 fail, 6 skipped (integração sem KE_DSN/Ollama)
