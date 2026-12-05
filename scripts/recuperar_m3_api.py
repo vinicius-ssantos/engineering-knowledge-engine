@@ -9,7 +9,10 @@ from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from typing import List, Optional, Tuple
 
-import psycopg
+try:
+    import psycopg
+except ImportError:
+    psycopg = None  # type: ignore
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 

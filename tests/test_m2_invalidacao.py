@@ -6,13 +6,18 @@ import subprocess
 import tempfile
 import unittest
 
-import psycopg
+try:
+    import psycopg
+    _PSYCOPG_OK = True
+except ImportError:
+    psycopg = None  # type: ignore
+    _PSYCOPG_OK = False
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DSN = os.environ.get("KE_M1_DSN")
 
 
-@unittest.skipUnless(DSN, "defina KE_M1_DSN para executar os testes de M2")
+@unittest.skipUnless(DSN and _PSYCOPG_OK, "defina KE_M1_DSN e instale psycopg para executar os testes de M2")
 class M2InvalidacaoTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
