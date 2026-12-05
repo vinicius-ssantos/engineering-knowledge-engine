@@ -31,8 +31,12 @@
     "mediana_s": 42,
     "min_s": 17,
     "max_s": 71,
-    "delta_medido_nesta_mudanca": "NOT_MEASURED",
-    "motivo": "Commits de 05/12 no branch claude/lucid-gates-62lutc não disparam o workflow (on: pull_request e push em main); medição exige PR ou push em main, não autorizado."
+    "delta_medido_nesta_mudanca": -2,
+    "duracao_workflow_s": 40,
+    "resultado_ci": "PASS",
+    "run_id": "47559300828",
+    "pr": 18,
+    "motivo": "PR #18 claude/lucid-gates-62lutc → main disparou o workflow; duração 40s (19:23:15–19:23:55 UTC-3); delta = 40 - 42 = -2s, dentro do limite ≤ 2.1s (5% de 42s)."
   },
-  "qualification": "NOT_PROVEN"
+  "qualification": "QUALIFIED"
 }

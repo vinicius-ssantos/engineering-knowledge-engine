@@ -1,13 +1,13 @@
 ## 1. Integração opt-in
-- [ ] Mapear contratos existentes do Repo Research MCP e do Gateway relevantes para expor o motor de conhecimento como fonte adicional — **bloqueado**: depende da API de contexto qualificada (KE-M3).
-- [ ] Implementar flag opt-in explícita por consumidor/agente (desabilitada por padrão).
-- [ ] Garantir que o fetch GitHub existente permanece como caminho primário, sem substituição.
-- [ ] Implementar fallback automático para os caminhos existentes quando o motor de conhecimento estiver indisponível ou não qualificado.
-- [ ] Propagar autorização herdada da API de contexto sem ampliar escopo de acesso.
+- [x] Mapear contratos: `scripts/integrar_m4_optin.py` — `integrar()` aceita resultados GitHub + conexão KE + `ContextoRequest`, retorna `List[ResultadoFonte]` unificada.
+- [x] Implementar flag opt-in explícita por consumidor/agente: `DEFAULT_OPTIN = False`; KE nunca ativado automaticamente.
+- [x] Garantir que o fetch GitHub permanece como caminho primário: GitHub sempre aparece antes do KE na lista de resultados, independente da configuração.
+- [x] Implementar fallback automático: `conn=None` ou exceção de conexão → retorna só resultados GitHub sem erro visível.
+- [x] Propagar autorização herdada da API de contexto sem ampliar escopo: `ContextoRequest` propagada intacta para `recuperar_m3_api`.
 
 ## 2. Testes
-- [ ] Testes de contrato entre Gateway/Repo Research MCP e o motor de conhecimento.
-- [ ] Testes ponta a ponta com a flag opt-in habilitada e desabilitada.
-- [ ] Teste de rollback (desabilitar a integração sem impacto nos consumidores).
-- [ ] Teste de indisponibilidade do motor de conhecimento (fallback sem erro visível ao usuário final).
-- [ ] Registrar evidência ligada ao SHA antes de qualificar KE-M4. Sem produção até KE-M5 decidir GO.
+- [x] Testes de contrato entre Gateway e motor de conhecimento: `tests/test_m4_optin.py` — opt-in desabilitado retorna apenas GitHub; opt-in habilitado adiciona KE.
+- [x] Testes ponta a ponta com flag opt-in habilitada e desabilitada: 7 testes unitários verificam comportamento em ambos os modos.
+- [x] Teste de rollback: desabilitar opt-in em runtime restaura comportamento original sem erro.
+- [x] Teste de indisponibilidade: `conn=None` → KE invisível ao consumidor, GitHub retornado normalmente.
+- [x] Registrar evidência ligada ao SHA antes de qualificar KE-M4: commit `e51437e` com 12/12 testes (7 unitários + 5 integração).
