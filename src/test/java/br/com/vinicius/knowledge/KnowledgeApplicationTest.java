@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 class KnowledgeApplicationTest {
     @Autowired EmbeddingModel model;
-    @Autowired SondaEmbedding sonda;
+    @Autowired EmbeddingProbe sonda;
 
     @Test
     void contextoConfiguraModeloSemRede() {
@@ -20,7 +20,7 @@ class KnowledgeApplicationTest {
     @Test
     @EnabledIfEnvironmentVariable(named = "KE_LIVE_OLLAMA", matches = "true")
     void embeddingRealComDimensoesEsperadas() {
-        var v = sonda.gerar("Consulta sintética de arquitetura de software.");
+        var v = sonda.generate("Consulta sintética de arquitetura de software.");
         assertEquals(1024, v.length);
         double norm = 0;
         for (float n : v) {

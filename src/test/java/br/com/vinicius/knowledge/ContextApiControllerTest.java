@@ -16,10 +16,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @ExtendWith(MockitoExtension.class)
-class ContextoApiControllerTest {
+class ContextApiControllerTest {
 
-    @Mock ServicoRecuperacaoHibrida recuperacao;
-    @InjectMocks ContextoApiController controller;
+    @Mock HybridRetrievalService retrieval;
+    @InjectMocks ContextApiController controller;
 
     MockMvc mvc;
 
@@ -35,12 +35,12 @@ class ContextoApiControllerTest {
         mvc.perform(post(URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                    {"identidade":"","escopo":["repo1"],
-                     "consulta":"q","repositorio":"repo1"}
+                    {"identity":"","scope":["repo1"],
+                     "query":"q","repository":"repo1"}
                     """))
             .andExpect(status().isForbidden())
-            .andExpect(jsonPath("$.autorizado").value(false))
-            .andExpect(jsonPath("$.erro").value("autorização negada"));
+            .andExpect(jsonPath("$.authorized").value(false))
+            .andExpect(jsonPath("$.error").value("autorização negada"));
     }
 
     @Test
@@ -48,11 +48,11 @@ class ContextoApiControllerTest {
         mvc.perform(post(URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                    {"identidade":"user","escopo":[],
-                     "consulta":"q","repositorio":"repo1"}
+                    {"identity":"user","scope":[],
+                     "query":"q","repository":"repo1"}
                     """))
             .andExpect(status().isForbidden())
-            .andExpect(jsonPath("$.autorizado").value(false));
+            .andExpect(jsonPath("$.authorized").value(false));
     }
 
     @Test
@@ -60,16 +60,16 @@ class ContextoApiControllerTest {
         mvc.perform(post(URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                    {"identidade":"user","escopo":["outro"],
-                     "consulta":"q","repositorio":"repo1"}
+                    {"identity":"user","scope":["outro"],
+                     "query":"q","repository":"repo1"}
                     """))
             .andExpect(status().isForbidden());
     }
 
     @Test
     void consultaAutorizadaRetorna200ComChunks() throws Exception {
-        when(recuperacao.buscar(any(), any(), any(), anyInt(), anyInt()))
-            .thenReturn(List.of(new ServicoRecuperacaoHibrida.ResultadoHibrido(
+        when(retrieval.search(any(), any(), any(), anyInt(), anyInt()))
+            .thenReturn(List.of(new HybridRetrievalService.HybridResult(
                 "repo1", "abc123def456abc123def456abc123def456abc1",
                 "docs/README.md", 1, 10, "conteúdo do documento", 0.9
             )));
@@ -77,22 +77,22 @@ class ContextoApiControllerTest {
         mvc.perform(post(URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                    {"identidade":"user@example.com","escopo":["repo1"],
-                     "consulta":"como configurar","repositorio":"repo1"}
+                    {"identity":"user@example.com","scope":["repo1"],
+                     "query":"como configurar","repository":"repo1"}
                     """))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.autorizado").value(true))
+            .andExpect(jsonPath("$.authorized").value(true))
             .andExpect(jsonPath("$.chunks").isArray())
-            .andExpect(jsonPath("$.chunks[0].caminho").value("docs/README.md"))
-            .andExpect(jsonPath("$.totalResultados").value(1))
-            .andExpect(jsonPath("$.segredosRemovidos").value(0));
+            .andExpect(jsonPath("$.chunks[0].path").value("docs/README.md"))
+            .andExpect(jsonPath("$.totalResults").value(1))
+            .andExpect(jsonPath("$.secretsRemoved").value(0));
     }
 
     @Test
     void segredoNoConteudoEhRemovido() throws Exception {
         String tokenGhp = "ghp_" + "A".repeat(36);
-        when(recuperacao.buscar(any(), any(), any(), anyInt(), anyInt()))
-            .thenReturn(List.of(new ServicoRecuperacaoHibrida.ResultadoHibrido(
+        when(retrieval.search(any(), any(), any(), anyInt(), anyInt()))
+            .thenReturn(List.of(new HybridRetrievalService.HybridResult(
                 "repo1", "abc123def456abc123def456abc123def456abc1",
                 "config.md", 1, 5, "token: " + tokenGhp, 0.8
             )));
@@ -100,27 +100,27 @@ class ContextoApiControllerTest {
         mvc.perform(post(URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                    {"identidade":"user","escopo":["repo1"],
-                     "consulta":"config","repositorio":"repo1"}
+                    {"identity":"user","scope":["repo1"],
+                     "query":"config","repository":"repo1"}
                     """))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.segredosRemovidos").value(1))
-            .andExpect(jsonPath("$.chunks[0].conteudo").value("token: " + FiltroSegredos.PLACEHOLDER));
+            .andExpect(jsonPath("$.secretsRemoved").value(1))
+            .andExpect(jsonPath("$.chunks[0].content").value("token: " + SecretsFilter.PLACEHOLDER));
     }
 
     @Test
     void consultaHashNaoExpoeClearText() throws Exception {
-        when(recuperacao.buscar(any(), any(), any(), anyInt(), anyInt()))
+        when(retrieval.search(any(), any(), any(), anyInt(), anyInt()))
             .thenReturn(List.of());
 
         mvc.perform(post(URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                    {"identidade":"user","escopo":["repo1"],
-                     "consulta":"minha consulta secreta","repositorio":"repo1"}
+                    {"identity":"user","scope":["repo1"],
+                     "query":"minha consulta secreta","repository":"repo1"}
                     """))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.consultaHash").isString())
+            .andExpect(jsonPath("$.queryHash").isString())
             .andExpect(result -> {
                 String body = result.getResponse().getContentAsString();
                 assert !body.contains("minha consulta secreta") : "consulta não deve aparecer na resposta";

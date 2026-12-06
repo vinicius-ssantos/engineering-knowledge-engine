@@ -8,13 +8,13 @@ Comece por [roadmap](docs/ROADMAP.md), [governança](AGENTS.md) e [OpenSpec](ope
 
 | Componente | Perfil Spring | Função |
 |------------|--------------|--------|
-| `IngestaoCorpusRunner` | `ingestao-corpus` | Lê inventário, chunka e indexa documentos no pgvector |
-| `ServicoRecuperacaoHibrida` | `recuperacao-pgvector` | Busca lexical FTS + vetorial + fusão RRF |
-| `ContextoApiController` | `contexto-api` | REST `POST /api/contexto`, auth fail-closed, egress 50 KB |
-| `IntegracaoOptinService` | `integracao-optin` | Fallback silencioso, deduplicação por caminho |
-| `QualificacaoRunner` | `qualificacao` | Lê benchmarks JSON, verifica thresholds, GO/NO-GO |
-| `FiltroSegredos` | — | 8 padrões regex removem credenciais antes do egress |
-| `ChunkadorTexto` | — | Divide texto em chunks de 1400 chars para indexação |
+| `CorpusIngestionRunner` | `ingestao-corpus` | Lê inventário, chunka e indexa documentos no pgvector |
+| `HybridRetrievalService` | `recuperacao-pgvector` | Busca lexical FTS + vetorial + fusão RRF |
+| `ContextApiController` | `contexto-api` | REST `POST /api/contexto`, auth fail-closed, egress 50 KB |
+| `OptinIntegrationService` | `integracao-optin` | Fallback silencioso, deduplicação por caminho |
+| `QualificationRunner` | `qualificacao` | Lê benchmarks JSON, verifica thresholds, GO/NO-GO |
+| `SecretsFilter` | — | 8 padrões regex removem credenciais antes do egress |
+| `TextChunker` | — | Divide texto em chunks de 1400 chars para indexação |
 
 ## Como rodar
 

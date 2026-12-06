@@ -7,29 +7,29 @@ import org.springframework.stereotype.Service;
 /** Protótipo de ingestão em pgvector via Spring AI; sem API, sem integração operacional. */
 @Service
 @Profile("recuperacao-pgvector")
-class ServicoIngestao {
+class IngestionService {
 
     private final JdbcTemplate jdbc;
-    private final SondaEmbedding sonda;
+    private final EmbeddingProbe embeddingProbe;
 
-    ServicoIngestao(JdbcTemplate jdbc, SondaEmbedding sonda) {
+    IngestionService(JdbcTemplate jdbc, EmbeddingProbe embeddingProbe) {
         this.jdbc = jdbc;
-        this.sonda = sonda;
+        this.embeddingProbe = embeddingProbe;
     }
 
-    void indexar(String repositorio, String commitSha, String caminho,
-                 int inicio, int fim, String texto, String modeloDigest) {
-        float[] vetor = sonda.gerar(texto);
+    void index(String repository, String commitSha, String path,
+               int start, int end, String text, String modelDigest) {
+        float[] vector = embeddingProbe.generate(text);
         jdbc.update(
             "INSERT INTO fonte_chunk " +
             "(repositorio, commit_sha, caminho, linha_inicio, linha_fim, conteudo, embedding, modelo_digest) " +
             "VALUES (?, ?, ?, ?, ?, ?, ?::vector, ?) " +
             "ON CONFLICT (repositorio, commit_sha, caminho, linha_inicio, linha_fim) DO NOTHING",
-            repositorio, commitSha, caminho, inicio, fim, texto, formatarVetor(vetor), modeloDigest
+            repository, commitSha, path, start, end, text, formatVector(vector), modelDigest
         );
     }
 
-    static String formatarVetor(float[] v) {
+    static String formatVector(float[] v) {
         var sb = new StringBuilder("[");
         for (int i = 0; i < v.length; i++) {
             if (i > 0) sb.append(',');

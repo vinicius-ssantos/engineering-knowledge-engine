@@ -7,9 +7,9 @@ import org.springframework.context.annotation.Profile;
 /** Ativação explícita; não expõe API nem inicia ingestão. */
 @Configuration(proxyBeanMethods = false)
 @Profile("recuperacao-experimental")
-class ConfiguracaoRecuperacao {
+class RetrievalConfig {
     @Bean
-    RecuperacaoExperimental recuperacaoExperimental(SondaEmbedding sonda) {
-        return new RecuperacaoExperimental(sonda::gerar);
+    ExperimentalRetrieval experimentalRetrieval(EmbeddingProbe embeddingProbe) {
+        return new ExperimentalRetrieval(embeddingProbe::generate);
     }
 }

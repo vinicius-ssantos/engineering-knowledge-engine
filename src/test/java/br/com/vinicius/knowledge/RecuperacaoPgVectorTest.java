@@ -66,8 +66,8 @@ class RecuperacaoPgVectorTest {
         OLLAMA.stop(0);
     }
 
-    @Autowired ServicoIngestao ingestao;
-    @Autowired ServicoRecuperacao recuperacao;
+    @Autowired IngestionService ingestao;
+    @Autowired RetrievalService recuperacao;
     @Autowired JdbcTemplate jdbc;
 
     @BeforeEach
@@ -77,32 +77,32 @@ class RecuperacaoPgVectorTest {
 
     @Test
     void indexaERecuperaUmChunk() {
-        ingestao.indexar("repo-a", "a".repeat(40), "docs/readme.md", 1, 10,
-                         "Spring AI integra modelos de linguagem ao Spring Boot", "digest-test");
-        var r = recuperacao.buscar("framework IA para Spring", 5);
+        ingestao.index("repo-a", "a".repeat(40), "docs/readme.md", 1, 10,
+                       "Spring AI integra modelos de linguagem ao Spring Boot", "digest-test");
+        var r = recuperacao.search("framework IA para Spring", 5);
         assertEquals(1, r.size());
-        assertEquals("repo-a", r.getFirst().repositorio());
-        assertEquals("docs/readme.md", r.getFirst().caminho());
+        assertEquals("repo-a", r.getFirst().repository());
+        assertEquals("docs/readme.md", r.getFirst().path());
     }
 
     @Test
     void tabelaVaziaRetornaListaVazia() {
-        assertTrue(recuperacao.buscar("qualquer consulta", 10).isEmpty());
+        assertTrue(recuperacao.search("qualquer consulta", 10).isEmpty());
     }
 
     @Test
     void limiteDeResultadosRespeitado() {
         for (int i = 1; i <= 5; i++) {
-            ingestao.indexar("repo-a", "a".repeat(40), "docs/f" + i + ".md", i, i + 1,
-                             "texto " + i, "digest-test");
+            ingestao.index("repo-a", "a".repeat(40), "docs/f" + i + ".md", i, i + 1,
+                           "texto " + i, "digest-test");
         }
-        assertEquals(3, recuperacao.buscar("consulta", 3).size());
+        assertEquals(3, recuperacao.search("consulta", 3).size());
     }
 
     @Test
     void ingestaoIdempotente() {
-        ingestao.indexar("repo-a", "a".repeat(40), "docs/a.md", 1, 5, "java", "digest-test");
-        ingestao.indexar("repo-a", "a".repeat(40), "docs/a.md", 1, 5, "java", "digest-test");
-        assertEquals(1, recuperacao.buscar("java", 10).size());
+        ingestao.index("repo-a", "a".repeat(40), "docs/a.md", 1, 5, "java", "digest-test");
+        ingestao.index("repo-a", "a".repeat(40), "docs/a.md", 1, 5, "java", "digest-test");
+        assertEquals(1, recuperacao.search("java", 10).size());
     }
 }

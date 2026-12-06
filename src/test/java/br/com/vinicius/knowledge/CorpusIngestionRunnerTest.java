@@ -15,13 +15,13 @@ import org.springframework.test.context.DynamicPropertySource;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Testes de integração para IngestaoCorpusRunner.
+ * Testes de integração para CorpusIngestionRunner.
  * Skipped sem KE_DSN. Requer ke.pilot-dir apontando para o workspace com os repositórios do corpus.
  */
 @SpringBootTest
 @ActiveProfiles({"recuperacao-pgvector", "ingestao-corpus"})
 @EnabledIfEnvironmentVariable(named = "KE_DSN", matches = ".+")
-class IngestaoCorpusRunnerTest {
+class CorpusIngestionRunnerTest {
 
     private static final HttpServer OLLAMA = iniciarOllama();
 

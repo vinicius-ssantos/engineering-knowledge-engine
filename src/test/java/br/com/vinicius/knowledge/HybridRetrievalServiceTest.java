@@ -10,15 +10,15 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import static org.junit.jupiter.api.Assertions.*;
 
-class ServicoRecuperacaoHibridaTest {
+class HybridRetrievalServiceTest {
 
     // ---- RRF offline (sem banco) ----
 
     @Test
     void fusaoRrfCombinaDoisRankings() {
         var lexical = List.of("a.md", "b.md", "c.md");
-        var vetorial = List.of("b.md", "a.md", "d.md");
-        var resultado = ServicoRecuperacaoHibrida.fusaoRRF(lexical, vetorial, 60);
+        var vector = List.of("b.md", "a.md", "d.md");
+        var resultado = HybridRetrievalService.rrfFusion(lexical, vector, 60);
 
         // b.md aparece em 2º e 1º → score alto; deve ficar nas primeiras posições
         var chaves = List.copyOf(resultado.keySet());
@@ -34,8 +34,8 @@ class ServicoRecuperacaoHibridaTest {
     @Test
     void fusaoRrfRankingUnicoRetornaProporcional() {
         var lexical = List.of("x.md", "y.md");
-        var vetorial = List.of("x.md");
-        var resultado = ServicoRecuperacaoHibrida.fusaoRRF(lexical, vetorial, 60);
+        var vector = List.of("x.md");
+        var resultado = HybridRetrievalService.rrfFusion(lexical, vector, 60);
 
         // x.md aparece nos dois rankings → score maior que y.md
         double scoreX = resultado.get("x.md");
@@ -45,15 +45,15 @@ class ServicoRecuperacaoHibridaTest {
 
     @Test
     void fusaoRrfRankingsVaziosRetornaVazio() {
-        var r = ServicoRecuperacaoHibrida.fusaoRRF(List.of(), List.of(), 60);
+        var r = HybridRetrievalService.rrfFusion(List.of(), List.of(), 60);
         assertTrue(r.isEmpty());
     }
 
     @Test
     void fusaoRrfOrdenadoDecrescente() {
         var lexical = List.of("a.md", "b.md");
-        var vetorial = List.of("a.md", "b.md");
-        var resultado = ServicoRecuperacaoHibrida.fusaoRRF(lexical, vetorial, 60);
+        var vector = List.of("a.md", "b.md");
+        var resultado = HybridRetrievalService.rrfFusion(lexical, vector, 60);
         var scores = List.copyOf(resultado.values());
         for (int i = 1; i < scores.size(); i++) {
             assertTrue(scores.get(i - 1) >= scores.get(i), "Deve estar em ordem decrescente");
@@ -75,14 +75,14 @@ class ServicoRecuperacaoHibridaTest {
         }
 
         @Autowired
-        ServicoRecuperacaoHibrida hibrida;
+        HybridRetrievalService hibrida;
 
         @Test
         void buscarHibridaNaoLancaExcecao() {
-            assertDoesNotThrow(() -> hibrida.buscar(
+            assertDoesNotThrow(() -> hibrida.search(
                 "configuração kafka", "engineering-knowledge-engine",
-                ServicoRecuperacaoHibrida.Modo.HIBRIDA,
-                ServicoRecuperacaoHibrida.K_RRF_PADRAO, 5
+                HybridRetrievalService.Mode.HYBRID,
+                HybridRetrievalService.K_RRF_DEFAULT, 5
             ));
         }
     }

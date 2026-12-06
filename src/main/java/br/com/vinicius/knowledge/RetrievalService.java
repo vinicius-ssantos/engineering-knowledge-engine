@@ -8,27 +8,27 @@ import org.springframework.stereotype.Service;
 /** Protótipo de recuperação vetorial via pgvector; sem API, sem integração operacional. */
 @Service
 @Profile("recuperacao-pgvector")
-class ServicoRecuperacao {
+class RetrievalService {
 
-    record Resultado(String repositorio, String commitSha, String caminho,
-                     int inicio, int fim, double score) {}
+    record RetrievalResult(String repository, String commitSha, String path,
+                           int start, int end, double score) {}
 
     private final JdbcTemplate jdbc;
-    private final SondaEmbedding sonda;
+    private final EmbeddingProbe embeddingProbe;
 
-    ServicoRecuperacao(JdbcTemplate jdbc, SondaEmbedding sonda) {
+    RetrievalService(JdbcTemplate jdbc, EmbeddingProbe embeddingProbe) {
         this.jdbc = jdbc;
-        this.sonda = sonda;
+        this.embeddingProbe = embeddingProbe;
     }
 
-    List<Resultado> buscar(String consulta, int limite) {
-        if (limite < 1 || limite > 20) throw new IllegalArgumentException("Limite invalido");
-        String vetor = ServicoIngestao.formatarVetor(sonda.gerar(consulta));
+    List<RetrievalResult> search(String query, int limit) {
+        if (limit < 1 || limit > 20) throw new IllegalArgumentException("Limite invalido");
+        String vector = IngestionService.formatVector(embeddingProbe.generate(query));
         return jdbc.query(
             "SELECT repositorio, commit_sha, caminho, linha_inicio, linha_fim, " +
             "1 - (embedding <=> ?::vector) AS score " +
             "FROM fonte_chunk ORDER BY embedding <=> ?::vector LIMIT ?",
-            (rs, i) -> new Resultado(
+            (rs, i) -> new RetrievalResult(
                 rs.getString("repositorio"),
                 rs.getString("commit_sha"),
                 rs.getString("caminho"),
@@ -36,7 +36,7 @@ class ServicoRecuperacao {
                 rs.getInt("linha_fim"),
                 rs.getDouble("score")
             ),
-            vetor, vetor, limite
+            vector, vector, limit
         );
     }
 }

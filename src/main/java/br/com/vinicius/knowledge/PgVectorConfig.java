@@ -10,7 +10,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 /** DataSource opt-in para o protótipo pgvector; inativo em todos os outros perfis. */
 @Configuration(proxyBeanMethods = false)
 @Profile("recuperacao-pgvector")
-class ConfiguracaoPgVector {
+class PgVectorConfig {
 
     @Bean
     DataSource dataSource(

@@ -8,15 +8,15 @@ import org.springframework.stereotype.Component;
 
 /** Sonda experimental; não é API de recuperação nem autoridade de acesso. */
 @Component
-class SondaEmbedding {
+class EmbeddingProbe {
     private final EmbeddingModel model;
 
-    SondaEmbedding(EmbeddingModel model) {
+    EmbeddingProbe(EmbeddingModel model) {
         this.model = model;
     }
 
-    float[] gerar(String texto) {
-        if (texto == null || texto.isBlank()) {
+    float[] generate(String text) {
+        if (text == null || text.isBlank()) {
             throw new IllegalArgumentException("Texto vazio");
         }
         var options = OllamaEmbeddingOptions.builder()
@@ -25,6 +25,6 @@ class SondaEmbedding {
                 .truncate(false)
                 .keepAlive("30s")
                 .build();
-        return model.call(new EmbeddingRequest(List.of(texto), options)).getResult().getOutput();
+        return model.call(new EmbeddingRequest(List.of(text), options)).getResult().getOutput();
     }
 }

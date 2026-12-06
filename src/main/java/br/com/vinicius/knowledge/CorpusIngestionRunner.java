@@ -13,36 +13,36 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 /**
- * Runner de ingestão de corpus: lê inventario-corpus.json, faz chunking e insere via ServicoIngestao.
+ * Runner de ingestão de corpus: lê inventario-corpus.json, faz chunking e insere via IngestionService.
  * Ativado apenas com @Profile("ingestao-corpus"). Requer também @Profile("recuperacao-pgvector").
  */
 @Component
 @Profile("ingestao-corpus")
-class IngestaoCorpusRunner implements CommandLineRunner {
+class CorpusIngestionRunner implements CommandLineRunner {
 
-    private static final Logger log = LoggerFactory.getLogger(IngestaoCorpusRunner.class);
+    private static final Logger log = LoggerFactory.getLogger(CorpusIngestionRunner.class);
 
-    private final ServicoIngestao servicoIngestao;
-    private final ChunkadorTexto chunkador = new ChunkadorTexto();
+    private final IngestionService ingestionService;
+    private final TextChunker chunker = new TextChunker();
     private final ObjectMapper mapper = new ObjectMapper();
 
     @Value("${ke.pilot-dir:${user.home}/Documents/workspace}")
     private String pilotDir;
 
     @Value("${ke.inventario:#{null}}")
-    private String inventarioPath;
+    private String inventoryPath;
 
     @Value("${ke.modelo-digest:ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d}")
-    private String modeloDigest;
+    private String modelDigest;
 
-    IngestaoCorpusRunner(ServicoIngestao servicoIngestao) {
-        this.servicoIngestao = servicoIngestao;
+    CorpusIngestionRunner(IngestionService ingestionService) {
+        this.ingestionService = ingestionService;
     }
 
     @Override
     public void run(String... args) throws IOException {
-        Path inv = inventarioPath != null
-            ? Path.of(inventarioPath)
+        Path inv = inventoryPath != null
+            ? Path.of(inventoryPath)
             : Path.of(pilotDir, "engineering-knowledge-engine", "benchmark", "inventario-corpus.json");
 
         log.info("Inventario: {}", inv);
@@ -53,25 +53,25 @@ class IngestaoCorpusRunner implements CommandLineRunner {
             return;
         }
 
-        int indexados = 0;
-        int pulados = 0;
+        int indexed = 0;
+        int skipped = 0;
         for (JsonNode doc : docs) {
             String repo = doc.get("repository").asText();
             String commit = doc.get("commit").asText();
-            String caminho = doc.get("path").asText();
-            Path arquivo = Path.of(pilotDir, repo, caminho);
+            String path = doc.get("path").asText();
+            Path arquivo = Path.of(pilotDir, repo, path);
             if (!Files.exists(arquivo)) {
                 log.warn("Arquivo nao encontrado: {}", arquivo);
-                pulados++;
+                skipped++;
                 continue;
             }
             String conteudo = Files.readString(arquivo);
-            for (var chunk : chunkador.chunkar(conteudo)) {
-                servicoIngestao.indexar(repo, commit, caminho,
-                    chunk.linhaInicio(), chunk.linhaFim(), chunk.conteudo(), modeloDigest);
-                indexados++;
+            for (var chunk : chunker.chunk(conteudo)) {
+                ingestionService.index(repo, commit, path,
+                    chunk.startLine(), chunk.endLine(), chunk.content(), modelDigest);
+                indexed++;
             }
         }
-        log.info("Ingestao concluida: {} chunks indexados, {} documentos pulados", indexados, pulados);
+        log.info("Ingestao concluida: {} chunks indexados, {} documentos pulados", indexed, skipped);
     }
 }

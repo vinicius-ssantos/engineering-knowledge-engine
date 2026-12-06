@@ -4,11 +4,11 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /** Remove padrões de segredo de texto retornado pela recuperação; equivalente a PADROES_SEGREDO em recuperar_m3_api.py. */
-class FiltroSegredos {
+class SecretsFilter {
 
     static final String PLACEHOLDER = "[SEGREDO_REMOVIDO]";
 
-    private static final List<Pattern> PADROES = List.of(
+    private static final List<Pattern> PATTERNS = List.of(
         Pattern.compile("-----BEGIN (?:RSA|EC|DSA|OPENSSH|PGP) PRIVATE KEY-----"),
         Pattern.compile("\\bghp_[A-Za-z0-9]{36}\\b"),
         Pattern.compile("\\bghs_[A-Za-z0-9]{36}\\b"),
@@ -19,11 +19,11 @@ class FiltroSegredos {
         Pattern.compile("(?i)Authorization:\\s*Bearer\\s+([A-Za-z0-9._\\-]{20,})")
     );
 
-    record Resultado(String texto, int substituicoes) {}
+    record FilterResult(String text, int substitutions) {}
 
-    static Resultado aplicar(String texto) {
+    static FilterResult apply(String texto) {
         int total = 0;
-        for (Pattern p : PADROES) {
+        for (Pattern p : PATTERNS) {
             var m = p.matcher(texto);
             int count = 0;
             var sb = new StringBuffer();
@@ -35,11 +35,11 @@ class FiltroSegredos {
             total += count;
             texto = sb.toString();
         }
-        return new Resultado(texto, total);
+        return new FilterResult(texto, total);
     }
 
-    static boolean temSegredo(String texto) {
-        for (Pattern p : PADROES) {
+    static boolean hasSecret(String texto) {
+        for (Pattern p : PATTERNS) {
             if (p.matcher(texto).find()) return true;
         }
         return false;

@@ -18,19 +18,19 @@ Motor de recuperação híbrida (lexical FTS + vetorial pgvector + RRF) de docum
 
 ## Componentes principais
 
-- **`ServicoRecuperacaoHibrida`** — busca lexical FTS + vetorial + fusão RRF; `@Profile("recuperacao-pgvector")` (`src/main/java/.../ServicoRecuperacaoHibrida.java`)
-- **`ContextoApiController`** — REST `POST /api/contexto`, auth fail-closed, egress 50 KB, auditoria por SHA256; `@Profile("contexto-api")` (`src/main/java/.../ContextoApiController.java`)
-- **`FiltroSegredos`** — 8 padrões regex removem tokens/senhas antes do egress (`src/main/java/.../FiltroSegredos.java`)
-- **`QualificacaoRunner`** — lê benchmarks JSON, verifica thresholds, GO/NO-GO; `@Profile("qualificacao")` (`src/main/java/.../QualificacaoRunner.java`)
-- **`IngestaoCorpusRunner`** — lê `inventario-corpus.json`, faz chunking e indexa via `ServicoIngestao`; `@Profile("ingestao-corpus")` (`src/main/java/.../IngestaoCorpusRunner.java`)
-- **`ChunkadorTexto`** — divide texto em chunks de 1400 chars por contagem de caracteres, sem dependência Spring (`src/main/java/.../ChunkadorTexto.java`)
+- **`HybridRetrievalService`** — busca lexical FTS + vetorial + fusão RRF; `@Profile("recuperacao-pgvector")` (`src/main/java/.../HybridRetrievalService.java`)
+- **`ContextApiController`** — REST `POST /api/contexto`, auth fail-closed, egress 50 KB, auditoria por SHA256; `@Profile("contexto-api")` (`src/main/java/.../ContextApiController.java`)
+- **`SecretsFilter`** — 8 padrões regex removem tokens/senhas antes do egress (`src/main/java/.../SecretsFilter.java`)
+- **`QualificationRunner`** — lê benchmarks JSON, verifica thresholds, GO/NO-GO; `@Profile("qualificacao")` (`src/main/java/.../QualificationRunner.java`)
+- **`CorpusIngestionRunner`** — lê `inventario-corpus.json`, faz chunking e indexa via `IngestionService`; `@Profile("ingestao-corpus")` (`src/main/java/.../CorpusIngestionRunner.java`)
+- **`TextChunker`** — divide texto em chunks de 1400 chars por contagem de caracteres, sem dependência Spring (`src/main/java/.../TextChunker.java`)
 
 ## Decisões de arquitetura
 
 - **Pipeline 100% Java:** ingestão, recuperação, API e gate de qualificação são todos Spring Boot
 - **RRF (k=60) em vez de pesos fixos:** fusão por posto é mais robusta a distribuições diferentes de score entre lexical e vetorial sem precisar calibrar pesos
 - **Profiles Spring em vez de flags de config:** cada componente (`recuperacao-pgvector`, `contexto-api`, etc.) é ativado por `--spring.profiles.active`, permitindo subir só o que é necessário
-- **Consulta nunca exposta na resposta:** apenas SHA256 é retornado em `consultaHash` para auditoria sem vazar cleartext
+- **Consulta nunca exposta na resposta:** apenas SHA256 é retornado em `queryHash` para auditoria sem vazar cleartext
 
 ## Dependências críticas
 
