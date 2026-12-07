@@ -10,15 +10,23 @@
 - Qualificação e gate GO/NO-GO automatizável (92% Recall@10, p95 264ms).
 - Ingestão opt-in de código, issues e PRs (multi-repo: 30 repositórios indexados).
 - Refactor: pipeline 100% Java, identifiers em inglês, OpenSpec arquivado.
-- **Hardening completo (10 changes)**: security-hardening, test-coverage, retrieval-performance, multilang-fts, chunk-overlap, schema-migrations, ci-hardening, hnsw-tuning, indirect-injection-defense, rag-observability.
+- **Changes de hardening arquivadas**: parte das funcionalidades está no código atual (chunk overlap, filtro de injeção, FTS configurável, Flyway, métricas e índice HNSW), mas os `tasks.md` mantêm itens sem evidência/implementação completa. O arquivamento não deve ser tratado como prova de conclusão.
 
 ---
 
 ## Próximas changes (priorizadas por impacto)
 
-Todas as 10 changes do roadmap foram implementadas e arquivadas. Não há changes abertas.
+As 10 changes históricas foram implementadas e arquivadas; `openspec/changes` está vazio. Isso não significa que o produto esteja qualificado para adoção: os relatórios de KE-M0 divergem e registram evidências ainda insuficientes.
 
 ---
+
+## Pendências de qualificação
+
+- **KE-M0: requalificar**: a decisão está corrigida para NÃO QUALIFICADO em `DECISAO-KE-M0.md`. O gate Java atual não valida todos os critérios KE-M0 e o verificador Python citado não existe no HEAD.
+- **Revisão semântica independente**: obter avaliação independente e verificável das consultas, mantendo o holdout congelado; complementar com um conjunto separado de tarefas multirrepositório e múltiplos rótulos.
+- **Recursos e CI**: executar medição controlada de RAM/VRAM e impacto de CI com evidência reproduzível ligada ao SHA. Interromper de forma segura se o orçamento local não permitir.
+- **PR #25 e CI**: PR aberta com merge state `DIRTY`; os checks observados não cobrem a matriz Java do workflow. Resolver conflitos na branch, executar os gates no SHA final e confirmar checks verdes antes de integrar.
+- **IntelliJ local**: recarregar o projeto Maven após a correção do módulo Java e confirmar que as dependências e símbolos foram indexados.
 
 ## Backlog futuro (não priorizado)
 

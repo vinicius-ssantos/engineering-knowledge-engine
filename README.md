@@ -1,8 +1,8 @@
 # Engineering Knowledge Engine
 
-Motor de recuperação híbrida de documentação e código-fonte de engenharia para alimentar LLMs com contexto específico do repositório. Qualificado: 92% Recall@10, p95 264ms. Pipeline 100% Java.
+Motor de recuperação híbrida de documentação e código-fonte de engenharia para alimentar LLMs com contexto específico do repositório. Protótipo em Java com recuperação vetorial e híbrida. KE-M0 permanece não qualificado até que revisão independente, recursos controlados e CI ligados ao mesmo SHA sejam comprovados.
 
-Comece por [roadmap](docs/ROADMAP.md), [governança](AGENTS.md) e [OpenSpec](openspec/changes/bootstrap-knowledge-engine/proposal.md).
+Comece por [roadmap](docs/ROADMAP.md), [governança](AGENTS.md) e as [changes OpenSpec](openspec/archived/).
 
 ## Componentes
 
@@ -14,7 +14,7 @@ Comece por [roadmap](docs/ROADMAP.md), [governança](AGENTS.md) e [OpenSpec](ope
 | `OptinIntegrationService` | `integracao-optin` | Fallback silencioso, deduplicação por caminho |
 | `QualificationRunner` | `qualificacao` | Lê benchmarks JSON, verifica thresholds, GO/NO-GO |
 | `SecretsFilter` | — | 8 padrões regex removem credenciais antes do egress |
-| `TextChunker` | — | Divide texto em chunks de 1400 chars para indexação |
+| `TextChunker` | — | Divide texto em chunks de até 2000 chars com overlap de 300 |
 
 ## Como rodar
 
@@ -46,7 +46,7 @@ $env:KE_DSN = "postgresql://user:pass@host:port/db"
 
 ## Schema do banco
 
-Aplicar antes da primeira ingestão:
+Flyway aplica `V1__initial_schema.sql` ao iniciar com o perfil `recuperacao-pgvector`. O `schema.sql` é mantido como referência. Aplicação manual:
 
 ```bash
 psql "$KE_DSN" -f src/main/resources/db/schema.sql
@@ -67,4 +67,4 @@ psql "$KE_DSN" -f src/main/resources/db/schema.sql
 | `benchmark/decisao-m6.json` | Escopo multi-repo: 6 condições de adoção listadas |
 | `benchmark/decisao-m6-adocao.json` | Multi-repo GO: todas as 6 condições PASS |
 | `benchmark/modelo-ameacas-aceito-m6.json` | Aceite formal do modelo de ameaças |
-| `benchmark/medicao-recursos-windows-2026-12-05.json` | Recursos host, CI QUALIFIED |
+| `benchmark/medicao-recursos-windows-2026-12-05.json` | Medição histórica observacional; não qualifica KE-M0 |

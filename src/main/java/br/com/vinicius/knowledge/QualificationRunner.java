@@ -49,9 +49,12 @@ class QualificationRunner implements CommandLineRunner {
     Map<String, Object> verify(Path root) {
         var checks = new LinkedHashMap<String, String>();
         var blockers = new ArrayList<String>();
+        String expectedSha = gitHead(root);
 
         checkM5(root, checks, blockers);
-        checkResources(root, checks, blockers);
+        checkResources(root, expectedSha, checks, blockers);
+        checkReview(root, expectedSha, checks, blockers);
+        checkCi(root, expectedSha, checks, blockers);
 
         String decision = blockers.isEmpty() ? "GO" : "NO_GO";
         return Map.of(
@@ -93,7 +96,7 @@ class QualificationRunner implements CommandLineRunner {
         }
     }
 
-    private void checkResources(Path root, Map<String, String> checks, List<String> blockers) {
+    private void checkResources(Path root, String expectedSha, Map<String, String> checks, List<String> blockers) {
         try {
             List<Path> files;
             try (var stream = Files.list(root.resolve("benchmark"))) {
@@ -111,15 +114,80 @@ class QualificationRunner implements CommandLineRunner {
             double gpuMib = n.path("gpu_used_increase_mib").asDouble(Double.MAX_VALUE);
 
             double ramGib = ramBytes / (1024.0 * 1024.0 * 1024.0);
-            if ("QUALIFIED".equals(qualification) || (ramGib >= RAM_MIN_GIB && gpuMib <= GPU_MAX_MIB)) {
+            String scope = n.path("scope").asText("");
+            String sha = n.path("commit_sha").asText("");
+            boolean controlled = "isolated-controlled".equals(scope) && !sha.isBlank() && sha.equals(expectedSha);
+            if (controlled && "QUALIFIED".equals(qualification)
+                    && ramGib >= RAM_MIN_GIB && gpuMib <= GPU_MAX_MIB) {
                 checks.put("resources", "PASS");
             } else {
-                checks.put("resources", "FAIL ram=" + String.format("%.1f", ramGib) + "GiB gpu=" + gpuMib + "MiB");
-                blockers.add("recursos fora dos thresholds");
+                checks.put("resources", "NOT_PROVEN");
+                blockers.add("medição de recursos ausente de escopo isolado/controlado ou sem commit_sha");
             }
         } catch (Exception e) {
             checks.put("resources", "ERROR");
             blockers.add("Erro ao ler medicao-recursos: " + e.getMessage());
+        }
+    }
+
+    private void checkReview(Path root, String expectedSha, Map<String, String> checks, List<String> blockers) {
+        Path queries = root.resolve("benchmark/consultas-holdout.json");
+        Path review = root.resolve("benchmark/manifesto-revisao-local.json");
+        try {
+            if (!Files.exists(queries) || !Files.exists(review)) throw new IllegalStateException("manifesto/holdout ausente");
+            String queryHash = sha256(Files.readAllBytes(queries));
+            JsonNode n = mapper.readTree(review.toFile());
+            String status = n.path("status").asText("");
+            String declaredHash = n.path("query_sha256").asText("");
+            String author = n.path("author_id").asText("");
+            String reviewer = n.path("reviewer_id").asText("");
+            String reviewSha = n.path("commit_sha").asText("");
+            if ("REVIEWED".equals(status) && queryHash.equals(declaredHash)
+                    && !author.isBlank() && !reviewer.isBlank() && !author.equals(reviewer)
+                    && reviewSha.equals(expectedSha) && !expectedSha.isBlank()) {
+                checks.put("independent_review", "PASS");
+            } else {
+                checks.put("independent_review", "NOT_PROVEN");
+                blockers.add("revisão independente concluída, distinta do autor e vinculada ao hash do holdout não comprovada");
+            }
+        } catch (Exception e) {
+            checks.put("independent_review", "NOT_FOUND_OR_INVALID");
+            blockers.add("evidência de revisão independente ausente ou inválida");
+        }
+    }
+
+    private void checkCi(Path root, String expectedSha, Map<String, String> checks, List<String> blockers) {
+        Path f = root.resolve("benchmark/ci-qualification.json");
+        try {
+            if (!Files.exists(f)) throw new IllegalStateException("CI evidence ausente");
+            JsonNode n = mapper.readTree(f.toFile());
+            String sha = n.path("commit_sha").asText("");
+            JsonNode jobs = n.path("jobs");
+            boolean allPassed = !sha.isBlank() && sha.equals(expectedSha) && jobs.isArray() && jobs.size() > 0;
+            if (allPassed) for (JsonNode job : jobs) allPassed &= "SUCCESS".equals(job.path("conclusion").asText());
+            if (allPassed) checks.put("ci", "PASS");
+            else {
+                checks.put("ci", "NOT_PROVEN");
+                blockers.add("CI não está totalmente aprovado e vinculado a um SHA");
+            }
+        } catch (Exception e) {
+            checks.put("ci", "NOT_FOUND_OR_INVALID");
+            blockers.add("benchmark/ci-qualification.json ausente ou inválido");
+        }
+    }
+
+    private static String sha256(byte[] bytes) throws Exception {
+        return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
+    }
+
+    private static String gitHead(Path root) {
+        try {
+            var process = new ProcessBuilder("git", "-C", root.toString(), "rev-parse", "HEAD")
+                .redirectErrorStream(true).start();
+            String sha = new String(process.getInputStream().readAllBytes()).trim();
+            return process.waitFor() == 0 ? sha : "";
+        } catch (Exception e) {
+            return "";
         }
     }
 

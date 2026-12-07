@@ -1,0 +1,23 @@
+## ADDED Requirements
+
+### Requirement: GO exige evidências atuais e rastreáveis
+O gate KE-M0 MUST retornar GO somente quando as evidências obrigatórias existirem, seus hashes forem válidos, estiverem vinculadas ao SHA avaliado e cobrirem revisão independente, recursos controlados e CI aprovado.
+
+#### Scenario: Revisão não independente ou ausente
+- **WHEN** o manifesto de revisão não confirma revisão concluída por revisor distinto do autor e com hash de consultas correspondente
+- **THEN** a decisão é NO_GO e o bloqueador é listado.
+
+#### Scenario: Recursos observacionais
+- **WHEN** a medição de recursos não declara escopo isolado/controlado ou não está vinculada ao SHA avaliado
+- **THEN** o check de recursos falha e a decisão é NO_GO.
+
+#### Scenario: CI ausente ou de outro SHA
+- **WHEN** o relatório de CI está ausente, incompleto, falho ou vinculado a outro SHA
+- **THEN** a decisão é NO_GO.
+
+### Requirement: Relatório do gate explica cada decisão
+O gate MUST incluir resultado separado para decisão de benchmark, revisão, recursos, CI e integridade de artefatos, com blockers específicos e determinísticos.
+
+#### Scenario: Todos os requisitos satisfeitos
+- **WHEN** todas as evidências passam as validações para o mesmo SHA
+- **THEN** a decisão é GO e todos os checks aparecem como PASS.

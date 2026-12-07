@@ -24,10 +24,10 @@ class QualificationRunnerTest {
         System.getProperty("user.dir")).toAbsolutePath();
 
     @Test
-    void decisaoM5EhGO() {
+    void keM5EhGO_MasM0PermaneceNoGoSemEvidenciasCompletas() {
         var resultado = runner.verify(RAIZ);
-        assertEquals("GO", resultado.get("decision"),
-            "decisao-m5.json deve retornar GO. Blockers: " + resultado.get("blockers"));
+        assertEquals("NO_GO", resultado.get("decision"),
+            "KE-M0 não pode herdar o GO parcial do M5. Blockers: " + resultado.get("blockers"));
     }
 
     @Test
@@ -40,20 +40,20 @@ class QualificationRunnerTest {
     }
 
     @Test
-    void checkRecursosEhPass() {
+    void checkRecursosObservacionaisNaoQualificaM0() {
         var resultado = runner.verify(RAIZ);
         @SuppressWarnings("unchecked")
         var checks = (Map<String, String>) resultado.get("checks");
-        assertEquals("PASS", checks.get("resources"),
-            "check resources deve ser PASS. checks=" + checks);
+        assertEquals("NOT_PROVEN", checks.get("resources"),
+            "Medição observacional não prova recursos controlados. checks=" + checks);
     }
 
     @Test
-    void semBloqueadores() {
+    void bloqueadoresDeEvidenciaSaoListados() {
         var resultado = runner.verify(RAIZ);
         @SuppressWarnings("unchecked")
         var blockers = (List<String>) resultado.get("blockers");
-        assertTrue(blockers.isEmpty(), "Não deve haver bloqueadores. blockers=" + blockers);
+        assertFalse(blockers.isEmpty(), "Evidências incompletas precisam bloquear GO.");
     }
 
     @Nested
@@ -121,6 +121,29 @@ class QualificationRunnerTest {
             var checks = (Map<String, String>) result.get("checks");
 
             assertEquals("NOT_FOUND", checks.get("resources"));
+        }
+
+        @Test
+        void revisaoNaoRevisadaEciAusenteBloqueiam() throws Exception {
+            Path tempDir = Files.createTempDirectory("ke-test-m0-gates");
+            Path benchDir = Files.createDirectories(tempDir.resolve("benchmark"));
+            Files.writeString(benchDir.resolve("decisao-m5.json"), """
+                {"decisao":"GO","estrategias":{"vetorial":{"recall_at_10":0.92,"p95_quente_ms":100}}}
+                """);
+            Files.writeString(benchDir.resolve("medicao-recursos-a.json"), """
+                {"qualification":"QUALIFIED","scope":"host-shared-observational-not-isolated","host_ram_available_baseline_median_bytes":8589934592,"gpu_used_increase_mib":100}
+                """);
+            Files.writeString(benchDir.resolve("consultas-holdout.json"), "[]");
+            Files.writeString(benchDir.resolve("manifesto-revisao-local.json"), """
+                {"status":"PREPARED_NOT_REVIEWED"}
+                """);
+
+            var result = unitRunner.verify(tempDir);
+            @SuppressWarnings("unchecked")
+            var checks = (Map<String, String>) result.get("checks");
+            assertEquals("NOT_PROVEN", checks.get("independent_review"));
+            assertEquals("NOT_FOUND_OR_INVALID", checks.get("ci"));
+            assertEquals("NO_GO", result.get("decision"));
         }
     }
 }

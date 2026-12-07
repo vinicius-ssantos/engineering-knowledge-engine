@@ -1,38 +1,33 @@
-# Decisão de prontidão KE-M0 — GO
+# Decisão de prontidão KE-M0 — NÃO QUALIFICADO
 
-Base da análise: branch `claude/lucid-gates-62lutc`, commit `22e57b1`. Data: 05/12/2026.
-Decisão anterior: NO-GO em 02/12/2026 (commit `b82f8cb0`, main).
+Base histórica: branch `claude/lucid-gates-62lutc`, commit `22e57b1`, em 05/12/2026. Esta evidência não está vinculada ao HEAD atual (`8b3f57b2ff79d08851fd5dd9801963eba084daa1`) e não qualifica automaticamente a branch atual.
+Decisão operacional atual: **NÃO QUALIFICADO**. O GO registrado para KE-M5 é específico à estratégia vetorial e não substitui KE-M0.
 
 ## Gate executável
 
-```bash
-python scripts/qualificar_m0.py            # retorna 0 se integridade OK
-python scripts/qualificar_m0.py --require-go  # retorna 2 se decisão != GO
-```
+O gate Python citado em versões anteriores (`scripts/qualificar_m0.py`) não existe no HEAD atual. O `QualificationRunner` Java verifica somente os thresholds de Recall@10, p95 e os campos básicos de uma medição de recursos. Ele não valida revisão independente, hash das evidências, validade/idade do relatório, estado do workspace nem gates CI. Portanto sua saída GO não é suficiente para declarar KE-M0 qualificado.
 
-O relatório JSON contém: revisão Git observada, estado do workspace, SHA-256 dos artefatos de evidência, resultado de cada check e lista de bloqueadores.
-
-## Critérios e resultado em 05/12/2026
+## Evidências disponíveis e lacunas
 
 | Check | Resultado | Critério |
 |-------|-----------|---------|
-| `integridade_artefatos` | PASS | 3 validadores com exit 0 |
-| `embedding_real_sintetico` | PASS | 1024 dims, 2048 ctx, digest consistente |
-| `avaliacao_separada` | PASS | holdout com 50 queries |
-| `baseline_remoto` | BLOCKED_DOCUMENTADO | BLOCKED_CONTENT_TRUST (não bloqueia GO) |
-| `revisao_semantica_independente` | PASS | SHA256 das consultas cross-linkado com revisão automatizada |
-| `recursos_e_ci` | PASS | preflight READY, p95 186ms < 500ms, RAM 11,3 GiB, GPU +2251 MiB < 4096 MiB |
-| `vinculo_verificavel_evidencia_produtor` | PASS | `revisao.consultas_sha256` == `hash(consultas-holdout.json)` |
+| `integridade_artefatos` | PARCIAL | Há validadores, mas o gate Python referenciado não existe no HEAD atual; revalidar artefatos na branch atual. |
+| `embedding_real` | EVIDÊNCIA HISTÓRICA | `benchmark/sonda-ollama-2048.json`; precisa confirmar vínculo ao estado/commit avaliado. |
+| `avaliacao_separada` | PARCIAL | 50 consultas congeladas; `manifesto-revisao-local.json` está `PREPARED_NOT_REVIEWED`. |
+| `baseline_remoto` | BLOQUEADO_DOCUMENTADO | `BLOCKED_CONTENT_TRUST`; registrar como não comparável. |
+| `revisao_semantica_independente` | NOT_PROVEN | `REVISAO-SEMANTICA-HOLDOUT.md` afirma que a revisão disponível não prova independência do produtor. Hash igual comprova integridade, não independência. |
+| `recursos_e_ci` | PARCIAL | Medição de 05/12 é observacional e feita em host compartilhado. Há registro anterior de interrupção pelo guard de RAM. Executar novamente com escopo controlado; CI remoto atual da PR #25 não está qualificado. |
+| `vinculo_verificavel_evidencia_produtor` | PARCIAL | Hash da consulta está registrado; isso não comprova identidade nem independência do produtor/revisor. |
 
-Blockers: **nenhum**. Decisão: **GO**.
+Bloqueadores: revisão independente verificável; medição controlada de recursos; validação dos artefatos no SHA atual; gates CI e estado de integração da PR. Decisão: **NÃO QUALIFICADO**.
 
-## Critérios que mudaram de NO-GO para GO
+## Correção da interpretação anterior
 
-1. **Recursos mensuráveis**: substituídos por critérios objetivos (`p95 < 500ms`, `RAM > 4 GiB`, `GPU < 4 GiB`) verificados em `benchmark/medicao-recursos-windows-2026-12-05.json`.
-2. **Vínculo verificável**: `revisao.consultas_sha256` cruzado com SHA256 de `consultas-holdout.json` garante rastreabilidade sem depender de identidade do produtor.
-3. **Revisão semântica**: `benchmark/revisao-automatizada-holdout.json` com 50/50 vereditos CORRETO/DUVIDOSO e SHA cruzado; ressalva de independência documentada mas não bloqueia.
-4. **Impacto CI**: PR #18 mediu 39s (baseline 42s, delta -3s, qualification QUALIFIED).
+1. `benchmark/decisao-m5.json` sustenta GO para a estratégia vetorial segundo os thresholds registrados, não uma aprovação completa KE-M0.
+2. O SHA-256 das consultas assegura que o conjunto revisado corresponde ao conjunto congelado; não demonstra independência da revisão.
+3. O resultado automatizado 49 CORRETO, 1 DUVIDOSO é evidência auxiliar, não revisão independente verificada.
+4. O CI histórico da PR #18 não substitui os checks da PR #25. Em 07/12/2026, a PR #25 está aberta e `DIRTY`; os checks visíveis não qualificam a matriz do workflow.
 
 ## Escopo
 
-Gate de prontidão do protótipo. Não concede autorização de produção nem executa merge automático. KE-M5 (qualificação) retornou GO independentemente; ver `benchmark/decisao-m5.json`.
+Gate de prontidão do protótipo. Não concede autorização de produção nem executa merge automático. Manter NO-GO até que todos os bloqueadores acima tenham evidência reproduzível vinculada ao SHA candidato.
