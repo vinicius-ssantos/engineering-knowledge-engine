@@ -25,6 +25,13 @@ Os relatórios posteriores ao commit candidato MUST ser lidos de `.local/qualifi
 - **WHEN** não há relatório externo de métricas do benchmark associado ao SHA avaliado e ao hash do holdout, ou as métricas verificadas não atingem seus limites
 - **THEN** a decisão é NO_GO, mesmo que a decisão histórica M5 seja GO.
 
+### Requirement: Integridade dos trechos do holdout
+O verificador de integridade MUST comparar os snapshots declarados no manifesto com a lista fixada do projeto e conferir os hashes dos trechos nos objetos Git correspondentes, sem expor o conteúdo. Essa verificação não comprova autenticidade dos arquivos de referência nem independência da revisão.
+
+#### Scenario: Snapshot divergente
+- **WHEN** a lista de snapshots do manifesto difere da lista fixada
+- **THEN** a verificação de integridade falha.
+
 ### Requirement: Relatório do gate explica cada decisão
 O gate MUST incluir resultado separado para decisão de benchmark, revisão, recursos, CI e integridade de artefatos, com blockers específicos e determinísticos.
 

@@ -47,8 +47,10 @@ class HoldoutIntegrityRunner implements CommandLineRunner {
             JsonNode queries = mapper.readTree(queryBytes);
             JsonNode manifest = mapper.readTree(manifestBytes);
             JsonNode snapshots = manifest.path("snapshots");
+            JsonNode pinnedSnapshots = mapper.readTree(Files.readAllBytes(root.resolve("benchmark/snapshots.json")));
             JsonNode references = manifest.path("references");
             if (!queries.isArray() || queries.size() < 50 || !references.isArray() || !snapshots.isObject()
+                || !snapshots.equals(pinnedSnapshots)
                 || !queryHash.equals(manifest.path("query_sha256").asText())
                 || manifest.path("queries").asInt(-1) != queries.size() || references.size() != queries.size()) {
                 throw new IllegalStateException("manifesto, contagem ou hash inválido");

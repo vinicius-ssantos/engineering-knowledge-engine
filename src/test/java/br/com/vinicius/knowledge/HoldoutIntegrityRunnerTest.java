@@ -22,6 +22,8 @@ class HoldoutIntegrityRunnerTest {
         var rev = new ProcessBuilder("git", "-C", repo.toString(), "rev-parse", "HEAD").start();
         String sha = new String(rev.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
         assertEquals(0, rev.waitFor());
+        Path snapshots = benchmark.resolve("snapshots.json");
+        Files.writeString(snapshots, "{\"repo\":\"" + sha + "\"}");
         String query = java.util.stream.IntStream.range(0, 50)
             .mapToObj(i -> "{\"id\":\"H" + i + "\",\"repo\":\"repo\",\"path\":\"doc.txt\",\"start\":2,\"end\":3}")
             .collect(java.util.stream.Collectors.joining(",", "[", "]"));
@@ -36,6 +38,9 @@ class HoldoutIntegrityRunnerTest {
         var valid = verifier.verify(root);
         assertEquals("PASS", valid.get("status"));
         assertEquals(50, valid.get("spans_validated"));
+        Files.writeString(snapshots, "{\"repo\":\"" + "a".repeat(40) + "\"}");
+        assertEquals("FAIL", verifier.verify(root).get("status"));
+        Files.writeString(snapshots, "{\"repo\":\"" + sha + "\"}");
         Files.writeString(file, manifest.formatted(hash(query), sha, references.apply(hash("conteúdo errado"))));
         assertEquals("FAIL", verifier.verify(root).get("status"));
         Files.writeString(benchmark.resolve("consultas-holdout.json"), query + " ");
