@@ -10,49 +10,13 @@
 - Qualificação e gate GO/NO-GO automatizável (92% Recall@10, p95 264ms).
 - Ingestão opt-in de código, issues e PRs (multi-repo: 30 repositórios indexados).
 - Refactor: pipeline 100% Java, identifiers em inglês, OpenSpec arquivado.
+- **Hardening completo (10 changes)**: security-hardening, test-coverage, retrieval-performance, multilang-fts, chunk-overlap, schema-migrations, ci-hardening, hnsw-tuning, indirect-injection-defense, rag-observability.
 
 ---
 
 ## Próximas changes (priorizadas por impacto)
 
-### Prioridade 1 — Segurança e Correções Imediatas
-
-| Change | Descrição | Esforço |
-|--------|-----------|---------|
-| [`security-hardening`](../openspec/changes/security-hardening/proposal.md) | SEC-1: filtro repositório em searchVector; SEC-2: validação token opcional; rate limiting Bucket4j; `Files.list()` leak fix | Baixo |
-| [`test-coverage`](../openspec/changes/test-coverage/proposal.md) | 16 testes ausentes: null query, egress truncation, limit validation, QualificationRunner error branches, RetrievalService unit tests | Baixo |
-
-### Prioridade 2 — Qualidade de Recuperação
-
-| Change | Descrição | Esforço |
-|--------|-----------|---------|
-| [`chunk-overlap`](../openspec/changes/chunk-overlap/proposal.md) | Overlap 15% (300 chars), resize para 2000 chars; backed by Vectara/NAACL 2025 | Médio |
-| [`multilang-fts`](../openspec/changes/multilang-fts/proposal.md) | FTS language configurável por repo (default `'simple'`); índice GIN | Médio |
-| [`retrieval-performance`](../openspec/changes/retrieval-performance/proposal.md) | N+1 query → batch `ANY(?)`; pool reduction 1000→200; EmbeddingProbe static options; DIGEST single source | Baixo |
-| [`indirect-injection-defense`](../openspec/changes/indirect-injection-defense/proposal.md) | `InjectionFilter` para padrões de prompt injection em chunks nao_confiavel | Médio |
-
-### Prioridade 3 — Infra e Operabilidade
-
-| Change | Descrição | Esforço |
-|--------|-----------|---------|
-| [`schema-migrations`](../openspec/changes/schema-migrations/proposal.md) | Flyway para versionamento de schema; elimina DDL manual | Baixo |
-| [`rag-observability`](../openspec/changes/rag-observability/proposal.md) | Actuator + Micrometer; `ke.retrieval.latency`, `ke.embedding.latency`; FaithfulnessEvaluator | Médio |
-| [`ci-hardening`](../openspec/changes/ci-hardening/proposal.md) | Dependabot weekly; matrix JDK 21+25; dependency-review security scan | Baixo |
-| [`hnsw-tuning`](../openspec/changes/hnsw-tuning/proposal.md) | ef_construction=128, ef_search=100; baseline +4% recall estimado | Baixo |
-
----
-
-## Ordem de execução sugerida
-
-```
-security-hardening → test-coverage → retrieval-performance
-     ↓
-schema-migrations → chunk-overlap → multilang-fts
-     ↓
-ci-hardening → hnsw-tuning → indirect-injection-defense → rag-observability
-```
-
-`schema-migrations` deve preceder `chunk-overlap` e `multilang-fts` pois ambas precisam de migrations V2/V3.
+Todas as 10 changes do roadmap foram implementadas e arquivadas. Não há changes abertas.
 
 ---
 
@@ -64,3 +28,7 @@ ci-hardening → hnsw-tuning → indirect-injection-defense → rag-observabilit
 - **API versioning**: prefixo `/v1/` + content negotiation para evolução sem quebra.
 - **Multi-tenant**: isolar índice por workspace/organização.
 - **Re-indexação incremental**: detectar mudança de modelo e re-indexar apenas chunks afetados.
+- **FaithfulnessEvaluator**: amostrador para 10% das queries — requer tabela `ke_evaluation` (Flyway V2).
+- **Rate limiting**: Bucket4j com `ke.rate-limit.requests-per-minute=60` (adiado de security-hardening).
+- **OllamaHealthIndicator**: health check `/actuator/health` — adiado; HealthIndicator removido no Spring Boot 4.x.
+- **Re-indexação com overlap**: re-ingestão do corpus com `TextChunker(2000, 300)` para aproveitar o novo chunking.
