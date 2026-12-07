@@ -65,7 +65,7 @@ class CorpusIngestionRunner implements CommandLineRunner {
             String repo = doc.get("repository").asText();
             String commit = doc.get("commit").asText();
             String path = doc.get("path").asText();
-            Path arquivo = Path.of(pilotDir, repo, path);
+            Path arquivo = resolveScopedPath(Path.of(pilotDir), repo, path);
             if (!Files.exists(arquivo)) {
                 log.warn("Arquivo nao encontrado: {}", arquivo);
                 skipped++;
@@ -79,5 +79,22 @@ class CorpusIngestionRunner implements CommandLineRunner {
             }
         }
         log.info("Ingestao concluida: {} chunks indexados, {} documentos pulados", indexed, skipped);
+    }
+
+    static Path resolveScopedPath(Path pilotDir, String repo, String path) throws IOException {
+        Path base = pilotDir.toRealPath();
+        Path repoRel = Path.of(repo);
+        Path arquivoRel = Path.of(path);
+        if (repoRel.isAbsolute() || repoRel.getNameCount() != 1 || repo.equals(".") || repo.equals("..")
+                || arquivoRel.isAbsolute() || arquivoRel.normalize().startsWith("..")) {
+            throw new IOException("Caminho fora do escopo declarado no inventário");
+        }
+        Path repoRoot = base.resolve(repoRel).toRealPath();
+        if (!repoRoot.startsWith(base)) throw new IOException("Repositório fora do workspace autorizado");
+        Path arquivo = repoRoot.resolve(arquivoRel).normalize();
+        if (!Files.exists(arquivo)) return arquivo;
+        Path real = arquivo.toRealPath();
+        if (!real.startsWith(repoRoot)) throw new IOException("Arquivo fora do repositório autorizado");
+        return real;
     }
 }
