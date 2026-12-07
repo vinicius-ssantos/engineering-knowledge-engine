@@ -8,6 +8,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import static org.mockito.ArgumentMatchers.*;
@@ -25,6 +26,8 @@ class ContextApiControllerTest {
 
     @BeforeEach
     void setup() {
+        ReflectionTestUtils.setField(controller, "maxResults", 10);
+        ReflectionTestUtils.setField(controller, "maxBytesEgress", 50_000);
         mvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
 
