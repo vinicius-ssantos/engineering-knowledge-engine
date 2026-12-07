@@ -58,6 +58,36 @@ class TextChunkerTest {
 
     @Test
     void maxCharsPadraoEsperado() {
-        assertEquals(TextChunker.MAX_CHARS_DEFAULT, 1400);
+        assertEquals(2000, TextChunker.MAX_CHARS_DEFAULT);
+    }
+
+    @Test
+    void overlapProduziuConteudoCompartilhado() {
+        // 3 chunks de ~20 chars: o segundo deve incluir parte do primeiro
+        var chunker = new TextChunker(20, 5);
+        var texto = "aaaa\nbbbb\ncccc\ndddd\neeee\nffff\ngggg";
+        var chunks = chunker.chunk(texto);
+        assertTrue(chunks.size() >= 2, "esperava >= 2 chunks com overlap");
+        // O segundo chunk começa antes de onde o primeiro termina
+        assertTrue(chunks.get(1).startLine() < chunks.get(0).endLine() + 1,
+            "segundo chunk deve sobrepostar o primeiro: start=" + chunks.get(1).startLine() +
+            " end1=" + chunks.get(0).endLine());
+    }
+
+    @Test
+    void overlapZeroNaoSobrepoe() {
+        var chunker = new TextChunker(20, 0);
+        var texto = "aaaa\nbbbb\ncccc\ndddd\neeee\nffff";
+        var chunks = chunker.chunk(texto);
+        for (int i = 1; i < chunks.size(); i++) {
+            assertEquals(chunks.get(i - 1).endLine() + 1, chunks.get(i).startLine(),
+                "chunks sem overlap devem ser contiguos");
+        }
+    }
+
+    @Test
+    void overlapInvalidoLancaExcecao() {
+        assertThrows(IllegalArgumentException.class, () -> new TextChunker(20, 20));
+        assertThrows(IllegalArgumentException.class, () -> new TextChunker(20, -1));
     }
 }

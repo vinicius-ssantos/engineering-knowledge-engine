@@ -23,7 +23,6 @@ class CorpusIngestionRunner implements CommandLineRunner {
     private static final Logger log = LoggerFactory.getLogger(CorpusIngestionRunner.class);
 
     private final IngestionService ingestionService;
-    private final TextChunker chunker = new TextChunker();
     private final ObjectMapper mapper = new ObjectMapper();
 
     @Value("${ke.pilot-dir:${user.home}/Documents/workspace}")
@@ -34,6 +33,12 @@ class CorpusIngestionRunner implements CommandLineRunner {
 
     @Value("${ke.modelo-digest:ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d}")
     private String modelDigest;
+
+    @Value("${ke.chunk-size:2000}")
+    private int chunkSize;
+
+    @Value("${ke.chunk-overlap:300}")
+    private int chunkOverlap;
 
     CorpusIngestionRunner(IngestionService ingestionService) {
         this.ingestionService = ingestionService;
@@ -53,6 +58,7 @@ class CorpusIngestionRunner implements CommandLineRunner {
             return;
         }
 
+        var chunker = new TextChunker(chunkSize, chunkOverlap);
         int indexed = 0;
         int skipped = 0;
         for (JsonNode doc : docs) {
