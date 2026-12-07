@@ -1,7 +1,11 @@
 package br.com.vinicius.knowledge;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.util.*;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -36,15 +40,33 @@ class HybridRetrievalService {
 
     private final JdbcTemplate jdbc;
     private final EmbeddingProbe embeddingProbe;
+    private final MeterRegistry meterRegistry;
 
     HybridRetrievalService(JdbcTemplate jdbc, EmbeddingProbe embeddingProbe) {
+        this(jdbc, embeddingProbe, null);
+    }
+
+    @Autowired
+    HybridRetrievalService(JdbcTemplate jdbc, EmbeddingProbe embeddingProbe,
+                            @Autowired(required = false) MeterRegistry meterRegistry) {
         this.jdbc = jdbc;
         this.embeddingProbe = embeddingProbe;
+        this.meterRegistry = meterRegistry;
     }
 
     List<HybridResult> search(String query, String repository, Mode mode, int kRrf, int limit) {
         if (limit < 1 || limit > 20) throw new IllegalArgumentException("Limite fora do intervalo [1,20]");
 
+        if (meterRegistry != null) {
+            return Timer.builder("ke.retrieval.latency")
+                .tag("mode", mode.name().toLowerCase())
+                .register(meterRegistry)
+                .record(() -> doSearch(query, repository, mode, kRrf, limit));
+        }
+        return doSearch(query, repository, mode, kRrf, limit);
+    }
+
+    private List<HybridResult> doSearch(String query, String repository, Mode mode, int kRrf, int limit) {
         List<String> lexical = mode != Mode.VECTOR
             ? searchLexical(query, repository, limit) : List.of();
 
@@ -65,7 +87,14 @@ class HybridRetrievalService {
             }
         };
 
-        return fetchChunks(paths, repository);
+        var results = fetchChunks(paths, repository);
+        if (meterRegistry != null) {
+            Counter.builder("ke.retrieval.chunks_returned")
+                .tag("mode", mode.name().toLowerCase())
+                .register(meterRegistry)
+                .increment(results.size());
+        }
+        return results;
     }
 
     private List<String> searchLexical(String query, String repository, int limit) {
