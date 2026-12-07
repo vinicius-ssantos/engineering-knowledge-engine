@@ -121,6 +121,24 @@ class QualificationRunnerTest {
         }
 
         @Test
+        void checkM5RejeitaMetricaForaDoDominio() throws Exception {
+            Path dir = Files.createTempDirectory("ke-test-m5-invalid");
+            Path benchmark = Files.createDirectories(dir.resolve("benchmark"));
+            Files.writeString(benchmark.resolve("decisao-m5.json"), """
+                {"decisao":"GO","estrategias":{"vetorial":{"recall_at_10":1.5,"p95_quente_ms":100}}}
+                """);
+            @SuppressWarnings("unchecked")
+            var checks = (Map<String, String>) unitRunner.verify(dir).get("checks");
+            assertTrue(checks.get("decision_m5").startsWith("FAIL_RECALL_"));
+            Files.writeString(benchmark.resolve("decisao-m5.json"), """
+                {"decisao":"GO","estrategias":{"vetorial":{"recall_at_10":0.92,"p95_quente_ms":-1}}}
+                """);
+            @SuppressWarnings("unchecked")
+            var checksLatency = (Map<String, String>) unitRunner.verify(dir).get("checks");
+            assertTrue(checksLatency.get("decision_m5").startsWith("FAIL_P95_"));
+        }
+
+        @Test
         void checkResourcesSemArquivoRetornaNotFound() throws Exception {
             Path tempDir = Files.createTempDirectory("ke-test-resources-absent");
             Path benchDir = Files.createDirectories(tempDir.resolve("benchmark"));

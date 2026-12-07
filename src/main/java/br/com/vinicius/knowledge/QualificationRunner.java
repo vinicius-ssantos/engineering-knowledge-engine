@@ -107,10 +107,10 @@ class QualificationRunner implements CommandLineRunner {
             if (!"GO".equals(decision)) {
                 checks.put("decision_m5", "FAIL_DECISAO_" + decision);
                 blockers.add("decisao-m5.json: decisao=" + decision);
-            } else if (recall < RECALL_MIN) {
+            } else if (!Double.isFinite(recall) || recall < RECALL_MIN || recall > 1.0) {
                 checks.put("decision_m5", "FAIL_RECALL_" + recall);
                 blockers.add("recall_at_10=" + recall + " < " + RECALL_MIN);
-            } else if (p95 > P95_MAX_MS) {
+            } else if (!Double.isFinite(p95) || p95 < 0 || p95 > P95_MAX_MS) {
                 checks.put("decision_m5", "FAIL_P95_" + p95);
                 blockers.add("p95=" + p95 + "ms > " + P95_MAX_MS + "ms");
             } else {
@@ -149,7 +149,8 @@ class QualificationRunner implements CommandLineRunner {
             String sha = n.path("commit_sha").asText("");
             boolean controlled = "isolated-controlled".equals(scope) && !sha.isBlank() && sha.equals(expectedSha);
             if (controlled && "QUALIFIED".equals(qualification)
-                    && ramGib >= RAM_MIN_GIB && gpuMib <= GPU_MAX_MIB) {
+                    && Double.isFinite(ramGib) && ramGib >= RAM_MIN_GIB
+                    && Double.isFinite(gpuMib) && gpuMib >= 0 && gpuMib <= GPU_MAX_MIB) {
                 checks.put("resources", "PASS");
             } else {
                 checks.put("resources", "NOT_PROVEN");
