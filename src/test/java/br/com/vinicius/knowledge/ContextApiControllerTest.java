@@ -1,5 +1,6 @@
 package br.com.vinicius.knowledge;
 
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,6 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import static org.hamcrest.Matchers.lessThan;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -28,6 +30,7 @@ class ContextApiControllerTest {
     void setup() {
         ReflectionTestUtils.setField(controller, "maxResults", 10);
         ReflectionTestUtils.setField(controller, "maxBytesEgress", 50_000);
+        ReflectionTestUtils.setField(controller, "allowedTokensConfig", "");
         mvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
 
@@ -109,6 +112,57 @@ class ContextApiControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.secretsRemoved").value(1))
             .andExpect(jsonPath("$.chunks[0].content").value("token: " + SecretsFilter.PLACEHOLDER));
+    }
+
+    @Test
+    void queryAusenteNaoLancaNPE() throws Exception {
+        when(retrieval.search(isNull(), any(), any(), anyInt(), anyInt()))
+            .thenReturn(List.of());
+
+        mvc.perform(post(URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"identity":"user","scope":["repo1"],
+                     "repository":"repo1"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.chunks").isEmpty());
+    }
+
+    @Test
+    void egressTruncationLimitaBytes() throws Exception {
+        var chunks = new ArrayList<HybridRetrievalService.HybridResult>();
+        for (int i = 0; i < 20; i++) {
+            chunks.add(new HybridRetrievalService.HybridResult(
+                "repo1", "abc123def456abc123def456abc123def456abc1",
+                "file" + i + ".md", 1, 10, "x".repeat(3000), 0.5
+            ));
+        }
+        when(retrieval.search(any(), any(), any(), anyInt(), anyInt())).thenReturn(chunks);
+
+        mvc.perform(post(URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"identity":"user","scope":["repo1"],
+                     "query":"q","repository":"repo1"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.truncatedByEgress").value(true))
+            .andExpect(jsonPath("$.totalResults", lessThan(20)));
+    }
+
+    @Test
+    void modeVetorialMapeadoParaVector() throws Exception {
+        when(retrieval.search(any(), any(), eq(HybridRetrievalService.Mode.VECTOR), anyInt(), anyInt()))
+            .thenReturn(List.of());
+
+        mvc.perform(post(URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"identity":"user","scope":["repo1"],
+                     "query":"q","repository":"repo1","mode":"vetorial"}
+                    """))
+            .andExpect(status().isOk());
     }
 
     @Test

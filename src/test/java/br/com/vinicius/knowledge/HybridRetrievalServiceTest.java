@@ -3,6 +3,7 @@ package br.com.vinicius.knowledge;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -58,6 +59,27 @@ class HybridRetrievalServiceTest {
         for (int i = 1; i < scores.size(); i++) {
             assertTrue(scores.get(i - 1) >= scores.get(i), "Deve estar em ordem decrescente");
         }
+    }
+
+    @Test
+    void searchLimiteZeroLancaExcecao() {
+        var service = new HybridRetrievalService(null, null);
+        assertThrows(IllegalArgumentException.class,
+            () -> service.search("q", "repo", HybridRetrievalService.Mode.HYBRID, 60, 0));
+    }
+
+    @Test
+    void searchLimite21LancaExcecao() {
+        var service = new HybridRetrievalService(null, null);
+        assertThrows(IllegalArgumentException.class,
+            () -> service.search("q", "repo", HybridRetrievalService.Mode.HYBRID, 60, 21));
+    }
+
+    @Test
+    void fusaoRrfItemUnicoRetornaScoreCorreto() {
+        var r = HybridRetrievalService.rrfFusion(List.of("x.md"), List.of(), 60);
+        assertEquals(1, r.size());
+        assertEquals(1.0 / 61.0, r.get("x.md"), 1e-10);
     }
 
     // ---- Integração com banco (guarda KE_DSN) ----
