@@ -61,4 +61,15 @@ class ContextApiSpringIntegrationTest {
         assertTrue(response.body().contains("principal-test"));
         assertFalse(response.body().contains("forjado"));
     }
+
+    @Test
+    void httpRejeitaRespostaComMetadadosAcimaDoLimite() throws Exception {
+        var endpoint = java.net.URI.create("http://127.0.0.1:" + port + "/api/contexto");
+        String body = "{\"repository\":\"" + "a".repeat(60000) + "\",\"query\":\"q\"}";
+        var request = java.net.http.HttpRequest.newBuilder(endpoint).header("Content-Type", "application/json")
+            .POST(java.net.http.HttpRequest.BodyPublishers.ofString(body)).build();
+        var response = java.net.http.HttpClient.newHttpClient().send(request, java.net.http.HttpResponse.BodyHandlers.ofByteArray());
+        assertEquals(413, response.statusCode());
+        assertEquals(0, response.body().length);
+    }
 }

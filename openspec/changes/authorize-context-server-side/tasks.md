@@ -5,3 +5,4 @@
 - [x] Testar autorização negada, configuração ausente, promoção indevida de fonte e transporte HTTP em banco isolado.
 - [x] Validar OpenSpec e suíte offline; documentar configuração e limitação de principal único.
 - [ ] Executar revisão automatizada de segurança e gates no SHA final antes de qualificar adoção.
+- [x] Aplicar o limite ao JSON serializado completo, incluindo metadados e escapes; testar conteúdo multibyte e metadados grandes.

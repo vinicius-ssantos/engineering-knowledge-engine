@@ -23,6 +23,7 @@ As 10 changes históricas foram arquivadas. A change `harden-m0-qualification` p
 ## Pendências de qualificação
 
 - **API: autorização e confiança**: a implementação local associa um token a um principal e escopo configurados no servidor, e ignora alegações de identidade, escopo e classificação no corpo. Faltam revisão automatizada, validação do SHA final e qualificação antes de exposição operacional; a política atual suporta um único principal.
+- **API: limite de egress**: a resposta serializada completa é limitada em bytes UTF-8; respostas acima do orçamento retornam HTTP 413 sem corpo. A qualificação depende dos gates no SHA final.
 
 - **KE-M0: requalificar**: a decisão está corrigida para NÃO QUALIFICADO em `DECISAO-KE-M0.md`. O gate Java atual não valida todos os critérios KE-M0 e o verificador Python citado não existe no HEAD.
 - **Revisão semântica independente**: obter avaliação independente e verificável das consultas, mantendo o holdout congelado; complementar com um conjunto separado de tarefas multirrepositório e múltiplos rótulos.

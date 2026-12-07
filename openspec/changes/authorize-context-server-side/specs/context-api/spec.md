@@ -17,3 +17,10 @@ A classificação normativa MUST ser determinada por política confiável do ser
 #### Scenario: Cliente tenta promover fonte não confiável
 - **WHEN** o cliente declara como normativa uma fonte não classificada pelo servidor
 - **THEN** a fonte permanece não confiável e o filtro de injeção continua aplicado.
+
+### Requirement: Limite do corpo serializado
+A API MUST aplicar o limite de egress ao corpo JSON completo em UTF-8, incluindo metadados e escapes, sem enviar uma resposta parcial inválida.
+
+#### Scenario: Metadados ou escapes excedem o limite
+- **WHEN** a resposta serializada excede o orçamento configurado, ainda que a soma dos textos dos chunks esteja dentro do orçamento
+- **THEN** a API reduz ou rejeita a resposta e o corpo enviado não excede o limite.
