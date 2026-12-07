@@ -44,8 +44,8 @@ class QualificationRunnerTest {
         var resultado = runner.verify(RAIZ);
         @SuppressWarnings("unchecked")
         var checks = (Map<String, String>) resultado.get("checks");
-        assertEquals("NOT_PROVEN", checks.get("resources"),
-            "Medição observacional não prova recursos controlados. checks=" + checks);
+        assertEquals("NOT_FOUND", checks.get("resources"),
+            "Evidência externa de recursos ainda não foi fornecida. checks=" + checks);
     }
 
     @Test
@@ -54,6 +54,19 @@ class QualificationRunnerTest {
         @SuppressWarnings("unchecked")
         var blockers = (List<String>) resultado.get("blockers");
         assertFalse(blockers.isEmpty(), "Evidências incompletas precisam bloquear GO.");
+    }
+
+    @Test
+    void procedenciaNaoVerificadaBloqueiaQualificacao() {
+        var resultado = runner.verify(RAIZ);
+        @SuppressWarnings("unchecked")
+        var checks = (Map<String, String>) resultado.get("checks");
+        assertEquals("NOT_PROVEN", checks.get("evidence_provenance"));
+        assertEquals("NO_GO", resultado.get("decision"));
+        assertNotNull(resultado.get("candidate_sha"));
+        @SuppressWarnings("unchecked")
+        var hashes = (Map<String, String>) resultado.get("evidence_sha256");
+        assertEquals("NOT_FOUND", hashes.get("ci.json"));
     }
 
     @Nested
@@ -137,12 +150,32 @@ class QualificationRunnerTest {
             Files.writeString(benchDir.resolve("manifesto-revisao-local.json"), """
                 {"status":"PREPARED_NOT_REVIEWED"}
                 """);
+            Path evidence = Files.createDirectories(tempDir.resolve(".local/qualification"));
+            Files.copy(benchDir.resolve("manifesto-revisao-local.json"), evidence.resolve("review.json"));
 
             var result = unitRunner.verify(tempDir);
             @SuppressWarnings("unchecked")
             var checks = (Map<String, String>) result.get("checks");
             assertEquals("NOT_PROVEN", checks.get("independent_review"));
             assertEquals("NOT_FOUND_OR_INVALID", checks.get("ci"));
+            assertEquals("NO_GO", result.get("decision"));
+        }
+
+        @Test
+        void ciIncompletoEWorkspaceAlteradoNaoPassam() throws Exception {
+            Path dir = Files.createTempDirectory("ke-test-ci");
+            assertEquals(0, new ProcessBuilder("git", "init", "-q", dir.toString()).start().waitFor());
+            assertEquals(0, new ProcessBuilder("git", "-C", dir.toString(), "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--allow-empty", "-qm", "fixture").start().waitFor());
+            var rev = new ProcessBuilder("git", "-C", dir.toString(), "rev-parse", "HEAD").start();
+            String sha = new String(rev.getInputStream().readAllBytes()).trim();
+            assertEquals(0, rev.waitFor());
+            Path bench = Files.createDirectories(dir.resolve(".local/qualification"));
+            Files.writeString(bench.resolve("ci.json"),
+                "{\"commit_sha\":\"" + sha + "\",\"jobs\":[{\"name\":\"validacao (21)\",\"conclusion\":\"SUCCESS\"}]}");
+            var result = unitRunner.verify(dir);
+            @SuppressWarnings("unchecked") var checks = (Map<String, String>) result.get("checks");
+            assertEquals("NOT_PROVEN", checks.get("ci"));
+            assertEquals("NOT_PROVEN", checks.get("workspace"));
             assertEquals("NO_GO", result.get("decision"));
         }
     }

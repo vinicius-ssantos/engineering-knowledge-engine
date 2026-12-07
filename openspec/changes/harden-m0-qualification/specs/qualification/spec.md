@@ -3,6 +3,8 @@
 ### Requirement: GO exige evidências atuais e rastreáveis
 O gate KE-M0 MUST retornar GO somente quando as evidências obrigatórias existirem, seus hashes forem válidos, estiverem vinculadas ao SHA avaliado e cobrirem revisão independente, recursos controlados e CI aprovado.
 
+Os relatórios posteriores ao commit candidato MUST ser lidos de `.local/qualification/`, fora da árvore versionada, e referenciar o SHA do HEAD limpo. O holdout permanece versionado e seu hash é verificado contra a revisão.
+
 #### Scenario: Revisão não independente ou ausente
 - **WHEN** o manifesto de revisão não confirma revisão concluída por revisor distinto do autor e com hash de consultas correspondente
 - **THEN** a decisão é NO_GO e o bloqueador é listado.

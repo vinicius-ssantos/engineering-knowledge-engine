@@ -4,3 +4,5 @@
 - [x] Rejeitar medições compartilhadas/observacionais como qualificação controlada.
 - [x] Cobrir ausência de revisão/CI, recursos observacionais e estado NO_GO em testes.
 - [x] Atualizar documentação, validar OpenSpec em modo estrito e executar `mvnw verify`.
+- [ ] Implementar verificação reproduzível da proveniência dos relatórios e identidade independente; até então o gate permanece NO_GO.
+- [ ] Validar o fluxo completo de evidências externas e atualizar a documentação operacional.

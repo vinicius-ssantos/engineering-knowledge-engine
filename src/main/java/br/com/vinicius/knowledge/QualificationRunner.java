@@ -51,17 +51,43 @@ class QualificationRunner implements CommandLineRunner {
         var blockers = new ArrayList<String>();
         String expectedSha = gitHead(root);
 
+        if (!gitClean(root)) {
+            checks.put("workspace", "NOT_PROVEN");
+            blockers.add("workspace alterado ou estado Git indisponível");
+        } else {
+            checks.put("workspace", "PASS");
+        }
+
         checkM5(root, checks, blockers);
-        checkResources(root, expectedSha, checks, blockers);
-        checkReview(root, expectedSha, checks, blockers);
-        checkCi(root, expectedSha, checks, blockers);
+        Path evidence = root.resolve(".local/qualification");
+        checkResources(evidence, expectedSha, checks, blockers);
+        checkReview(root, evidence, expectedSha, checks, blockers);
+        checkCi(evidence, expectedSha, checks, blockers);
+
+        // Declarações locais não autenticam a origem nem demonstram independência.
+        // Manter fechado até existir verificação reproduzível de proveniência.
+        checks.put("evidence_provenance", "NOT_PROVEN");
+        blockers.add("proveniência independente dos relatórios locais ainda não é verificável");
 
         String decision = blockers.isEmpty() ? "GO" : "NO_GO";
+        Map<String, String> evidenceHashes = new LinkedHashMap<>();
+        for (String name : List.of("resources.json", "review.json", "ci.json")) {
+            Path file = evidence.resolve(name);
+            try {
+                evidenceHashes.put(name, Files.isRegularFile(file) ? sha256(Files.readAllBytes(file)) : "NOT_FOUND");
+            } catch (Exception e) {
+                evidenceHashes.put(name, "ERROR");
+                blockers.add("não foi possível calcular hash de " + name);
+                decision = "NO_GO";
+            }
+        }
         return Map.of(
             "decision", decision,
             "blockers", blockers,
             "checks", checks,
-            "root", root.toString()
+            "root", root.toString(),
+            "candidate_sha", expectedSha,
+            "evidence_sha256", evidenceHashes
         );
     }
 
@@ -96,15 +122,20 @@ class QualificationRunner implements CommandLineRunner {
         }
     }
 
-    private void checkResources(Path root, String expectedSha, Map<String, String> checks, List<String> blockers) {
+    private void checkResources(Path evidence, String expectedSha, Map<String, String> checks, List<String> blockers) {
         try {
             List<Path> files;
-            try (var stream = Files.list(root.resolve("benchmark"))) {
-                files = stream.filter(p -> p.getFileName().toString().startsWith("medicao-recursos")).toList();
+            if (!Files.isDirectory(evidence)) {
+                checks.put("resources", "NOT_FOUND");
+                blockers.add("diretório de evidências de recursos ausente");
+                return;
+            }
+            try (var stream = Files.list(evidence)) {
+                files = stream.filter(p -> p.getFileName().toString().equals("resources.json")).toList();
             }
             if (files.isEmpty()) {
                 checks.put("resources", "NOT_FOUND");
-                blockers.add("benchmark/medicao-recursos*.json ausente");
+                blockers.add(".local/qualification/resources.json ausente");
                 return;
             }
             var f = files.get(0);
@@ -130,9 +161,9 @@ class QualificationRunner implements CommandLineRunner {
         }
     }
 
-    private void checkReview(Path root, String expectedSha, Map<String, String> checks, List<String> blockers) {
+    private void checkReview(Path root, Path evidence, String expectedSha, Map<String, String> checks, List<String> blockers) {
         Path queries = root.resolve("benchmark/consultas-holdout.json");
-        Path review = root.resolve("benchmark/manifesto-revisao-local.json");
+        Path review = evidence.resolve("review.json");
         try {
             if (!Files.exists(queries) || !Files.exists(review)) throw new IllegalStateException("manifesto/holdout ausente");
             String queryHash = sha256(Files.readAllBytes(queries));
@@ -156,15 +187,21 @@ class QualificationRunner implements CommandLineRunner {
         }
     }
 
-    private void checkCi(Path root, String expectedSha, Map<String, String> checks, List<String> blockers) {
-        Path f = root.resolve("benchmark/ci-qualification.json");
+    private void checkCi(Path evidence, String expectedSha, Map<String, String> checks, List<String> blockers) {
+        Path f = evidence.resolve("ci.json");
         try {
             if (!Files.exists(f)) throw new IllegalStateException("CI evidence ausente");
             JsonNode n = mapper.readTree(f.toFile());
             String sha = n.path("commit_sha").asText("");
             JsonNode jobs = n.path("jobs");
-            boolean allPassed = !sha.isBlank() && sha.equals(expectedSha) && jobs.isArray() && jobs.size() > 0;
-            if (allPassed) for (JsonNode job : jobs) allPassed &= "SUCCESS".equals(job.path("conclusion").asText());
+            Set<String> required = Set.of("validacao (21)", "validacao (25)", "security");
+            Set<String> passed = new HashSet<>();
+            boolean allPassed = !sha.isBlank() && sha.equals(expectedSha) && jobs.isArray();
+            if (allPassed) for (JsonNode job : jobs) {
+                if ("SUCCESS".equals(job.path("conclusion").asText())) passed.add(job.path("name").asText(""));
+                else allPassed = false;
+            }
+            allPassed &= passed.containsAll(required);
             if (allPassed) checks.put("ci", "PASS");
             else {
                 checks.put("ci", "NOT_PROVEN");
@@ -172,7 +209,7 @@ class QualificationRunner implements CommandLineRunner {
             }
         } catch (Exception e) {
             checks.put("ci", "NOT_FOUND_OR_INVALID");
-            blockers.add("benchmark/ci-qualification.json ausente ou inválido");
+            blockers.add(".local/qualification/ci.json ausente ou inválido");
         }
     }
 
@@ -188,6 +225,17 @@ class QualificationRunner implements CommandLineRunner {
             return process.waitFor() == 0 ? sha : "";
         } catch (Exception e) {
             return "";
+        }
+    }
+
+    private static boolean gitClean(Path root) {
+        try {
+            var process = new ProcessBuilder("git", "-C", root.toString(), "status", "--porcelain")
+                .redirectErrorStream(true).start();
+            String output = new String(process.getInputStream().readAllBytes()).trim();
+            return process.waitFor() == 0 && output.isEmpty();
+        } catch (Exception e) {
+            return false;
         }
     }
 

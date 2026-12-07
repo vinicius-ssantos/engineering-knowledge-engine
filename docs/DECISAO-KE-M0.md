@@ -5,7 +5,7 @@ Decisão operacional atual: **NÃO QUALIFICADO**. O GO registrado para KE-M5 é 
 
 ## Gate executável
 
-O gate Python citado em versões anteriores (`scripts/qualificar_m0.py`) não existe no HEAD atual. O `QualificationRunner` Java verifica somente os thresholds de Recall@10, p95 e os campos básicos de uma medição de recursos. Ele não valida revisão independente, hash das evidências, validade/idade do relatório, estado do workspace nem gates CI. Portanto sua saída GO não é suficiente para declarar KE-M0 qualificado.
+O gate Python citado em versões anteriores (`scripts/qualificar_m0.py`) não existe no HEAD atual. O `QualificationRunner` Java lê relatórios externos em `.local/qualification/`, verifica o SHA declarado, o hash das consultas e alguns campos de CI, revisão e recursos. Esses campos são declarações locais: não comprovam por si a origem dos dados nem a independência da revisão. O check `evidence_provenance` permanece `NOT_PROVEN`, impedindo GO até que a proveniência seja verificada de forma reproduzível.
 
 ## Evidências disponíveis e lacunas
 
