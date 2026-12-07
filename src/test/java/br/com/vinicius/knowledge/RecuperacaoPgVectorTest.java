@@ -59,6 +59,7 @@ class RecuperacaoPgVectorTest {
         } catch (Exception ignored) {}
         r.add("spring.ai.ollama.base-url",
             () -> "http://127.0.0.1:" + OLLAMA.getAddress().getPort());
+        r.add("ke.modelo-digest", () -> "digest-test");
     }
 
     @AfterAll
@@ -68,6 +69,7 @@ class RecuperacaoPgVectorTest {
 
     @Autowired IngestionService ingestao;
     @Autowired RetrievalService recuperacao;
+    @Autowired HybridRetrievalService hibrida;
     @Autowired JdbcTemplate jdbc;
 
     @BeforeEach
@@ -104,5 +106,24 @@ class RecuperacaoPgVectorTest {
         ingestao.index("repo-a", "a".repeat(40), "docs/a.md", 1, 5, "java", "digest-test");
         ingestao.index("repo-a", "a".repeat(40), "docs/a.md", 1, 5, "java", "digest-test");
         assertEquals(1, recuperacao.search("java", 10).size());
+    }
+
+    @Test
+    void buscaVetorialHibridaFiltraRepositorioEDeduplicaCaminho() {
+        ingestao.index("repo-a", "a".repeat(40), "docs/a.md", 1, 2, "primeiro", "digest-test");
+        ingestao.index("repo-a", "a".repeat(40), "docs/a.md", 3, 4, "segundo", "digest-test");
+        ingestao.index("repo-b", "b".repeat(40), "docs/b.md", 1, 2, "outro", "digest-test");
+        var resultados = hibrida.search("consulta", "repo-a", HybridRetrievalService.Mode.VECTOR, 60, 10);
+        assertEquals(1, resultados.size());
+        assertEquals("repo-a", resultados.getFirst().repository());
+        assertEquals("docs/a.md", resultados.getFirst().path());
+    }
+
+    @Test
+    void buscaLexicalRetornaDocumentoDoRepositorio() {
+        ingestao.index("repo-a", "a".repeat(40), "docs/a.md", 1, 2, "kafka configuracao", "digest-test");
+        var resultados = hibrida.search("kafka", "repo-a", HybridRetrievalService.Mode.LEXICAL, 60, 10);
+        assertEquals(1, resultados.size());
+        assertEquals("docs/a.md", resultados.getFirst().path());
     }
 }

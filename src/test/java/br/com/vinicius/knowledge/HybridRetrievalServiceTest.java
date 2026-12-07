@@ -84,16 +84,48 @@ class HybridRetrievalServiceTest {
 
     // ---- Integração com banco (guarda KE_DSN) ----
 
+    @org.junit.jupiter.api.Nested
     @SpringBootTest
     @ActiveProfiles("recuperacao-pgvector")
     @EnabledIfEnvironmentVariable(named = "KE_DSN", matches = ".+")
-    static class Integracao {
+    class Integracao {
+
+        private static final com.sun.net.httpserver.HttpServer OLLAMA = iniciarOllama();
+
+        private static com.sun.net.httpserver.HttpServer iniciarOllama() {
+            try {
+                var server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+                server.createContext("/api/embed", exchange -> {
+                    try (exchange) {
+                        byte[] body = ("{\"model\":\"qwen3-embedding:0.6b\",\"embeddings\":[[1.0" + ",0.0".repeat(1023) + "]]}")
+                            .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                        exchange.getResponseHeaders().set("Content-Type", "application/json");
+                        exchange.sendResponseHeaders(200, body.length);
+                        exchange.getResponseBody().write(body);
+                    }
+                });
+                server.start();
+                return server;
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+
+        @org.junit.jupiter.api.AfterAll
+        static void fecharOllama() { OLLAMA.stop(0); }
 
         @DynamicPropertySource
         static void props(DynamicPropertyRegistry r) {
             String raw = System.getenv("KE_DSN");
-            final String dsn = (raw != null && raw.startsWith("postgresql://")) ? "jdbc:" + raw : raw;
+            var uri = java.net.URI.create(raw);
+            final String dsn = "jdbc:postgresql://" + uri.getHost() + ":" + uri.getPort() + uri.getPath();
             r.add("spring.datasource.url", () -> dsn);
+            if (uri.getUserInfo() != null) {
+                String[] credentials = uri.getUserInfo().split(":", 2);
+                r.add("spring.datasource.username", () -> credentials[0]);
+                r.add("spring.datasource.password", () -> credentials.length > 1 ? credentials[1] : "");
+            }
+            r.add("spring.ai.ollama.base-url", () -> "http://127.0.0.1:" + OLLAMA.getAddress().getPort());
         }
 
         @Autowired

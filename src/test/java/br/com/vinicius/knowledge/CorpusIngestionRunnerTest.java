@@ -4,6 +4,8 @@ import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Testes de integração para CorpusIngestionRunner.
- * Skipped sem KE_DSN. Requer ke.pilot-dir apontando para o workspace com os repositórios do corpus.
+ * Skipped sem KE_DSN. Usa inventário e documento sintéticos em diretório temporário.
  */
 @SpringBootTest
 @ActiveProfiles({"recuperacao-pgvector", "ingestao-corpus"})
@@ -47,6 +49,19 @@ class CorpusIngestionRunnerTest {
 
     @DynamicPropertySource
     static void props(DynamicPropertyRegistry r) {
+        Path fixture;
+        try {
+            fixture = Files.createTempDirectory("ke-ingestao-fixture");
+            Files.createDirectories(fixture.resolve("repo/docs"));
+            Files.writeString(fixture.resolve("repo/docs/teste.md"), "Documento sintético para ingestão.");
+            Files.writeString(fixture.resolve("inventario.json"), """
+                {"documents":[{"repository":"repo","commit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","path":"docs/teste.md"}]}
+                """);
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+        r.add("ke.pilot-dir", fixture::toString);
+        r.add("ke.inventario", () -> fixture.resolve("inventario.json").toString());
         String dsn = System.getenv("KE_DSN");
         URI uri = URI.create(dsn.replace("postgresql://", "http://"));
         String jdbc = "jdbc:postgresql://" + uri.getHost() + ":" + uri.getPort() + uri.getPath();
@@ -65,16 +80,11 @@ class CorpusIngestionRunnerTest {
     @Autowired
     JdbcTemplate jdbc;
 
-    @BeforeEach
-    void truncar() {
-        jdbc.execute("TRUNCATE TABLE fonte_chunk");
-    }
-
     @Test
     void runnerInserePeloMenos1Chunk() {
         // O runner executou no contexto via CommandLineRunner.run() durante o startup.
-        // Verifica que ao menos 1 chunk foi inserido (corpus presente em ke.pilot-dir).
-        int count = jdbc.queryForObject("SELECT COUNT(*) FROM fonte_chunk", Integer.class);
+        // Verifica que o documento sintético foi indexado.
+        int count = jdbc.queryForObject("SELECT COUNT(*) FROM fonte_chunk WHERE repositorio = ? AND caminho = ?", Integer.class, "repo", "docs/teste.md");
         assertTrue(count > 0, "runner nao inseriu nenhum chunk — verifique ke.pilot-dir");
     }
 }

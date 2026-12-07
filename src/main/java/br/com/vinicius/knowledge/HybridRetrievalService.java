@@ -102,7 +102,7 @@ class HybridRetrievalService {
         return jdbc.queryForList(
             "SELECT DISTINCT caminho FROM fonte_chunk " +
             "WHERE repositorio = ? AND modelo_digest = ? " +
-            "AND to_tsvector(?, conteudo) @@ plainto_tsquery(?, ?) " +
+            "AND to_tsvector(?::regconfig, conteudo) @@ plainto_tsquery(?::regconfig, ?) " +
             "LIMIT ?",
             String.class, repository, modelDigest, lang, lang, query, limit * candidatePoolMultiplier
         );
@@ -110,9 +110,9 @@ class HybridRetrievalService {
 
     private List<String> searchVector(String vector, String repository, int limit) {
         return jdbc.queryForList(
-            "SELECT DISTINCT caminho FROM fonte_chunk " +
+            "SELECT caminho FROM fonte_chunk " +
             "WHERE repositorio = ? AND modelo_digest = ? " +
-            "ORDER BY embedding <=> ?::vector LIMIT ?",
+            "GROUP BY caminho ORDER BY MIN(embedding <=> ?::vector), caminho LIMIT ?",
             String.class, repository, modelDigest, vector, limit * candidatePoolMultiplier
         );
     }
