@@ -39,17 +39,17 @@ class RecuperacaoSpringTest {
         r.add("spring.ai.ollama.base-url",()->"http://127.0.0.1:"+servidor.getAddress().getPort());
     }
     @AfterAll static void fechar(){servidor.stop(0);}
-    @Autowired RecuperacaoExperimental motor;
+    @Autowired ExperimentalRetrieval motor;
     @Test void recuperaViaSpringAiSemEnviarFonteNaoAutorizada() {
-        var a = new RecuperacaoExperimental.Fonte("a","a".repeat(40),"docs/a.md",1,1);
-        var b = new RecuperacaoExperimental.Fonte("b","b".repeat(40),"docs/b.md",1,1);
+        var a = new ExperimentalRetrieval.Source("a","a".repeat(40),"docs/a.md",1,1);
+        var b = new ExperimentalRetrieval.Source("b","b".repeat(40),"docs/b.md",1,1);
         int antes=chamadas.get();
-        assertThrows(SecurityException.class,()->motor.indexar(new RecuperacaoExperimental.Trecho(b,"python"),Set.of("a")));
+        assertThrows(SecurityException.class,()->motor.index(new ExperimentalRetrieval.Passage(b,"python"),Set.of("a")));
         assertEquals(antes,chamadas.get());
-        motor.indexar(new RecuperacaoExperimental.Trecho(a,"java"),Set.of("a"));
-        motor.indexar(new RecuperacaoExperimental.Trecho(b,"python"),Set.of("b"));
-        assertEquals(a,motor.buscar("java",Set.of("a","b"),2).getFirst().fonte());
-        assertEquals(b,motor.buscar("java",Set.of("b"),2).getFirst().fonte());
+        motor.index(new ExperimentalRetrieval.Passage(a,"java"),Set.of("a"));
+        motor.index(new ExperimentalRetrieval.Passage(b,"python"),Set.of("b"));
+        assertEquals(a,motor.search("java",Set.of("a","b"),2).getFirst().source());
+        assertEquals(b,motor.search("java",Set.of("b"),2).getFirst().source());
         assertEquals(antes+4,chamadas.get());
     }
 }

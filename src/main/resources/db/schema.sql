@@ -16,4 +16,6 @@ CREATE TABLE IF NOT EXISTS fonte_chunk (
 );
 
 CREATE INDEX IF NOT EXISTS fonte_chunk_embedding_idx
-    ON fonte_chunk USING hnsw (embedding vector_cosine_ops);
+    ON fonte_chunk USING hnsw (embedding vector_cosine_ops)
+    WITH (m = 16, ef_construction = 128);
+-- Para melhor recall: SET LOCAL hnsw.ef_search = 100; (default é 40)

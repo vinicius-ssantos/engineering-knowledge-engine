@@ -5,7 +5,7 @@
 
 ## Propósito
 
-Motor de recuperação híbrida (lexical FTS + vetorial pgvector + RRF) de documentação e código-fonte de engenharia. Permite que LLMs respondam perguntas sobre repositórios específicos com chunks rastreáveis por commit SHA, em vez de conhecimento genérico. Qualificado: 92% Recall@10, p95 264ms. Suporta código-fonte, issues e PRs via opt-in.
+Motor de recuperação híbrida (lexical FTS + vetorial pgvector + RRF) de documentação e código-fonte de engenharia. Permite que LLMs respondam perguntas sobre repositórios específicos com chunks rastreáveis por commit SHA, em vez de conhecimento genérico. O protótipo suporta código-fonte, issues e PRs via opt-in. KE-M0 permanece não qualificado até revisão independente, recursos controlados e CI vinculados ao mesmo SHA.
 
 ## Stack principal
 
@@ -18,19 +18,19 @@ Motor de recuperação híbrida (lexical FTS + vetorial pgvector + RRF) de docum
 
 ## Componentes principais
 
-- **`ServicoRecuperacaoHibrida`** — busca lexical FTS + vetorial + fusão RRF; `@Profile("recuperacao-pgvector")` (`src/main/java/.../ServicoRecuperacaoHibrida.java`)
-- **`ContextoApiController`** — REST `POST /api/contexto`, auth fail-closed, egress 50 KB, auditoria por SHA256; `@Profile("contexto-api")` (`src/main/java/.../ContextoApiController.java`)
-- **`FiltroSegredos`** — 8 padrões regex removem tokens/senhas antes do egress (`src/main/java/.../FiltroSegredos.java`)
-- **`QualificacaoRunner`** — lê benchmarks JSON, verifica thresholds, GO/NO-GO; `@Profile("qualificacao")` (`src/main/java/.../QualificacaoRunner.java`)
-- **`IngestaoCorpusRunner`** — lê `inventario-corpus.json`, faz chunking e indexa via `ServicoIngestao`; `@Profile("ingestao-corpus")` (`src/main/java/.../IngestaoCorpusRunner.java`)
-- **`ChunkadorTexto`** — divide texto em chunks de 1400 chars por contagem de caracteres, sem dependência Spring (`src/main/java/.../ChunkadorTexto.java`)
+- **`HybridRetrievalService`** — busca lexical FTS + vetorial + fusão RRF; `@Profile("recuperacao-pgvector")` (`src/main/java/.../HybridRetrievalService.java`)
+- **`ContextApiController`** — REST `POST /api/contexto`, política local de um principal configurada no servidor, limite de conteúdo e auditoria por SHA256; `@Profile("contexto-api")`. A política requer qualificação antes de exposição operacional.
+- **`SecretsFilter`** — 8 padrões regex removem tokens/senhas antes do egress (`src/main/java/.../SecretsFilter.java`)
+- **`QualificationRunner`** — lê benchmarks JSON, verifica thresholds, GO/NO-GO; `@Profile("qualificacao")` (`src/main/java/.../QualificationRunner.java`)
+- **`CorpusIngestionRunner`** — lê `inventario-corpus.json`, faz chunking e indexa via `IngestionService`; `@Profile("ingestao-corpus")` (`src/main/java/.../CorpusIngestionRunner.java`)
+- **`TextChunker`** — divide texto em chunks de até 2000 chars com overlap de 300 por contagem de caracteres, sem dependência Spring (`src/main/java/.../TextChunker.java`)
 
 ## Decisões de arquitetura
 
 - **Pipeline 100% Java:** ingestão, recuperação, API e gate de qualificação são todos Spring Boot
 - **RRF (k=60) em vez de pesos fixos:** fusão por posto é mais robusta a distribuições diferentes de score entre lexical e vetorial sem precisar calibrar pesos
 - **Profiles Spring em vez de flags de config:** cada componente (`recuperacao-pgvector`, `contexto-api`, etc.) é ativado por `--spring.profiles.active`, permitindo subir só o que é necessário
-- **Consulta nunca exposta na resposta:** apenas SHA256 é retornado em `consultaHash` para auditoria sem vazar cleartext
+- **Consulta nunca exposta na resposta:** apenas SHA256 é retornado em `queryHash` para auditoria sem vazar cleartext
 
 ## Dependências críticas
 
@@ -57,7 +57,7 @@ $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
 - Jackson 3.x (Spring Boot 4.x): imports são `tools.jackson.databind.*`, não `com.fasterxml.jackson`
 - `@WebMvcTest` não existe em Spring Boot 4.x — usar `MockMvcBuilders.standaloneSetup()` com `@ExtendWith(MockitoExtension.class)`
 - `JdbcTemplate.query()` tem sobrecarga ambígua com lambda — usar `(rs, i) ->` explicitamente como RowMapper
-- Schema DDL em `src/main/resources/db/schema.sql` — deve ser aplicado manualmente antes da primeira ingestão (sem Flyway automático)
+- Flyway aplica `db/migration/V1__initial_schema.sql` no perfil `recuperacao-pgvector`; `schema.sql` é referência
 
 ## Ownership
 

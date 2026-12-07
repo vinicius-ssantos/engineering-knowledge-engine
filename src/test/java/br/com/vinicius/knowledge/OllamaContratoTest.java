@@ -53,11 +53,11 @@ class OllamaContratoTest {
         servidor.stop(0);
     }
 
-    @Autowired SondaEmbedding sonda;
+    @Autowired EmbeddingProbe sonda;
 
     @Test
     void contratoHttpEnviaModeloConfiguradoEDecodificaVetor() {
-        assertArrayEquals(new float[]{0.6f, 0.8f}, sonda.gerar("Consulta sintética"), 0.00001f);
+        assertArrayEquals(new float[]{0.6f, 0.8f}, sonda.generate("Consulta sintética"), 0.00001f);
         assertNotNull(corpo.get());
         assertTrue(corpo.get().contains("\"num_ctx\":2048"));
         assertTrue(corpo.get().contains("\"truncate\":false"));
