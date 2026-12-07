@@ -95,11 +95,20 @@ class ContextApiController {
             var raw = retrieval.search(req.query(), req.repository(), mode, kRrf, limit);
 
             int secretsTotal = 0;
+            int injectionBlocked = 0;
             List<ContextChunk> chunks = new ArrayList<>();
             for (var r : raw) {
                 var filtered = SecretsFilter.apply(r.content());
                 secretsTotal += filtered.substitutions();
                 String reliability = normative.contains(r.repository()) ? "normativo" : "nao_confiavel";
+                if ("nao_confiavel".equals(reliability)) {
+                    var injCheck = InjectionFilter.apply(filtered.text());
+                    if (injCheck.blocked()) {
+                        injectionBlocked++;
+                        log.warn("injection_blocked repositorio={} caminho={} queryHash={}", r.repository(), r.path(), queryHash);
+                        continue;
+                    }
+                }
                 chunks.add(new ContextChunk(
                     r.repository(), r.path(), filtered.text(),
                     reliability, r.commitSha(), r.startLine(), r.endLine()
@@ -109,12 +118,14 @@ class ContextApiController {
             var limited = limitEgress(chunks);
             audit(req.identity(), scope, req.repository(), queryHash, limited.chunks().size(), timestamp, true);
 
-            return ResponseEntity.ok(new ContextResponse(
-                true, req.identity(), req.repository(), modeOrDefault(req.mode()),
-                queryHash, timestamp,
-                limited.chunks(), limited.chunks().size(),
-                secretsTotal, limited.truncated(), null
-            ));
+            return ResponseEntity.ok()
+                .header("X-KE-Injection-Blocked", String.valueOf(injectionBlocked))
+                .body(new ContextResponse(
+                    true, req.identity(), req.repository(), modeOrDefault(req.mode()),
+                    queryHash, timestamp,
+                    limited.chunks(), limited.chunks().size(),
+                    secretsTotal, limited.truncated(), null
+                ));
         } catch (Exception e) {
             log.error("Erro na recuperação: {}", e.getMessage());
             return ResponseEntity.internalServerError().body(new ContextResponse(
