@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,8 +23,16 @@ import org.springframework.web.bind.annotation.*;
 class ContextApiController {
 
     private static final Logger log = LoggerFactory.getLogger(ContextApiController.class);
-    private static final int MAX_RESULTADO = 10;
-    private static final int MAX_BYTES_EGRESS = 50_000;
+
+    @Value("${ke.api.max-results:10}")
+    private int maxResults;
+
+    @Value("${ke.api.max-bytes-egress:50000}")
+    private int maxBytesEgress;
+
+    /** Comma-separated allowed tokens for X-KE-Token header; empty = no token check (local use). */
+    @Value("${ke.auth.tokens:}")
+    private String allowedTokensConfig;
 
     private final HybridRetrievalService retrieval;
 
@@ -55,11 +64,20 @@ class ContextApiController {
     ) {}
 
     @PostMapping(consumes = "application/json", produces = "application/json")
-    ResponseEntity<ContextResponse> query(@RequestBody ContextRequest req) {
+    ResponseEntity<ContextResponse> query(
+            @RequestBody ContextRequest req,
+            @RequestHeader(value = "X-KE-Token", required = false) String keToken) {
         String timestamp = Instant.now().toString();
         String queryHash = sha256(req.query() != null ? req.query() : "");
         List<String> scope = req.scope() != null ? req.scope() : List.of();
         List<String> normative = req.normativeRepos() != null ? req.normativeRepos() : List.of();
+
+        if (!isTokenValid(keToken)) {
+            return ResponseEntity.status(401).body(new ContextResponse(
+                false, req.identity(), req.repository(), modeOrDefault(req.mode()),
+                queryHash, timestamp, List.of(), 0, 0, false, "token inválido"
+            ));
+        }
 
         if (!isAuthorized(req.identity(), scope, req.repository())) {
             audit(req.identity(), scope, req.repository(), queryHash, 0, timestamp, false);
@@ -70,7 +88,7 @@ class ContextApiController {
         }
 
         try {
-            int limit = req.limit() != null ? Math.min(req.limit(), MAX_RESULTADO) : MAX_RESULTADO;
+            int limit = req.limit() != null ? Math.min(req.limit(), maxResults) : maxResults;
             int kRrf = req.kRrf() != null ? req.kRrf() : HybridRetrievalService.K_RRF_DEFAULT;
             HybridRetrievalService.Mode mode = parseMode(req.mode());
 
@@ -106,6 +124,13 @@ class ContextApiController {
         }
     }
 
+    private boolean isTokenValid(String token) {
+        if (allowedTokensConfig == null || allowedTokensConfig.isBlank()) return true;
+        var tokens = Arrays.stream(allowedTokensConfig.split(","))
+            .map(String::trim).filter(s -> !s.isEmpty()).toList();
+        return token != null && tokens.contains(token);
+    }
+
     private static boolean isAuthorized(String identity, List<String> scope, String repository) {
         if (identity == null || identity.isBlank()) return false;
         if (scope == null || scope.isEmpty()) return false;
@@ -127,12 +152,12 @@ class ContextApiController {
 
     private record EgressResult(List<ContextChunk> chunks, boolean truncated) {}
 
-    private static EgressResult limitEgress(List<ContextChunk> chunks) {
+    private EgressResult limitEgress(List<ContextChunk> chunks) {
         int total = 0;
         List<ContextChunk> result = new ArrayList<>();
         for (var c : chunks) {
             int size = c.content().getBytes(StandardCharsets.UTF_8).length;
-            if (total + size > MAX_BYTES_EGRESS) return new EgressResult(result, true);
+            if (total + size > maxBytesEgress) return new EgressResult(result, true);
             result.add(c);
             total += size;
         }

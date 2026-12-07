@@ -95,9 +95,10 @@ class QualificationRunner implements CommandLineRunner {
 
     private void checkResources(Path root, Map<String, String> checks, List<String> blockers) {
         try {
-            var files = Files.list(root.resolve("benchmark"))
-                .filter(p -> p.getFileName().toString().startsWith("medicao-recursos"))
-                .toList();
+            List<Path> files;
+            try (var stream = Files.list(root.resolve("benchmark"))) {
+                files = stream.filter(p -> p.getFileName().toString().startsWith("medicao-recursos")).toList();
+            }
             if (files.isEmpty()) {
                 checks.put("resources", "NOT_FOUND");
                 blockers.add("benchmark/medicao-recursos*.json ausente");
