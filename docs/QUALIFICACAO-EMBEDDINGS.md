@@ -15,7 +15,7 @@
 | VRAM alocada ao modelo, bytes reportados pelo Ollama | 5.776.426.925 | 2.127.382.445 |
 | VRAM livre após a amostra, MiB | 1.018 | 4.524 |
 
-Dados brutos: benchmark/sonda-ollama.json e benchmark/sonda-ollama-2048.json. Sonda reproduzível: scripts/sonda_ollama.py, opção --num-ctx 2048. O primeiro artefato não registra o campo de contexto, observado separadamente; a segunda sonda registra contexto solicitado e observado. O teste Java verifica o contrato do limite e a inferência real, não a distribuição de latência da API Java.
+Dados brutos: benchmark/sonda-ollama.json e benchmark/sonda-ollama-2048.json. A sonda histórica `scripts/sonda_ollama.py`, com opção `--num-ctx 2048`, não existe no HEAD atual e precisa ser substituída para reproduzir esse experimento. O primeiro artefato não registra o campo de contexto, observado separadamente; a segunda sonda registra contexto solicitado e observado. O teste Java verifica o contrato do limite e a inferência real, não a distribuição de latência da API Java.
 
 ## Decisão técnica provisória
 

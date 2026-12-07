@@ -1,6 +1,6 @@
 # Revisão semântica por agente distinto
 
-O pacote local de revisão é derivado dos 50 casos congelados da PR #12. Executar `py -3 scripts/preparar_revisao.py` com os quatro clones de snapshot disponíveis. O script confere hashes, intervalos, snapshots e scan de segredos antes de gravar `.local/revisao-m0.json`, que contém trechos privados e não deve ser commitado, enviado a serviços externos ou anexado a issues. Apenas manifesto sem conteúdo e hashes podem ser publicados. O pacote não contém scores, ranks nem métricas do benchmark; o revisor vê a consulta e a referência candidata, não o desempenho do recuperador.
+O pacote local de revisão é derivado dos 50 casos congelados da PR #12. O script histórico `scripts/preparar_revisao.py` não existe no HEAD atual; sua substituição e validação são necessárias antes de gerar um novo pacote. O procedimento deve conferir hashes, intervalos, snapshots e scan de segredos. O pacote contém trechos privados e não deve ser commitado, enviado a serviços externos ou anexado a issues. Apenas manifesto sem conteúdo e hashes podem ser publicados. O pacote não deve conter scores, ranks nem métricas do benchmark; o revisor vê a consulta e a referência candidata, não o desempenho do recuperador.
 
 ## Protocolo
 - Usar agente distinto do autor, em contexto separado, preferencialmente modelo local, sem acesso aos resultados do ranking durante a revisão.

@@ -1,7 +1,7 @@
 # Conferência de rótulos do holdout — 05/12/2026
 
 ## Escopo e método
-Conferência realizada nesta sessão, em passagem separada da redação do conjunto. Esta sessão não comprova independência do produtor (o autor original do conjunto e esta conferência compartilham o mesmo modelo/família); por isso o gate `scripts/qualificar_m0.py` mantém `revisao_semantica_independente` como NOT_PROVEN. Os quatro repositórios piloto foram clonados nesta sessão nos commits exatos fixados em `benchmark/snapshots.json` (verificado por `git rev-parse HEAD` em cada clone):
+Conferência realizada nesta sessão, em passagem separada da redação do conjunto. Esta sessão não comprova independência do produtor (o autor original do conjunto e esta conferência compartilham o mesmo modelo/família). O gate Python histórico `scripts/qualificar_m0.py` não existe no HEAD atual; o gate Java mantém a proveniência como NOT_PROVEN. Os quatro repositórios piloto foram clonados nesta sessão nos commits exatos fixados em `benchmark/snapshots.json` (verificado por `git rev-parse HEAD` em cada clone):
 
 | Repositório | SHA fixado | Confirmado |
 |---|---|---|

@@ -28,6 +28,7 @@ As 10 changes históricas foram arquivadas. A change `harden-m0-qualification` p
 - **KE-M0: requalificar**: a decisão está corrigida para NÃO QUALIFICADO em `DECISAO-KE-M0.md`. O gate Java atual não valida todos os critérios KE-M0 e o verificador Python citado não existe no HEAD.
 - **Revisão semântica independente**: obter avaliação independente e verificável das consultas, mantendo o holdout congelado; complementar com um conjunto separado de tarefas multirrepositório e múltiplos rótulos.
 - **Recursos e CI**: executar medição controlada de RAM/VRAM e impacto de CI com evidência reproduzível ligada ao SHA. Interromper de forma segura se o orçamento local não permitir.
+- **Ferramentas de qualificação**: substituir e validar os scripts históricos removidos de preparação de revisão, pré-verificação de recursos e experimentos antes de repetir esses procedimentos; os relatórios históricos não comprovam reprodução no HEAD atual.
 - **PR #25 e CI**: conflitos resolvidos; JDK 21/25 passaram nos últimos SHAs verificados. Dependency Review retorna 403 também em consulta direta com uma conta administrativa. A action exige cobertura GitHub Advanced Security para repositórios privados, mas a resposta 403 não identifica se a causa é licença, configuração ou outra restrição. Investigar acesso e confirmar o check no SHA final antes de integrar; não desativar nem contornar o gate.
 - **IntelliJ local**: recarregar o projeto Maven após a correção do módulo Java e confirmar que as dependências e símbolos foram indexados.
 
