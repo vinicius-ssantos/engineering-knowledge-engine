@@ -8,12 +8,27 @@ permissions:
 jobs:
   validacao:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        java: ['21', '25']
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: ${{ matrix.java }}
+          cache: maven
       - name: Compilar e testar Java
         run: ./mvnw -B -ntp verify
+  security:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/dependency-review-action@da3ec6b5b0a1a04efb67e59b4f4f8e1be6b3c17e
+        with:
+          fail-on-severity: high
