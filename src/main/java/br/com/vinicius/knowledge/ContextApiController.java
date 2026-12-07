@@ -167,7 +167,7 @@ class ContextApiController {
 
     private void audit(String identity, List<String> scope, String repository,
                        String queryHash, int totalResults, String timestamp, boolean authorized) {
-        log.info("auditoria identidade={} escopo={} repositorio={} consultaHash={} resultados={} autorizado={}",
-            identity, scope, repository, queryHash, totalResults, authorized);
+        log.info("auditoria timestamp={} identidade={} escopo={} repositorio={} consultaHash={} resultados={} autorizado={}",
+            timestamp, identity, scope, repository, queryHash, totalResults, authorized);
     }
 }
