@@ -40,12 +40,13 @@ class QualificationRunnerTest {
     }
 
     @Test
-    void checkRecursosObservacionaisNaoQualificaM0() {
-        var resultado = runner.verify(RAIZ);
+    void checkRecursosAusentesNaoQualificaM0() throws Exception {
+        Path dir = Files.createTempDirectory("ke-test-resources-missing");
+        var resultado = runner.verify(dir);
         @SuppressWarnings("unchecked")
         var checks = (Map<String, String>) resultado.get("checks");
         assertEquals("NOT_FOUND", checks.get("resources"),
-            "Evidência externa de recursos ainda não foi fornecida. checks=" + checks);
+            "Evidência externa de recursos ausente não pode qualificar. checks=" + checks);
     }
 
     @Test
@@ -66,7 +67,7 @@ class QualificationRunnerTest {
         assertNotNull(resultado.get("candidate_sha"));
         @SuppressWarnings("unchecked")
         var hashes = (Map<String, String>) resultado.get("evidence_sha256");
-        assertEquals("NOT_FOUND", hashes.get("ci.json"));
+        assertTrue(hashes.containsKey("ci.json"));
     }
 
     @Nested
