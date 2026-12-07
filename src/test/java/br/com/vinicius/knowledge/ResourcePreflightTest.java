@@ -22,5 +22,9 @@ class ResourcePreflightTest {
         blockers.clear();
         ResourcePreflight.validateOllama(tags, mapper.readTree("{}"), "m", "outro-digest", blockers);
         assertEquals(2, blockers.size());
+        blockers.clear();
+        ResourcePreflight.validateOllama(mapper.readTree("{\"models\":{\"x\":{\"name\":\"m\",\"digest\":\"d\"}}}"),
+            mapper.readTree("{\"models\":[]}"), "m", "d", blockers);
+        assertFalse(blockers.isEmpty());
     }
 }

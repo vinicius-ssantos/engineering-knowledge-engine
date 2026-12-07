@@ -41,6 +41,11 @@ class ResourcePreflight implements CommandLineRunner {
     public void run(String... args) throws Exception {
         List<Map<String, Object>> samples = new ArrayList<>();
         List<String> blockers = new ArrayList<>();
+        String sha = git("rev-parse", "HEAD");
+        String status = git("status", "--porcelain");
+        if (sha == null || !sha.matches("[0-9a-f]{40}") || status == null || !status.isBlank()) {
+            blockers.add("SHA ou estado limpo do workspace não comprovado");
+        }
         HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
         long disk = Path.of(".").toAbsolutePath().toFile().getUsableSpace();
         if (disk < 15 * GIB) blockers.add("disco livre inferior a 15 GiB");
@@ -60,7 +65,7 @@ class ResourcePreflight implements CommandLineRunner {
             if (i < 4) Thread.sleep(1000);
         }
         System.out.println(mapper.writerWithDefaultPrettyPrinter().writeValueAsString(Map.of(
-            "status", blockers.isEmpty() ? "READY" : "BLOCKED", "disk_available_bytes", disk,
+            "status", blockers.isEmpty() ? "READY" : "BLOCKED", "candidate_sha", sha == null ? "" : sha, "disk_available_bytes", disk,
             "model", model, "expected_digest", digest, "samples", samples, "blockers", blockers,
             "qualification", "NOT_PROVEN")));
         if (!blockers.isEmpty()) System.exit(2);
@@ -68,6 +73,10 @@ class ResourcePreflight implements CommandLineRunner {
 
     static void validateOllama(JsonNode tags, JsonNode running, String model, String digest, List<String> blockers) {
         boolean found = false;
+        if (!tags.path("models").isArray()) {
+            blockers.add("lista de modelos indisponível");
+            return;
+        }
         for (JsonNode entry : tags.path("models")) {
             if (model.equals(entry.path("name").asText()) && digest.equals(entry.path("digest").asText())) found = true;
         }
@@ -77,6 +86,23 @@ class ResourcePreflight implements CommandLineRunner {
             if (!model.equals(entry.path("name").asText()) || !digest.equals(entry.path("digest").asText())) {
                 blockers.add("outro modelo ou digest carregado");
             }
+        }
+    }
+
+    private static String git(String... args) {
+        try {
+            List<String> command = new ArrayList<>();
+            command.add("git");
+            command.addAll(List.of(args));
+            Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
+            if (!process.waitFor(3, TimeUnit.SECONDS)) {
+                process.destroyForcibly();
+                return null;
+            }
+            if (process.exitValue() != 0) return null;
+            return new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).trim();
+        } catch (Exception e) {
+            return null;
         }
     }
 
@@ -99,7 +125,11 @@ class ResourcePreflight implements CommandLineRunner {
             if (process.exitValue() != 0) return -1;
             String[] values = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).trim().split("\\R");
             long sum = 0;
-            for (String value : values) sum = Math.addExact(sum, Long.parseLong(value.trim()));
+            for (String value : values) {
+                long used = Long.parseLong(value.trim());
+                if (used < 0) return -1;
+                sum = Math.addExact(sum, used);
+            }
             return sum;
         } catch (Exception e) {
             return -1;
