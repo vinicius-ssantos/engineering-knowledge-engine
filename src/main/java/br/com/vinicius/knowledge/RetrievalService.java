@@ -1,6 +1,7 @@
 package br.com.vinicius.knowledge;
 
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -12,6 +13,9 @@ class RetrievalService {
 
     record RetrievalResult(String repository, String commitSha, String path,
                            int start, int end, double score) {}
+
+    @Value("${ke.modelo-digest:ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d}")
+    private String modelDigest;
 
     private final JdbcTemplate jdbc;
     private final EmbeddingProbe embeddingProbe;
@@ -27,7 +31,8 @@ class RetrievalService {
         return jdbc.query(
             "SELECT repositorio, commit_sha, caminho, linha_inicio, linha_fim, " +
             "1 - (embedding <=> ?::vector) AS score " +
-            "FROM fonte_chunk ORDER BY embedding <=> ?::vector LIMIT ?",
+            "FROM fonte_chunk WHERE modelo_digest = ? " +
+            "ORDER BY embedding <=> ?::vector LIMIT ?",
             (rs, i) -> new RetrievalResult(
                 rs.getString("repositorio"),
                 rs.getString("commit_sha"),
@@ -36,7 +41,7 @@ class RetrievalService {
                 rs.getInt("linha_fim"),
                 rs.getDouble("score")
             ),
-            vector, vector, limit
+            vector, modelDigest, vector, limit
         );
     }
 }

@@ -2,6 +2,7 @@ package br.com.vinicius.knowledge;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -11,8 +12,13 @@ import org.springframework.stereotype.Service;
 @Profile("recuperacao-pgvector")
 class HybridRetrievalService {
 
-    static final String DIGEST = "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d";
     static final int K_RRF_DEFAULT = 60;
+
+    @Value("${ke.modelo-digest:ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d}")
+    private String modelDigest;
+
+    @Value("${ke.retrieval.candidate-pool-multiplier:10}")
+    private int candidatePoolMultiplier;
 
     enum Mode { LEXICAL, VECTOR, HYBRID }
 
@@ -33,12 +39,12 @@ class HybridRetrievalService {
         if (limit < 1 || limit > 20) throw new IllegalArgumentException("Limite fora do intervalo [1,20]");
 
         List<String> lexical = mode != Mode.VECTOR
-            ? searchLexical(query, repository) : List.of();
+            ? searchLexical(query, repository, limit) : List.of();
 
         List<String> vector;
         if (mode != Mode.LEXICAL) {
             String vec = IngestionService.formatVector(embeddingProbe.generate(query));
-            vector = searchVector(vec, repository);
+            vector = searchVector(vec, repository, limit);
         } else {
             vector = List.of();
         }
@@ -55,22 +61,22 @@ class HybridRetrievalService {
         return fetchChunks(paths, repository);
     }
 
-    private List<String> searchLexical(String query, String repository) {
+    private List<String> searchLexical(String query, String repository, int limit) {
         return jdbc.queryForList(
             "SELECT DISTINCT caminho FROM fonte_chunk " +
             "WHERE repositorio = ? AND modelo_digest = ? " +
             "AND to_tsvector('portuguese', conteudo) @@ plainto_tsquery('portuguese', ?) " +
-            "LIMIT 1000",
-            String.class, repository, DIGEST, query
+            "LIMIT ?",
+            String.class, repository, modelDigest, query, limit * candidatePoolMultiplier
         );
     }
 
-    private List<String> searchVector(String vector, String repository) {
+    private List<String> searchVector(String vector, String repository, int limit) {
         return jdbc.queryForList(
             "SELECT DISTINCT caminho FROM fonte_chunk " +
             "WHERE repositorio = ? AND modelo_digest = ? " +
-            "ORDER BY embedding <=> ?::vector LIMIT 1000",
-            String.class, repository, DIGEST, vector
+            "ORDER BY embedding <=> ?::vector LIMIT ?",
+            String.class, repository, modelDigest, vector, limit * candidatePoolMultiplier
         );
     }
 
@@ -92,22 +98,23 @@ class HybridRetrievalService {
     }
 
     private List<HybridResult> fetchChunks(List<String> paths, String repository) {
-        List<HybridResult> result = new ArrayList<>();
-        for (String path : paths) {
-            var rows = jdbc.query(
-                "SELECT repositorio, commit_sha, caminho, linha_inicio, linha_fim, conteudo " +
+        if (paths.isEmpty()) return List.of();
+        return jdbc.query(con -> {
+            var ps = con.prepareStatement(
+                "SELECT DISTINCT ON (caminho) repositorio, commit_sha, caminho, " +
+                "linha_inicio, linha_fim, conteudo " +
                 "FROM fonte_chunk " +
-                "WHERE repositorio = ? AND caminho = ? AND modelo_digest = ? " +
-                "ORDER BY linha_inicio LIMIT 1",
-                (rs, i) -> new HybridResult(
-                    rs.getString("repositorio"), rs.getString("commit_sha"),
-                    rs.getString("caminho"), rs.getInt("linha_inicio"),
-                    rs.getInt("linha_fim"), rs.getString("conteudo"), 0.0
-                ),
-                repository, path, DIGEST
+                "WHERE repositorio = ? AND modelo_digest = ? AND caminho = ANY(?) " +
+                "ORDER BY caminho, linha_inicio"
             );
-            result.addAll(rows);
-        }
-        return result;
+            ps.setString(1, repository);
+            ps.setString(2, modelDigest);
+            ps.setArray(3, con.createArrayOf("text", paths.toArray(new String[0])));
+            return ps;
+        }, (rs, i) -> new HybridResult(
+            rs.getString("repositorio"), rs.getString("commit_sha"),
+            rs.getString("caminho"), rs.getInt("linha_inicio"),
+            rs.getInt("linha_fim"), rs.getString("conteudo"), 0.0
+        ));
     }
 }
