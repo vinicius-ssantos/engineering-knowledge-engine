@@ -6,3 +6,4 @@
 - [x] Validar OpenSpec e suíte offline; documentar configuração e limitação de principal único.
 - [ ] Executar revisão automatizada de segurança e gates no SHA final antes de qualificar adoção.
 - [x] Aplicar o limite ao JSON serializado completo, incluindo metadados e escapes; testar conteúdo multibyte e metadados grandes.
+- [x] Remover campos não confiáveis e mensagens de exceção em texto dos logs de auditoria; testar conteúdo sensível e quebra de linha.

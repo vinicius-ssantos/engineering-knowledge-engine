@@ -37,6 +37,27 @@ class ContextApiControllerTest {
     private static final String URL = "/api/contexto";
 
     @Test
+    void auditoriaNaoRegistraDadosControladosPeloCliente() {
+        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(ContextApiController.class);
+        var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            var request = new ContextApiController.ContextRequest(null, List.of(), "consulta-secreta", "segredo\nlinha-forjada", null, null, null, List.of());
+            controller.query(request, null);
+            String audit = appender.list.getFirst().getFormattedMessage();
+            org.junit.jupiter.api.Assertions.assertTrue(audit.contains("repositorioHash="));
+            org.junit.jupiter.api.Assertions.assertFalse(audit.contains("segredo"));
+            org.junit.jupiter.api.Assertions.assertFalse(audit.contains("linha-forjada"));
+            org.junit.jupiter.api.Assertions.assertFalse(audit.contains("consulta-secreta"));
+            org.junit.jupiter.api.Assertions.assertFalse(audit.contains("\n"));
+        } finally {
+            logger.detachAppender(appender);
+            appender.stop();
+        }
+    }
+
+    @Test
     void identidadeDoClienteNaoConcedeAutoridade() throws Exception {
         mvc.perform(post(URL)
                 .contentType(MediaType.APPLICATION_JSON)

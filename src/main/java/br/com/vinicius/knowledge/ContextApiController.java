@@ -99,7 +99,8 @@ class ContextApiController {
                     var injCheck = InjectionFilter.apply(filtered.text());
                     if (injCheck.blocked()) {
                         injectionBlocked++;
-                        log.warn("injection_blocked repositorio={} caminho={} queryHash={}", r.repository(), r.path(), queryHash);
+                        log.warn("injection_blocked repositorioHash={} caminhoHash={} queryHash={}",
+                            hashNullable(r.repository()), hashNullable(r.path()), queryHash);
                         continue;
                     }
                 }
@@ -121,7 +122,7 @@ class ContextApiController {
                     secretsTotal, limited.truncated(), null
                 ));
         } catch (Exception e) {
-            log.error("Erro na recuperação: {}", e.getMessage());
+            log.error("Erro na recuperação: tipo={}", e.getClass().getSimpleName());
             return ResponseEntity.internalServerError().body(new ContextResponse(
                 false, identity, req.repository(), modeOrDefault(req.mode()),
                 queryHash, timestamp, List.of(), 0, 0, false, "erro interno"
@@ -165,9 +166,14 @@ class ContextApiController {
         }
     }
 
+    private static String hashNullable(String value) {
+        return value == null ? "ausente" : sha256(value);
+    }
+
     private void audit(String identity, List<String> scope, String repository,
                        String queryHash, int totalResults, String timestamp, boolean authorized) {
-        log.info("auditoria timestamp={} identidade={} escopo={} repositorio={} consultaHash={} resultados={} autorizado={}",
-            timestamp, identity, scope, repository, queryHash, totalResults, authorized);
+        log.info("auditoria timestamp={} identidadeHash={} escopoHashes={} repositorioHash={} consultaHash={} resultados={} autorizado={}",
+            timestamp, hashNullable(identity), scope.stream().map(ContextApiController::hashNullable).toList(),
+            hashNullable(repository), queryHash, totalResults, authorized);
     }
 }

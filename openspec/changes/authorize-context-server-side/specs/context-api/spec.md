@@ -24,3 +24,10 @@ A API MUST aplicar o limite de egress ao corpo JSON completo em UTF-8, incluindo
 #### Scenario: Metadados ou escapes excedem o limite
 - **WHEN** a resposta serializada excede o orçamento configurado, ainda que a soma dos textos dos chunks esteja dentro do orçamento
 - **THEN** a API reduz ou rejeita a resposta e o corpo enviado não excede o limite.
+
+### Requirement: Auditoria sem campos não confiáveis em texto
+A auditoria MUST identificar consulta, principal, escopo e repositório por hashes, sem gravar seus valores em texto. Caminhos de resultados bloqueados e mensagens de exceção também MUST NOT ser registrados em texto.
+
+#### Scenario: Repositório contém quebra de linha ou segredo
+- **WHEN** o cliente fornece um repositório com dados sensíveis ou caracteres de controle
+- **THEN** a auditoria registra somente seu hash e não permite forjar outra linha de log.
