@@ -25,7 +25,7 @@ As 10 changes históricas foram implementadas e arquivadas; `openspec/changes` e
 - **KE-M0: requalificar**: a decisão está corrigida para NÃO QUALIFICADO em `DECISAO-KE-M0.md`. O gate Java atual não valida todos os critérios KE-M0 e o verificador Python citado não existe no HEAD.
 - **Revisão semântica independente**: obter avaliação independente e verificável das consultas, mantendo o holdout congelado; complementar com um conjunto separado de tarefas multirrepositório e múltiplos rótulos.
 - **Recursos e CI**: executar medição controlada de RAM/VRAM e impacto de CI com evidência reproduzível ligada ao SHA. Interromper de forma segura se o orçamento local não permitir.
-- **PR #25 e CI**: PR aberta com merge state `DIRTY`; os checks observados não cobrem a matriz Java do workflow. Resolver conflitos na branch, executar os gates no SHA final e confirmar checks verdes antes de integrar.
+- **PR #25 e CI**: conflitos resolvidos; JDK 21/25 passam no SHA atual. Dependency Review retorna 403 porque a action exige GitHub Advanced Security para repositório privado. Habilitar a cobertura/licença no repositório antes de integrar; não desativar nem contornar o gate.
 - **IntelliJ local**: recarregar o projeto Maven após a correção do módulo Java e confirmar que as dependências e símbolos foram indexados.
 
 ## Backlog futuro (não priorizado)
