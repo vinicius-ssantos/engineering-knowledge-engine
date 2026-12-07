@@ -26,7 +26,7 @@ Bloqueadores: revisão independente verificável; medição controlada de recurs
 1. `benchmark/decisao-m5.json` sustenta GO para a estratégia vetorial segundo os thresholds registrados, não uma aprovação completa KE-M0.
 2. O SHA-256 das consultas assegura que o conjunto revisado corresponde ao conjunto congelado; não demonstra independência da revisão.
 3. O resultado automatizado 49 CORRETO, 1 DUVIDOSO é evidência auxiliar, não revisão independente verificada.
-4. O CI histórico da PR #18 não substitui os checks da PR #25. No SHA `a6478d543f3e8172374dee4a6d2789e2376fba98`, JDK 21 e 25 passaram; Dependency Review falhou com 403. A documentação oficial da action restringe repositórios privados aos que têm licença GitHub Advanced Security. O gate permanece pendente até haver cobertura autorizada.
+4. O CI histórico da PR #18 não substitui os checks da PR #25. No SHA `b33d6262d6c86349e89df7b156981fbf7bcec3fb`, JDK 21 e 25 passaram; Dependency Review falhou com 403, também reproduzido em consulta direta. A documentação oficial da action restringe repositórios privados aos que têm GitHub Advanced Security, mas a resposta não comprova qual restrição causou o erro. O gate permanece pendente até a causa ser resolvida e o check passar no SHA final.
 
 ## Escopo
 
