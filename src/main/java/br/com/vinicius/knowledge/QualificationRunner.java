@@ -25,7 +25,8 @@ class QualificationRunner implements CommandLineRunner {
 
     static final double RECALL_MIN = 0.85;
     static final double P95_MAX_MS = 500.0;
-    static final double RAM_MIN_GIB = 4.0;
+    static final double RAM_MIN_GIB = 8.0;
+    static final double RAM_INCREMENT_MAX_GIB = 4.0;
     static final double GPU_MAX_MIB = 4096.0;
 
     private final ObjectMapper mapper;
@@ -62,6 +63,7 @@ class QualificationRunner implements CommandLineRunner {
         Path evidence = root.resolve(".local/qualification");
         checkCurrentBenchmark(root, evidence, expectedSha, checks, blockers);
         checkResources(evidence, expectedSha, checks, blockers);
+        checkCiImpact(evidence, expectedSha, checks, blockers);
         checkReview(root, evidence, expectedSha, checks, blockers);
         checkCi(evidence, expectedSha, checks, blockers);
 
@@ -72,7 +74,7 @@ class QualificationRunner implements CommandLineRunner {
 
         String decision = blockers.isEmpty() ? "GO" : "NO_GO";
         Map<String, String> evidenceHashes = new LinkedHashMap<>();
-        for (String name : List.of("benchmark.json", "resources.json", "review.json", "ci.json")) {
+        for (String name : List.of("benchmark.json", "resources.json", "ci-impact.json", "review.json", "ci.json")) {
             Path file = evidence.resolve(name);
             try {
                 evidenceHashes.put(name, Files.isRegularFile(file) ? sha256(Files.readAllBytes(file)) : "NOT_FOUND");
@@ -172,6 +174,7 @@ class QualificationRunner implements CommandLineRunner {
             JsonNode n = mapper.readTree(f.toFile());
             String qualification = n.path("qualification").asText("");
             double ramBytes = n.path("host_ram_available_baseline_median_bytes").asDouble(0);
+            double ramIncrease = n.path("ram_incremental_peak_bytes").asDouble(-1);
             double gpuMib = n.path("gpu_used_increase_mib").asDouble(Double.MAX_VALUE);
 
             double ramGib = ramBytes / (1024.0 * 1024.0 * 1024.0);
@@ -180,15 +183,62 @@ class QualificationRunner implements CommandLineRunner {
             boolean controlled = "isolated-controlled".equals(scope) && !sha.isBlank() && sha.equals(expectedSha);
             if (controlled && "QUALIFIED".equals(qualification)
                     && Double.isFinite(ramGib) && ramGib >= RAM_MIN_GIB
+                    && Double.isFinite(ramIncrease) && ramIncrease >= 0
+                    && ramIncrease <= RAM_INCREMENT_MAX_GIB * 1024 * 1024 * 1024
                     && Double.isFinite(gpuMib) && gpuMib >= 0 && gpuMib <= GPU_MAX_MIB) {
                 checks.put("resources", "PASS");
             } else {
                 checks.put("resources", "NOT_PROVEN");
-                blockers.add("medição de recursos ausente de escopo isolado/controlado ou sem commit_sha");
+                blockers.add("medição de recursos não comprova SHA, isolamento e limites de RAM/VRAM");
             }
         } catch (Exception e) {
             checks.put("resources", "ERROR");
             blockers.add("Erro ao ler medicao-recursos: " + e.getMessage());
+        }
+    }
+
+    private void checkCiImpact(Path evidence, String expectedSha, Map<String, String> checks, List<String> blockers) {
+        try {
+            Path report = evidence.resolve("ci-impact.json");
+            if (!Files.isRegularFile(report)) {
+                checks.put("ci_impact", "NOT_FOUND");
+                blockers.add("medição controlada de impacto no CI ausente");
+                return;
+            }
+            JsonNode n = mapper.readTree(report.toFile());
+            JsonNode pairs = n.path("pairs");
+            boolean valid = !expectedSha.isBlank() && expectedSha.equals(n.path("commit_sha").asText(""))
+                && "isolated-controlled".equals(n.path("scope").asText(""))
+                && pairs.isArray() && pairs.size() >= 5;
+            List<Double> ratios = new ArrayList<>();
+            String previousOrder = "";
+            if (valid) for (JsonNode pair : pairs) {
+                double baseline = pair.path("baseline_ms").asDouble(-1);
+                double concurrent = pair.path("concurrent_ms").asDouble(-1);
+                String order = pair.path("order").asText("");
+                if (!Double.isFinite(baseline) || baseline <= 0 || !Double.isFinite(concurrent) || concurrent <= 0
+                    || !pair.path("baseline_success").asBoolean(false) || !pair.path("concurrent_success").asBoolean(false)
+                    || !("baseline-first".equals(order) || "concurrent-first".equals(order)) || order.equals(previousOrder)) {
+                    valid = false;
+                    break;
+                }
+                previousOrder = order;
+                ratios.add(concurrent / baseline);
+            }
+            if (valid) {
+                Collections.sort(ratios);
+                int middle = ratios.size() / 2;
+                double median = ratios.size() % 2 == 0 ? (ratios.get(middle - 1) + ratios.get(middle)) / 2 : ratios.get(middle);
+                valid = Double.isFinite(median) && median <= 1.05;
+            }
+            if (valid) checks.put("ci_impact", "PASS");
+            else {
+                checks.put("ci_impact", "NOT_PROVEN");
+                blockers.add("impacto no CI sem pares válidos, SHA ou limite comprovados");
+            }
+        } catch (Exception e) {
+            checks.put("ci_impact", "ERROR");
+            blockers.add("medição de impacto no CI inválida ou ilegível");
         }
     }
 

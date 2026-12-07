@@ -75,6 +75,43 @@ class QualificationRunnerTest {
         private final QualificationRunner unitRunner = new QualificationRunner(new ObjectMapper());
 
         @Test
+        void recursosEImpactoCiExigemMedidasCompletas() throws Exception {
+            Path dir = Files.createTempDirectory("ke-test-resource-ci");
+            assertEquals(0, new ProcessBuilder("git", "init", "-q", dir.toString()).start().waitFor());
+            assertEquals(0, new ProcessBuilder("git", "-C", dir.toString(), "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--allow-empty", "-qm", "fixture").start().waitFor());
+            var rev = new ProcessBuilder("git", "-C", dir.toString(), "rev-parse", "HEAD").start();
+            String sha = new String(rev.getInputStream().readAllBytes()).trim();
+            assertEquals(0, rev.waitFor());
+            Path evidence = Files.createDirectories(dir.resolve(".local/qualification"));
+            Path resources = evidence.resolve("resources.json");
+            String resourceTemplate = "{\"commit_sha\":\"%s\",\"scope\":\"isolated-controlled\",\"qualification\":\"QUALIFIED\",\"host_ram_available_baseline_median_bytes\":8589934592,\"gpu_used_increase_mib\":100%s}";
+            Files.writeString(resources, resourceTemplate.formatted(sha, ""));
+            @SuppressWarnings("unchecked") var missingRam = (Map<String, String>) unitRunner.verify(dir).get("checks");
+            assertEquals("NOT_PROVEN", missingRam.get("resources"));
+            assertEquals("NOT_FOUND", missingRam.get("ci_impact"));
+            Files.writeString(resources, resourceTemplate.formatted(sha, ",\"ram_incremental_peak_bytes\":4294967297"));
+            @SuppressWarnings("unchecked") var excessiveRam = (Map<String, String>) unitRunner.verify(dir).get("checks");
+            assertEquals("NOT_PROVEN", excessiveRam.get("resources"));
+            Files.writeString(resources, resourceTemplate.formatted(sha, ",\"ram_incremental_peak_bytes\":4294967296"));
+            String first = "{\"baseline_ms\":100,\"concurrent_ms\":104,\"baseline_success\":true,\"concurrent_success\":true,\"order\":\"baseline-first\"}";
+            String second = first.replace("baseline-first", "concurrent-first");
+            Path impact = evidence.resolve("ci-impact.json");
+            String prefix = "{\"commit_sha\":\"" + sha + "\",\"scope\":\"isolated-controlled\",\"pairs\":[";
+            Files.writeString(impact, prefix + String.join(",", first, second, first, second) + "]}");
+            @SuppressWarnings("unchecked") var tooFew = (Map<String, String>) unitRunner.verify(dir).get("checks");
+            assertEquals("NOT_PROVEN", tooFew.get("ci_impact"));
+            Files.writeString(impact, prefix + String.join(",", first, second, first, second, first).replace("104", "106") + "]}");
+            @SuppressWarnings("unchecked") var slow = (Map<String, String>) unitRunner.verify(dir).get("checks");
+            assertEquals("NOT_PROVEN", slow.get("ci_impact"));
+            Files.writeString(impact, prefix + String.join(",", first, second, first, second, first) + "]}");
+            var result = unitRunner.verify(dir);
+            @SuppressWarnings("unchecked") var checks = (Map<String, String>) result.get("checks");
+            assertEquals("PASS", checks.get("resources"));
+            assertEquals("PASS", checks.get("ci_impact"));
+            assertEquals("NO_GO", result.get("decision"));
+        }
+
+        @Test
         void benchmarkAtualExigeShaHoldoutEMetas() throws Exception {
             Path dir = Files.createTempDirectory("ke-test-benchmark-current");
             assertEquals(0, new ProcessBuilder("git", "init", "-q", dir.toString()).start().waitFor());

@@ -13,6 +13,10 @@ Os relatórios posteriores ao commit candidato MUST ser lidos de `.local/qualifi
 - **WHEN** a medição de recursos não declara escopo isolado/controlado ou não está vinculada ao SHA avaliado
 - **THEN** o check de recursos falha e a decisão é NO_GO.
 
+#### Scenario: Consumo incremental ou impacto de CI ausente
+- **WHEN** o relatório não comprova RAM incremental dentro do limite, ou faltam cinco pares controlados e bem-sucedidos com ordens alternadas e impacto mediano de até 5%
+- **THEN** a decisão é NO_GO.
+
 #### Scenario: CI ausente ou de outro SHA
 - **WHEN** o relatório de CI está ausente, incompleto, falho ou vinculado a outro SHA
 - **THEN** a decisão é NO_GO.
