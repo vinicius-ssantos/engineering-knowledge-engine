@@ -56,6 +56,7 @@ class HybridRetrievalService {
 
     List<HybridResult> search(String query, String repository, Mode mode, int kRrf, int limit) {
         if (limit < 1 || limit > 20) throw new IllegalArgumentException("Limite fora do intervalo [1,20]");
+        if (kRrf < 0) throw new IllegalArgumentException("kRrf deve ser não negativo");
 
         if (meterRegistry != null) {
             return Timer.builder("ke.retrieval.latency")
@@ -120,12 +121,13 @@ class HybridRetrievalService {
 
     /** RRF(d) = Σ 1/(k + rank(d)) para cada ranking que contém d, equivalente a rrf_fusion() em Python. */
     static LinkedHashMap<String, Double> rrfFusion(List<String> lexical, List<String> vector, int k) {
+        if (k < 0) throw new IllegalArgumentException("kRrf deve ser não negativo");
         Map<String, Double> scores = new HashMap<>();
         for (int i = 0; i < lexical.size(); i++) {
-            scores.merge(lexical.get(i), 1.0 / (k + i + 1), Double::sum);
+            scores.merge(lexical.get(i), 1.0 / ((double) k + i + 1), Double::sum);
         }
         for (int i = 0; i < vector.size(); i++) {
-            scores.merge(vector.get(i), 1.0 / (k + i + 1), Double::sum);
+            scores.merge(vector.get(i), 1.0 / ((double) k + i + 1), Double::sum);
         }
         return scores.entrySet().stream()
             .sorted(Map.Entry.<String, Double>comparingByValue().reversed())

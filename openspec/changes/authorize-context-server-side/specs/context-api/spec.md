@@ -31,3 +31,10 @@ A auditoria MUST identificar consulta, principal, escopo e repositório por hash
 #### Scenario: Repositório contém quebra de linha ou segredo
 - **WHEN** o cliente fornece um repositório com dados sensíveis ou caracteres de controle
 - **THEN** a auditoria registra somente seu hash e não permite forjar outra linha de log.
+
+### Requirement: Parâmetros RRF válidos
+A API MUST rejeitar `kRrf` negativo antes de consultar o mecanismo de recuperação. O cálculo de RRF MUST evitar estouro inteiro para todos os valores inteiros não negativos aceitos.
+
+#### Scenario: Cliente solicita k negativo
+- **WHEN** uma requisição autorizada fornece `kRrf` negativo
+- **THEN** a API retorna HTTP 400 sem executar a busca.

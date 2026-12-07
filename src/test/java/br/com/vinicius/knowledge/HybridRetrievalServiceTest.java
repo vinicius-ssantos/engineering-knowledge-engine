@@ -13,6 +13,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HybridRetrievalServiceTest {
 
+    @Test
+    void rrfRejeitaKNegativoECalculaSemEstouro() {
+        assertThrows(IllegalArgumentException.class,
+            () -> HybridRetrievalService.rrfFusion(List.of("a"), List.of(), -1));
+        double score = HybridRetrievalService.rrfFusion(List.of("a"), List.of(), Integer.MAX_VALUE).get("a");
+        org.junit.jupiter.api.Assertions.assertTrue(Double.isFinite(score));
+        org.junit.jupiter.api.Assertions.assertTrue(score > 0);
+    }
+
     // ---- RRF offline (sem banco) ----
 
     @Test

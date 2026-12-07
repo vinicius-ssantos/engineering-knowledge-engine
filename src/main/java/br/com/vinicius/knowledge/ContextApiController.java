@@ -77,6 +77,14 @@ class ContextApiController {
             ));
         }
 
+        if (req.kRrf() != null && req.kRrf() < 0) {
+            audit(identity, scope, req.repository(), queryHash, 0, timestamp, true);
+            return ResponseEntity.badRequest().body(new ContextResponse(
+                false, identity, req.repository(), modeOrDefault(req.mode()),
+                queryHash, timestamp, List.of(), 0, 0, false, "kRrf inválido"
+            ));
+        }
+
         try {
             int limit = req.limit() != null ? Math.min(req.limit(), maxResults) : maxResults;
             int kRrf = req.kRrf() != null ? req.kRrf() : HybridRetrievalService.K_RRF_DEFAULT;

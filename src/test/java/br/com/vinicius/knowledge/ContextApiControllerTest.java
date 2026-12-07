@@ -37,6 +37,14 @@ class ContextApiControllerTest {
     private static final String URL = "/api/contexto";
 
     @Test
+    void rejeitaKNegativoSemConsultarRecuperacao() throws Exception {
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"repository\":\"repo1\",\"query\":\"q\",\"kRrf\":-1}"))
+            .andExpect(status().isBadRequest());
+        org.mockito.Mockito.verifyNoInteractions(retrieval);
+    }
+
+    @Test
     void auditoriaNaoRegistraDadosControladosPeloCliente() {
         var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(ContextApiController.class);
         var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
