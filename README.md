@@ -18,7 +18,7 @@ Comece por [roadmap](docs/ROADMAP.md), [governança](AGENTS.md) e as [changes Op
 
 ## Como rodar
 
-A API exige configuração no servidor: `KE_AUTH_TOKEN`, `KE_AUTH_IDENTITY` e `KE_AUTH_REPOSITORIES` (repositórios separados por vírgula). O cliente envia o token no cabeçalho `X-KE-Token`. Opcionalmente, `KE_AUTH_NORMATIVE_REPOSITORIES` define as fontes normativas; se omitido, todas são não confiáveis. Sem token, identidade ou repositório autorizado, a consulta é negada. A antiga configuração `ke.auth.tokens` não autoriza consultas. Esta política suporta um único principal e ainda requer qualificação antes de exposição operacional.
+A API escuta em `127.0.0.1` por padrão e exige configuração no servidor: `KE_AUTH_TOKEN`, `KE_AUTH_IDENTITY` e `KE_AUTH_REPOSITORIES` (repositórios separados por vírgula). O cliente envia o token no cabeçalho `X-KE-Token`. Opcionalmente, `KE_AUTH_NORMATIVE_REPOSITORIES` define as fontes normativas; se omitido, todas são não confiáveis. Sem token, identidade ou repositório autorizado, a consulta é negada. A antiga configuração `ke.auth.tokens` não autoriza consultas. Esta política suporta um único principal e ainda requer qualificação antes de exposição operacional.
 
 ```bash
 # API de contexto REST (POST /api/contexto)

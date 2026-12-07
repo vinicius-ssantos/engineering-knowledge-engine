@@ -26,10 +26,12 @@ class ContextApiSpringIntegrationTest {
     }
 
     @Autowired ContextApiController controller;
+    @Autowired org.springframework.core.env.Environment environment;
     @org.springframework.boot.test.web.server.LocalServerPort int port;
 
     @Test
     void politicaSpringNegaTokenAusenteERepoNaoPermitido() {
+        assertEquals("127.0.0.1", environment.getProperty("server.address"));
         var request = new ContextApiController.ContextRequest("forjado", java.util.List.of("outro"), "q", "outro", "lexical", null, null, java.util.List.of("outro"));
         assertEquals(403, controller.query(request, null).getStatusCode().value());
         assertEquals(403, controller.query(request, "synthetic-test-token").getStatusCode().value());
