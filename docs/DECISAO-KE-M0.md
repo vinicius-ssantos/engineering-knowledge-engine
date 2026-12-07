@@ -7,6 +7,8 @@ Decisão operacional atual: **NÃO QUALIFICADO**. O GO registrado para KE-M5 é 
 
 O gate Python citado em versões anteriores (`scripts/qualificar_m0.py`) não existe no HEAD atual. O `QualificationRunner` Java lê relatórios externos em `.local/qualification/`, verifica o SHA declarado, o hash das consultas e alguns campos de CI, revisão e recursos. Esses campos são declarações locais: não comprovam por si a origem dos dados nem a independência da revisão. O check `evidence_provenance` permanece `NOT_PROVEN`, impedindo GO até que a proveniência seja verificada de forma reproduzível.
 
+O resultado histórico M5 não comprova o desempenho do candidato atual. O check `current_benchmark_metrics` exige `.local/qualification/benchmark.json` com `commit_sha`, `query_sha256`, `decision`, `recall_at_10` e `p95_quente_ms`; esse check valida somente esses campos e limites, não os demais critérios do benchmark nem a autenticidade da medição. O relatório deve ser produzido após o commit candidato e permanece sujeito à verificação de proveniência.
+
 ## Evidências disponíveis e lacunas
 
 | Check | Resultado | Critério |

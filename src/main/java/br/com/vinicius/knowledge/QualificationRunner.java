@@ -23,7 +23,7 @@ class QualificationRunner implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(QualificationRunner.class);
 
-    static final double RECALL_MIN = 0.80;
+    static final double RECALL_MIN = 0.85;
     static final double P95_MAX_MS = 500.0;
     static final double RAM_MIN_GIB = 4.0;
     static final double GPU_MAX_MIB = 4096.0;
@@ -60,6 +60,7 @@ class QualificationRunner implements CommandLineRunner {
 
         checkM5(root, checks, blockers);
         Path evidence = root.resolve(".local/qualification");
+        checkCurrentBenchmark(root, evidence, expectedSha, checks, blockers);
         checkResources(evidence, expectedSha, checks, blockers);
         checkReview(root, evidence, expectedSha, checks, blockers);
         checkCi(evidence, expectedSha, checks, blockers);
@@ -71,7 +72,7 @@ class QualificationRunner implements CommandLineRunner {
 
         String decision = blockers.isEmpty() ? "GO" : "NO_GO";
         Map<String, String> evidenceHashes = new LinkedHashMap<>();
-        for (String name : List.of("resources.json", "review.json", "ci.json")) {
+        for (String name : List.of("benchmark.json", "resources.json", "review.json", "ci.json")) {
             Path file = evidence.resolve(name);
             try {
                 evidenceHashes.put(name, Files.isRegularFile(file) ? sha256(Files.readAllBytes(file)) : "NOT_FOUND");
@@ -89,6 +90,35 @@ class QualificationRunner implements CommandLineRunner {
             "candidate_sha", expectedSha,
             "evidence_sha256", evidenceHashes
         );
+    }
+
+    private void checkCurrentBenchmark(Path root, Path evidence, String expectedSha,
+                                       Map<String, String> checks, List<String> blockers) {
+        try {
+            Path report = evidence.resolve("benchmark.json");
+            Path queries = root.resolve("benchmark/consultas-holdout.json");
+            if (!Files.isRegularFile(report) || !Files.isRegularFile(queries)) {
+                checks.put("current_benchmark_metrics", "NOT_FOUND");
+                blockers.add("benchmark atual ou holdout ausente");
+                return;
+            }
+            JsonNode n = mapper.readTree(report.toFile());
+            double recall = n.path("recall_at_10").asDouble(-1);
+            double p95 = n.path("p95_quente_ms").asDouble(-1);
+            boolean valid = !expectedSha.isBlank() && expectedSha.equals(n.path("commit_sha").asText(""))
+                && sha256(Files.readAllBytes(queries)).equals(n.path("query_sha256").asText(""))
+                && "GO".equals(n.path("decision").asText(""))
+                && Double.isFinite(recall) && recall >= RECALL_MIN && recall <= 1
+                && Double.isFinite(p95) && p95 >= 0 && p95 <= P95_MAX_MS;
+            if (valid) checks.put("current_benchmark_metrics", "PASS");
+            else {
+                checks.put("current_benchmark_metrics", "NOT_PROVEN");
+                blockers.add("benchmark não comprova métricas, holdout e SHA atuais");
+            }
+        } catch (Exception e) {
+            checks.put("current_benchmark_metrics", "ERROR");
+            blockers.add("benchmark atual inválido ou ilegível");
+        }
     }
 
     private void checkM5(Path root, Map<String, String> checks, List<String> blockers) {

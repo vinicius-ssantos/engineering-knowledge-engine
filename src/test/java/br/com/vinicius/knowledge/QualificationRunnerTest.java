@@ -75,6 +75,37 @@ class QualificationRunnerTest {
         private final QualificationRunner unitRunner = new QualificationRunner(new ObjectMapper());
 
         @Test
+        void benchmarkAtualExigeShaHoldoutEMetas() throws Exception {
+            Path dir = Files.createTempDirectory("ke-test-benchmark-current");
+            assertEquals(0, new ProcessBuilder("git", "init", "-q", dir.toString()).start().waitFor());
+            assertEquals(0, new ProcessBuilder("git", "-C", dir.toString(), "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--allow-empty", "-qm", "fixture").start().waitFor());
+            var rev = new ProcessBuilder("git", "-C", dir.toString(), "rev-parse", "HEAD").start();
+            String sha = new String(rev.getInputStream().readAllBytes()).trim();
+            assertEquals(0, rev.waitFor());
+            Path benchmark = Files.createDirectories(dir.resolve("benchmark"));
+            byte[] holdout = "[]".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            Files.write(benchmark.resolve("consultas-holdout.json"), holdout);
+            String hash = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(holdout));
+            Path evidence = Files.createDirectories(dir.resolve(".local/qualification"));
+            Path report = evidence.resolve("benchmark.json");
+            String template = "{\"commit_sha\":\"%s\",\"query_sha256\":\"%s\",\"decision\":\"GO\",\"recall_at_10\":%s,\"p95_quente_ms\":100}";
+            Files.writeString(report, template.formatted(sha, hash, "0.84"));
+            @SuppressWarnings("unchecked") var badMetric = (Map<String, String>) unitRunner.verify(dir).get("checks");
+            assertEquals("NOT_PROVEN", badMetric.get("current_benchmark_metrics"));
+            Files.writeString(report, template.formatted("outro-sha", hash, "0.92"));
+            @SuppressWarnings("unchecked") var badSha = (Map<String, String>) unitRunner.verify(dir).get("checks");
+            assertEquals("NOT_PROVEN", badSha.get("current_benchmark_metrics"));
+            Files.writeString(report, template.formatted(sha, "outro-hash", "0.92"));
+            @SuppressWarnings("unchecked") var badHash = (Map<String, String>) unitRunner.verify(dir).get("checks");
+            assertEquals("NOT_PROVEN", badHash.get("current_benchmark_metrics"));
+            Files.writeString(report, template.formatted(sha, hash, "0.92"));
+            var result = unitRunner.verify(dir);
+            @SuppressWarnings("unchecked") var checks = (Map<String, String>) result.get("checks");
+            assertEquals("PASS", checks.get("current_benchmark_metrics"));
+            assertEquals("NO_GO", result.get("decision"));
+        }
+
+        @Test
         void checkM5ArquivoAusenteRetornaNotFound() throws Exception {
             Path tempDir = Files.createTempDirectory("ke-test-m5-absent");
             Files.createDirectories(tempDir.resolve("benchmark"));

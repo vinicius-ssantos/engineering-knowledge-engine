@@ -17,6 +17,10 @@ Os relatórios posteriores ao commit candidato MUST ser lidos de `.local/qualifi
 - **WHEN** o relatório de CI está ausente, incompleto, falho ou vinculado a outro SHA
 - **THEN** a decisão é NO_GO.
 
+#### Scenario: Benchmark histórico sem vínculo ao candidato
+- **WHEN** não há relatório externo de métricas do benchmark associado ao SHA avaliado e ao hash do holdout, ou as métricas verificadas não atingem seus limites
+- **THEN** a decisão é NO_GO, mesmo que a decisão histórica M5 seja GO.
+
 ### Requirement: Relatório do gate explica cada decisão
 O gate MUST incluir resultado separado para decisão de benchmark, revisão, recursos, CI e integridade de artefatos, com blockers específicos e determinísticos.
 
