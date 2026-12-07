@@ -9,6 +9,8 @@ O gate Python citado em versões anteriores (`scripts/qualificar_m0.py`) não ex
 
 O resultado histórico M5 não comprova o desempenho do candidato atual. O check `current_benchmark_metrics` exige `.local/qualification/benchmark.json` com `commit_sha`, `query_sha256`, `decision`, `recall_at_10` e `p95_quente_ms`; esse check valida somente esses campos e limites, não os demais critérios do benchmark nem a autenticidade da medição. O relatório deve ser produzido após o commit candidato e permanece sujeito à verificação de proveniência.
 
+Os jobs de compilação e integração fazem checkout explícito do SHA da branch em pull requests; o checkout padrão de PR pode corresponder ao merge temporário, e execuções anteriores a essa configuração não demonstram que o código da branch foi testado isoladamente. O job separado `validacao-merge` testa o merge temporário com a base; ambos verificam o SHA efetivo antes dos testes.
+
 O relatório externo `resources.json` deve declarar `ram_incremental_peak_bytes` além dos campos de RAM livre, VRAM, escopo e SHA. O relatório `ci-impact.json` declara `commit_sha`, `scope` e `pairs`; cada par informa `baseline_ms`, `concurrent_ms`, `baseline_success`, `concurrent_success` e `order` (`baseline-first` ou `concurrent-first`). O gate exige cinco pares bem-sucedidos com ordem alternada e mediana dos quocientes até 1,05. Esses checks não autenticam os relatórios nem comprovam workload, amostras de pré-verificação e isolamento; sua aprovação é parcial.
 
 ## Evidências disponíveis e lacunas

@@ -273,7 +273,12 @@ class QualificationRunnerTest {
             Files.writeString(bench.resolve("ci.json"), "{\"commit_sha\":\"" + sha + "\",\"jobs\":[" + successJobs
                 + ",{\"name\":\"integracao-pgvector\",\"conclusion\":\"SUCCESS\"}]}");
             @SuppressWarnings("unchecked") var withIntegration = (Map<String, String>) unitRunner.verify(dir).get("checks");
-            assertEquals("PASS", withIntegration.get("ci"));
+            assertEquals("NOT_PROVEN", withIntegration.get("ci"));
+            Files.writeString(bench.resolve("ci.json"), "{\"commit_sha\":\"" + sha + "\",\"jobs\":[" + successJobs
+                + ",{\"name\":\"integracao-pgvector\",\"conclusion\":\"SUCCESS\"}"
+                + ",{\"name\":\"validacao-merge\",\"conclusion\":\"SUCCESS\"}]}");
+            @SuppressWarnings("unchecked") var withMerge = (Map<String, String>) unitRunner.verify(dir).get("checks");
+            assertEquals("PASS", withMerge.get("ci"));
         }
     }
 }
