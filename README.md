@@ -62,9 +62,9 @@ psql "$KE_DSN" -f src/main/resources/db/schema.sql
 
 | Arquivo | Conteúdo |
 |---------|----------|
-| `benchmark/decisao-m5.json` | Qualificação vetorial: 92% Recall@10, MRR 0.63, p95 264ms |
+| `benchmark/decisao-m5.json` | Resultado histórico vetorial: 92% Hit@10, MRR 0.63, p95 264ms; holdout candidato sem revisão independente |
 | `benchmark/valor-incremental.json` | +65,5% vs lexical, 90,5% misses recuperados |
 | `benchmark/decisao-m6.json` | Escopo multi-repo: 6 condições de adoção listadas |
-| `benchmark/decisao-m6-adocao.json` | Multi-repo GO: todas as 6 condições PASS |
+| `benchmark/decisao-m6-adocao.json` | Decisão histórica condicional; referências a scripts anteriores à migração Java exigem revalidação |
 | `benchmark/modelo-ameacas-aceito-m6.json` | Aceite formal do modelo de ameaças |
 | `benchmark/medicao-recursos-windows-2026-12-05.json` | Medição histórica observacional; não qualifica KE-M0 |

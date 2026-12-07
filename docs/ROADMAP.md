@@ -7,7 +7,7 @@
 - Indexação incremental versionada, RRF híbrido (k=60), procedência e invalidação.
 - API de contexto REST (`POST /api/contexto`), autorização fail-closed, egress 50KB.
 - Integração opt-in com fallback silencioso e deduplicação por caminho.
-- Qualificação e gate GO/NO-GO automatizável (92% Recall@10, p95 264ms).
+- Avaliação histórica vetorial: 92% Hit@10 e p95 264ms em holdout candidato; não qualifica o SHA atual.
 - Ingestão opt-in de código, issues e PRs (multi-repo: 30 repositórios indexados).
 - Refactor: pipeline 100% Java, identifiers em inglês, OpenSpec arquivado.
 - **Changes de hardening arquivadas**: parte das funcionalidades está no código atual (chunk overlap, filtro de injeção, FTS configurável, Flyway, métricas e índice HNSW), mas os `tasks.md` mantêm itens sem evidência/implementação completa. O arquivamento não deve ser tratado como prova de conclusão.
@@ -16,7 +16,7 @@
 
 ## Próximas changes (priorizadas por impacto)
 
-As 10 changes históricas foram implementadas e arquivadas; `openspec/changes` está vazio. Isso não significa que o produto esteja qualificado para adoção: os relatórios de KE-M0 divergem e registram evidências ainda insuficientes.
+As 10 changes históricas foram arquivadas. A change `harden-m0-qualification` permanece aberta. O produto ainda não está qualificado para adoção: as evidências de KE-M0 são insuficientes.
 
 ---
 
