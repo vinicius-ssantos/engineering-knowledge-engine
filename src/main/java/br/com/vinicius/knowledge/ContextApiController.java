@@ -30,14 +30,12 @@ class ContextApiController {
     @Value("${ke.api.max-bytes-egress:50000}")
     private int maxBytesEgress;
 
-    /** Comma-separated allowed tokens for X-KE-Token header; empty = no token check (local use). */
-    @Value("${ke.auth.tokens:}")
-    private String allowedTokensConfig;
-
     private final HybridRetrievalService retrieval;
+    private final ContextAuthorization authorization;
 
-    ContextApiController(HybridRetrievalService retrieval) {
+    ContextApiController(HybridRetrievalService retrieval, ContextAuthorization authorization) {
         this.retrieval = retrieval;
+        this.authorization = authorization;
     }
 
     record ContextRequest(
@@ -69,20 +67,12 @@ class ContextApiController {
             @RequestHeader(value = "X-KE-Token", required = false) String keToken) {
         String timestamp = Instant.now().toString();
         String queryHash = sha256(req.query() != null ? req.query() : "");
-        List<String> scope = req.scope() != null ? req.scope() : List.of();
-        List<String> normative = req.normativeRepos() != null ? req.normativeRepos() : List.of();
-
-        if (!isTokenValid(keToken)) {
-            return ResponseEntity.status(401).body(new ContextResponse(
-                false, req.identity(), req.repository(), modeOrDefault(req.mode()),
-                queryHash, timestamp, List.of(), 0, 0, false, "token inválido"
-            ));
-        }
-
-        if (!isAuthorized(req.identity(), scope, req.repository())) {
-            audit(req.identity(), scope, req.repository(), queryHash, 0, timestamp, false);
+        List<String> scope = List.copyOf(authorization.repositories());
+        String identity = authorization.identity();
+        if (!authorization.allows(keToken, req.repository())) {
+            audit(identity, scope, req.repository(), queryHash, 0, timestamp, false);
             return ResponseEntity.status(403).body(new ContextResponse(
-                false, req.identity(), req.repository(), modeOrDefault(req.mode()),
+                false, identity, req.repository(), modeOrDefault(req.mode()),
                 queryHash, timestamp, List.of(), 0, 0, false, "autorização negada"
             ));
         }
@@ -98,9 +88,13 @@ class ContextApiController {
             int injectionBlocked = 0;
             List<ContextChunk> chunks = new ArrayList<>();
             for (var r : raw) {
+                if (!req.repository().equals(r.repository())) {
+                    log.error("Recuperação retornou repositório fora do escopo autorizado");
+                    throw new IllegalStateException("Resultado fora do escopo autorizado");
+                }
                 var filtered = SecretsFilter.apply(r.content());
                 secretsTotal += filtered.substitutions();
-                String reliability = normative.contains(r.repository()) ? "normativo" : "nao_confiavel";
+                String reliability = authorization.isNormative(r.repository()) ? "normativo" : "nao_confiavel";
                 if ("nao_confiavel".equals(reliability)) {
                     var injCheck = InjectionFilter.apply(filtered.text());
                     if (injCheck.blocked()) {
@@ -116,12 +110,12 @@ class ContextApiController {
             }
 
             var limited = limitEgress(chunks);
-            audit(req.identity(), scope, req.repository(), queryHash, limited.chunks().size(), timestamp, true);
+            audit(identity, scope, req.repository(), queryHash, limited.chunks().size(), timestamp, true);
 
             return ResponseEntity.ok()
                 .header("X-KE-Injection-Blocked", String.valueOf(injectionBlocked))
                 .body(new ContextResponse(
-                    true, req.identity(), req.repository(), modeOrDefault(req.mode()),
+                    true, identity, req.repository(), modeOrDefault(req.mode()),
                     queryHash, timestamp,
                     limited.chunks(), limited.chunks().size(),
                     secretsTotal, limited.truncated(), null
@@ -129,23 +123,10 @@ class ContextApiController {
         } catch (Exception e) {
             log.error("Erro na recuperação: {}", e.getMessage());
             return ResponseEntity.internalServerError().body(new ContextResponse(
-                false, req.identity(), req.repository(), modeOrDefault(req.mode()),
+                false, identity, req.repository(), modeOrDefault(req.mode()),
                 queryHash, timestamp, List.of(), 0, 0, false, "erro interno"
             ));
         }
-    }
-
-    private boolean isTokenValid(String token) {
-        if (allowedTokensConfig == null || allowedTokensConfig.isBlank()) return true;
-        var tokens = Arrays.stream(allowedTokensConfig.split(","))
-            .map(String::trim).filter(s -> !s.isEmpty()).toList();
-        return token != null && tokens.contains(token);
-    }
-
-    private static boolean isAuthorized(String identity, List<String> scope, String repository) {
-        if (identity == null || identity.isBlank()) return false;
-        if (scope == null || scope.isEmpty()) return false;
-        return repository != null && scope.contains(repository);
     }
 
     private static HybridRetrievalService.Mode parseMode(String s) {

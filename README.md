@@ -10,13 +10,15 @@ Comece por [roadmap](docs/ROADMAP.md), [governança](AGENTS.md) e as [changes Op
 |------------|--------------|--------|
 | `CorpusIngestionRunner` | `ingestao-corpus` | Lê inventário, chunka e indexa documentos no pgvector |
 | `HybridRetrievalService` | `recuperacao-pgvector` | Busca lexical FTS + vetorial + fusão RRF |
-| `ContextApiController` | `contexto-api` | REST `POST /api/contexto`, auth fail-closed, egress 50 KB |
+| `ContextApiController` | `contexto-api` | REST `POST /api/contexto`, política local de um principal e limite de conteúdo |
 | `OptinIntegrationService` | `integracao-optin` | Fallback silencioso, deduplicação por caminho |
 | `QualificationRunner` | `qualificacao` | Lê benchmarks JSON, verifica thresholds, GO/NO-GO |
 | `SecretsFilter` | — | 8 padrões regex removem credenciais antes do egress |
 | `TextChunker` | — | Divide texto em chunks de até 2000 chars com overlap de 300 |
 
 ## Como rodar
+
+A API exige configuração no servidor: `KE_AUTH_TOKEN`, `KE_AUTH_IDENTITY` e `KE_AUTH_REPOSITORIES` (repositórios separados por vírgula). O cliente envia o token no cabeçalho `X-KE-Token`. Opcionalmente, `KE_AUTH_NORMATIVE_REPOSITORIES` define as fontes normativas; se omitido, todas são não confiáveis. Sem token, identidade ou repositório autorizado, a consulta é negada. A antiga configuração `ke.auth.tokens` não autoriza consultas. Esta política suporta um único principal e ainda requer qualificação antes de exposição operacional.
 
 ```bash
 # API de contexto REST (POST /api/contexto)

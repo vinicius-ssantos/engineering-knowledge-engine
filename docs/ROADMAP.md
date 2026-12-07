@@ -5,7 +5,7 @@
 - Fundação: snapshots fixados, protocolo de benchmark, ameaças e recursos.
 - Baseline lexical e protótipo Spring AI/Ollama (embedding qwen3-embedding:0.6b).
 - Indexação incremental versionada, RRF híbrido (k=60), procedência e invalidação.
-- API de contexto REST (`POST /api/contexto`), autorização fail-closed, egress 50KB.
+- API de contexto REST (`POST /api/contexto`) e limite de conteúdo; a autorização efetiva e a classificação de confiança dependem de correção antes de uso operacional.
 - Integração opt-in com fallback silencioso e deduplicação por caminho.
 - Avaliação histórica vetorial: 92% Hit@10 e p95 264ms em holdout candidato; não qualifica o SHA atual.
 - Ingestão opt-in de código, issues e PRs (multi-repo: 30 repositórios indexados).
@@ -21,6 +21,8 @@ As 10 changes históricas foram arquivadas. A change `harden-m0-qualification` p
 ---
 
 ## Pendências de qualificação
+
+- **API: autorização e confiança**: a implementação local associa um token a um principal e escopo configurados no servidor, e ignora alegações de identidade, escopo e classificação no corpo. Faltam revisão automatizada, validação do SHA final e qualificação antes de exposição operacional; a política atual suporta um único principal.
 
 - **KE-M0: requalificar**: a decisão está corrigida para NÃO QUALIFICADO em `DECISAO-KE-M0.md`. O gate Java atual não valida todos os critérios KE-M0 e o verificador Python citado não existe no HEAD.
 - **Revisão semântica independente**: obter avaliação independente e verificável das consultas, mantendo o holdout congelado; complementar com um conjunto separado de tarefas multirrepositório e múltiplos rótulos.

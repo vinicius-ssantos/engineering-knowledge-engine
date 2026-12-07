@@ -19,7 +19,7 @@ Motor de recuperação híbrida (lexical FTS + vetorial pgvector + RRF) de docum
 ## Componentes principais
 
 - **`HybridRetrievalService`** — busca lexical FTS + vetorial + fusão RRF; `@Profile("recuperacao-pgvector")` (`src/main/java/.../HybridRetrievalService.java`)
-- **`ContextApiController`** — REST `POST /api/contexto`, auth fail-closed, egress 50 KB, auditoria por SHA256; `@Profile("contexto-api")` (`src/main/java/.../ContextApiController.java`)
+- **`ContextApiController`** — REST `POST /api/contexto`, política local de um principal configurada no servidor, limite de conteúdo e auditoria por SHA256; `@Profile("contexto-api")`. A política requer qualificação antes de exposição operacional.
 - **`SecretsFilter`** — 8 padrões regex removem tokens/senhas antes do egress (`src/main/java/.../SecretsFilter.java`)
 - **`QualificationRunner`** — lê benchmarks JSON, verifica thresholds, GO/NO-GO; `@Profile("qualificacao")` (`src/main/java/.../QualificationRunner.java`)
 - **`CorpusIngestionRunner`** — lê `inventario-corpus.json`, faz chunking e indexa via `IngestionService`; `@Profile("ingestao-corpus")` (`src/main/java/.../CorpusIngestionRunner.java`)
