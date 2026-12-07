@@ -49,7 +49,7 @@ class TextChunker {
                 end = i + 1;
             }
 
-            if (sb.isEmpty()) {
+            if (end == start) {
                 // Single line > maxChars: truncate to fit
                 sb.append(lines[start], 0, maxChars);
                 end = start + 1;

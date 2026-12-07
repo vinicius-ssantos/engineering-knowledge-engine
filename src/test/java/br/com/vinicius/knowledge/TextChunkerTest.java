@@ -6,6 +6,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TextChunkerTest {
 
+    @Test
+    void linhaVaziaAoFinalNaoCausaExcecao() {
+        var chunks = new TextChunker(3, 0).chunk("abc\n\n");
+        assertFalse(chunks.isEmpty());
+        assertEquals("abc", chunks.getFirst().content());
+    }
+
     private final TextChunker c = new TextChunker(20);
 
     @Test
