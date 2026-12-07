@@ -60,6 +60,7 @@ class QualificationRunner implements CommandLineRunner {
         }
 
         checkM5(root, checks, blockers);
+        checkHoldoutIntegrity(root, checks, blockers);
         Path evidence = root.resolve(".local/qualification");
         checkCurrentBenchmark(root, evidence, expectedSha, checks, blockers);
         checkResources(evidence, expectedSha, checks, blockers);
@@ -92,6 +93,16 @@ class QualificationRunner implements CommandLineRunner {
             "candidate_sha", expectedSha,
             "evidence_sha256", evidenceHashes
         );
+    }
+
+    private void checkHoldoutIntegrity(Path root, Map<String, String> checks, List<String> blockers) {
+        Map<String, Object> result = new HoldoutIntegrityRunner(mapper).verify(root);
+        if ("PASS".equals(result.get("status"))) {
+            checks.put("holdout_integrity", "PASS");
+        } else {
+            checks.put("holdout_integrity", "NOT_PROVEN");
+            blockers.add("integridade dos trechos e snapshots do holdout não comprovada");
+        }
     }
 
     private void checkCurrentBenchmark(Path root, Path evidence, String expectedSha,

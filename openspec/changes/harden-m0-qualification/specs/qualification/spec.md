@@ -27,6 +27,7 @@ Os relatórios posteriores ao commit candidato MUST ser lidos de `.local/qualifi
 
 ### Requirement: Integridade dos trechos do holdout
 O verificador de integridade MUST comparar os snapshots declarados no manifesto com a lista fixada do projeto e conferir os hashes dos trechos nos objetos Git correspondentes, sem expor o conteúdo. Essa verificação não comprova autenticidade dos arquivos de referência nem independência da revisão.
+O gate de qualificação MUST executar essa verificação e bloquear GO quando ela falhar ou não puder ser concluída.
 
 #### Scenario: Snapshot divergente
 - **WHEN** a lista de snapshots do manifesto difere da lista fixada

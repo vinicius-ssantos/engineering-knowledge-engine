@@ -38,8 +38,15 @@ class HoldoutIntegrityRunnerTest {
         var valid = verifier.verify(root);
         assertEquals("PASS", valid.get("status"));
         assertEquals(50, valid.get("spans_validated"));
+        var gate = new QualificationRunner(new ObjectMapper());
+        @SuppressWarnings("unchecked") var checks = (java.util.Map<String, String>) gate.verify(root).get("checks");
+        assertEquals("PASS", checks.get("holdout_integrity"));
         Files.writeString(snapshots, "{\"repo\":\"" + "a".repeat(40) + "\"}");
         assertEquals("FAIL", verifier.verify(root).get("status"));
+        var invalid = gate.verify(root);
+        @SuppressWarnings("unchecked") var invalidChecks = (java.util.Map<String, String>) invalid.get("checks");
+        assertEquals("NOT_PROVEN", invalidChecks.get("holdout_integrity"));
+        assertEquals("NO_GO", invalid.get("decision"));
         Files.writeString(snapshots, "{\"repo\":\"" + sha + "\"}");
         Files.writeString(file, manifest.formatted(hash(query), sha, references.apply(hash("conteúdo errado"))));
         assertEquals("FAIL", verifier.verify(root).get("status"));
