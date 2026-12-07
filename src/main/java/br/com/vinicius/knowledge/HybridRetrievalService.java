@@ -100,11 +100,12 @@ class HybridRetrievalService {
     private List<String> searchLexical(String query, String repository, int limit) {
         String lang = ALLOWED_FTS_LANGS.contains(ftsLang) ? ftsLang : "simple";
         return jdbc.queryForList(
-            "SELECT DISTINCT caminho FROM fonte_chunk " +
+            "SELECT caminho FROM fonte_chunk " +
             "WHERE repositorio = ? AND modelo_digest = ? " +
             "AND to_tsvector(?::regconfig, conteudo) @@ plainto_tsquery(?::regconfig, ?) " +
-            "LIMIT ?",
-            String.class, repository, modelDigest, lang, lang, query, limit * candidatePoolMultiplier
+            "GROUP BY caminho ORDER BY MAX(ts_rank(to_tsvector(?::regconfig, conteudo), " +
+            "plainto_tsquery(?::regconfig, ?))) DESC, caminho LIMIT ?",
+            String.class, repository, modelDigest, lang, lang, query, lang, lang, query, limit * candidatePoolMultiplier
         );
     }
 

@@ -126,4 +126,13 @@ class RecuperacaoPgVectorTest {
         assertEquals(1, resultados.size());
         assertEquals("docs/a.md", resultados.getFirst().path());
     }
+
+    @Test
+    void buscaLexicalOrdenaPorRelevanciaAntesDoLimite() {
+        ingestao.index("repo-a", "a".repeat(40), "docs/a.md", 1, 1, "kafka", "digest-test");
+        ingestao.index("repo-a", "a".repeat(40), "docs/z.md", 1, 1, "kafka kafka kafka kafka", "digest-test");
+        var resultados = hibrida.search("kafka", "repo-a", HybridRetrievalService.Mode.LEXICAL, 60, 1);
+        assertEquals(1, resultados.size());
+        assertEquals("docs/z.md", resultados.getFirst().path());
+    }
 }
