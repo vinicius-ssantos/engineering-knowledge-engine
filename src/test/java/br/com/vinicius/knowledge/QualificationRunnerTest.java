@@ -263,6 +263,16 @@ class QualificationRunnerTest {
             assertEquals("NOT_PROVEN", checks.get("ci"));
             assertEquals("NOT_PROVEN", checks.get("workspace"));
             assertEquals("NO_GO", result.get("decision"));
+            String successJobs = "{\"name\":\"validacao (21)\",\"conclusion\":\"SUCCESS\"},"
+                + "{\"name\":\"validacao (25)\",\"conclusion\":\"SUCCESS\"},"
+                + "{\"name\":\"security\",\"conclusion\":\"SUCCESS\"}";
+            Files.writeString(bench.resolve("ci.json"), "{\"commit_sha\":\"" + sha + "\",\"jobs\":[" + successJobs + "]}");
+            @SuppressWarnings("unchecked") var withoutIntegration = (Map<String, String>) unitRunner.verify(dir).get("checks");
+            assertEquals("NOT_PROVEN", withoutIntegration.get("ci"));
+            Files.writeString(bench.resolve("ci.json"), "{\"commit_sha\":\"" + sha + "\",\"jobs\":[" + successJobs
+                + ",{\"name\":\"integracao-pgvector\",\"conclusion\":\"SUCCESS\"}]}");
+            @SuppressWarnings("unchecked") var withIntegration = (Map<String, String>) unitRunner.verify(dir).get("checks");
+            assertEquals("PASS", withIntegration.get("ci"));
         }
     }
 }

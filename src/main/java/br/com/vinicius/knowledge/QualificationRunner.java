@@ -275,7 +275,7 @@ class QualificationRunner implements CommandLineRunner {
             JsonNode n = mapper.readTree(f.toFile());
             String sha = n.path("commit_sha").asText("");
             JsonNode jobs = n.path("jobs");
-            Set<String> required = Set.of("validacao (21)", "validacao (25)", "security");
+            Set<String> required = Set.of("validacao (21)", "validacao (25)", "integracao-pgvector", "security");
             Set<String> passed = new HashSet<>();
             boolean allPassed = !sha.isBlank() && sha.equals(expectedSha) && jobs.isArray();
             if (allPassed) for (JsonNode job : jobs) {

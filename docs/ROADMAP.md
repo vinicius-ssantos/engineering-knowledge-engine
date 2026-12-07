@@ -30,6 +30,7 @@ As 10 changes históricas foram arquivadas. A change `harden-m0-qualification` p
 - **Recursos e CI**: executar medição controlada de RAM/VRAM e impacto de CI com evidência reproduzível ligada ao SHA. Interromper de forma segura se o orçamento local não permitir.
 - **Ferramentas de qualificação**: substituir e validar os scripts históricos removidos de preparação de revisão, medição de recursos e experimentos antes de repetir esses procedimentos; há pré-verificação Java de recursos, que não realiza a medição. Os relatórios históricos não comprovam reprodução no HEAD atual.
 - **PR #25 e CI**: conflitos resolvidos; JDK 21/25 passaram nos últimos SHAs verificados. Dependency Review retorna 403 também em consulta direta com uma conta administrativa. A action exige cobertura GitHub Advanced Security para repositórios privados, mas a resposta 403 não identifica se a causa é licença, configuração ou outra restrição. Investigar acesso e confirmar o check no SHA final antes de integrar; não desativar nem contornar o gate.
+- **Integração com banco no CI**: o workflow inclui testes de PostgreSQL/pgvector e HTTP com dados e embeddings sintéticos. A execução remota e seus resultados devem ser confirmados no SHA candidato.
 - **IntelliJ local**: recarregar o projeto Maven após a correção do módulo Java e confirmar que as dependências e símbolos foram indexados.
 
 ## Backlog futuro (não priorizado)
