@@ -140,9 +140,9 @@ class ContextApiController {
     private static HybridRetrievalService.Mode parseMode(String s) {
         if (s == null) return HybridRetrievalService.Mode.HYBRID;
         return switch (s.toLowerCase()) {
-            case "lexical" -> HybridRetrievalService.Mode.LEXICAL;
-            case "vector"  -> HybridRetrievalService.Mode.VECTOR;
-            default        -> HybridRetrievalService.Mode.HYBRID;
+            case "lexical"           -> HybridRetrievalService.Mode.LEXICAL;
+            case "vector", "vetorial" -> HybridRetrievalService.Mode.VECTOR;
+            default                  -> HybridRetrievalService.Mode.HYBRID;
         };
     }
 

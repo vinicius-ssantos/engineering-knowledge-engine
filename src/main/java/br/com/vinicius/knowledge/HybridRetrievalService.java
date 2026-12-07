@@ -14,8 +14,15 @@ class HybridRetrievalService {
 
     static final int K_RRF_DEFAULT = 60;
 
+    private static final Set<String> ALLOWED_FTS_LANGS = Set.of(
+        "simple", "portuguese", "english", "spanish", "french", "german", "italian"
+    );
+
     @Value("${ke.modelo-digest:ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d}")
     private String modelDigest;
+
+    @Value("${ke.fts-lang:simple}")
+    private String ftsLang;
 
     @Value("${ke.retrieval.candidate-pool-multiplier:10}")
     private int candidatePoolMultiplier;
@@ -62,12 +69,13 @@ class HybridRetrievalService {
     }
 
     private List<String> searchLexical(String query, String repository, int limit) {
+        String lang = ALLOWED_FTS_LANGS.contains(ftsLang) ? ftsLang : "simple";
         return jdbc.queryForList(
             "SELECT DISTINCT caminho FROM fonte_chunk " +
             "WHERE repositorio = ? AND modelo_digest = ? " +
-            "AND to_tsvector('portuguese', conteudo) @@ plainto_tsquery('portuguese', ?) " +
+            "AND to_tsvector(?, conteudo) @@ plainto_tsquery(?, ?) " +
             "LIMIT ?",
-            String.class, repository, modelDigest, query, limit * candidatePoolMultiplier
+            String.class, repository, modelDigest, lang, lang, query, limit * candidatePoolMultiplier
         );
     }
 
@@ -99,7 +107,7 @@ class HybridRetrievalService {
 
     private List<HybridResult> fetchChunks(List<String> paths, String repository) {
         if (paths.isEmpty()) return List.of();
-        return jdbc.query(con -> {
+        var rows = jdbc.query(con -> {
             var ps = con.prepareStatement(
                 "SELECT DISTINCT ON (caminho) repositorio, commit_sha, caminho, " +
                 "linha_inicio, linha_fim, conteudo " +
@@ -116,5 +124,9 @@ class HybridRetrievalService {
             rs.getString("caminho"), rs.getInt("linha_inicio"),
             rs.getInt("linha_fim"), rs.getString("conteudo"), 0.0
         ));
+        // Preserve RRF ranking order from input paths
+        Map<String, HybridResult> byPath = rows.stream()
+            .collect(Collectors.toMap(HybridResult::path, r -> r));
+        return paths.stream().map(byPath::get).filter(Objects::nonNull).toList();
     }
 }
