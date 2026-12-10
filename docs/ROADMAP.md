@@ -8,10 +8,10 @@
 - KE-M5: qualificação e decisão GO/NO-GO automatizável.
 - KE-M6: ingestão opcional de código, issues e PRs após qualificação.
 - KE-M7: avaliação experimental de Spring AI e Spring AI Agent, qualidade da recuperação, inferência local, economia, segurança e interoperabilidade; [inventário e protocolo](avaliacoes/KE-M7-spring-ai.md), épico #26. Não implica adoção.
-- KE-M8 (proposta): integridade da qualificação e evolução contínua de versões (#80, #81); pré-condição para adoção de capacidades KE-M7, pode ocorrer em paralelo com pesquisa.
-- KE-M9 (proposta): ingestão reiniciável e eventos transacionais (#82, #83), após segurança e integridade de snapshots.
+- KE-M8 (proposta): integridade da qualificação e evolução contínua de versões (#80, #81, #87); pré-condição para adoção de capacidades KE-M7, pode ocorrer em paralelo com pesquisa.
+- KE-M9 (proposta): ingestão reiniciável e eventos transacionais (#82, #83, #86), após segurança e integridade de snapshots.
 - KE-M10 (proposta): arquitetura modular e análise semântica tipada (#84, #85), experimentos independentes e integrados ao AST/GraphRAG.
 
-[Quinta rodada de evolução contínua](avaliacoes/KE-evolucao-continuada-2026-12-10.md). As trilhas KE-M8–KE-M10 ainda não correspondem a objetos milestone nativos; não implicam adoção.
+[Quinta rodada de evolução contínua](avaliacoes/KE-evolucao-continuada-2026-12-10.md). [Sexta rodada: inteligência temporal e produtividade](avaliacoes/KE-inteligencia-temporal-produtividade.md). As trilhas KE-M8–KE-M10 ainda não correspondem a objetos milestone nativos; não implicam adoção.
 
 Todos os milestones começam não qualificados. Evidências devem estar ligadas à revisão exata. Não há gate humano obrigatório.
