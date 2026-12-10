@@ -4,7 +4,7 @@ Data: 2026-12-10. Estado: PROPOSTA / NÃO QUALIFICADO. Épico [#26](https://gith
 
 ## Contexto e objetivo
 
-O Knowledge Engine recupera documentação e código para consumidores de IA usando Java 21, Spring Boot 4.2.0, Spring AI 2.1.0, Ollama, PostgreSQL/pgvector e fusão lexical/vetorial RRF, conforme README e pom.xml consultados. O README reporta Recall@10 de 92% e p95 de 264 ms; são resultados históricos, não reproduzidos nesta avaliação. O objetivo é aumentar a qualidade do contexto, reduzir trabalho repetido e custo de inferência e manter procedência, isolamento e previsibilidade. Avaliar separadamente o Spring AI estável, o Spring AI Agent experimental e extensões comunitárias. Confirmar coordenadas, APIs, versões, licenças, JDK, backend e maturidade em fontes upstream fixadas antes de executar; nenhuma alegação de compatibilidade é qualificação.
+O Knowledge Engine recupera documentação e código para consumidores de IA usando Java 21, Spring Boot 4.2.0, Spring AI 2.1.0, Ollama, PostgreSQL/pgvector e fusão lexical/vetorial RRF, conforme README e pom.xml consultados. O README reporta Recall@10 de 92% e p95 de 264 ms. A fonte benchmark/decisao-m5.json atribui 92% à estratégia vetorial, 74% à híbrida e 58% à lexical, com p95 idêntico reportado. São resultados históricos, não reproduzidos na implementação Java atual; ver #80 e [quinta rodada](KE-evolucao-continuada-2026-12-10.md). O objetivo é aumentar a qualidade do contexto, reduzir trabalho repetido e custo de inferência e manter procedência, isolamento e previsibilidade. Avaliar separadamente o Spring AI estável, o Spring AI Agent experimental e extensões comunitárias. Confirmar coordenadas, APIs, versões, licenças, JDK, backend e maturidade em fontes upstream fixadas antes de executar; nenhuma alegação de compatibilidade é qualificação.
 
 ## Arquitetura e fronteiras
 
@@ -100,11 +100,13 @@ Fixar digests das imagens, modelo e versão do corpus. Suite offline com doubles
 
 ## Protocolo comum de qualificação
 
+A quinta rodada propõe trilhas KE-M8–KE-M10 em separado; #80 é pré-condição de GO de adoção por evidência atual e #81 acompanha versões. Ver [documento](KE-evolucao-continuada-2026-12-10.md). A KE-M7 permanece com 52 issues técnicas.
+
 1. #27 formaliza OpenSpec e ADRs; #29 congela baseline original A antes de qualquer alteração. #28, #46 e #61 podem avançar cedo, respeitando dependências. #44 instrumenta antes das medições.
 2. #39/#40 corrigem e medem separadamente; preservar baseline corrigida A'. #37 e #51/#52 podem ser experimentos paralelos após confirmação de compatibilidade e recursos.
 3. Comparar B (adaptativo Java convencional, sobre A') e C (adaptativo com Spring AI Agent, sobre mesma A'). Isolar contribuição de cada API do Spring AI, incluindo #38/#53 e #55; ablações quando viáveis.
 4. Medir Recall@10 por arquivo e por trecho separadamente, MRR, nDCG, p50/p95, chamadas, tokens totais/cacheados, RAM/VRAM, armazenamento, tempo de ingestão e qualidade de tarefa. Fixar consultas holdout, modelo, SHA, configuração e ambiente; registrar repetição e variabilidade. Não usar holdout para ajustar limiares.
-5. Metas candidatas: Recall@10 não inferior à baseline comparável (referência histórica 92%); qualidade não inferior; redução de 25% tokens e 30% chamadas remotas somente se medidas em tarefas equivalentes; p95 com limiar definido antes do ensaio; zero violações de isolamento, vazamentos e duplicação de efeitos nas fixtures negativas. Ausência de dados = NÃO TESTADO/BLOQUEADO, não PASS.
+5. Metas candidatas: Recall@10 não inferior à baseline comparável (referência histórica vetorial 92%, híbrida 74%; reproduzir antes de usar como baseline); qualidade não inferior; redução de 25% tokens e 30% chamadas remotas somente se medidas em tarefas equivalentes; p95 com limiar definido antes do ensaio; zero violações de isolamento, vazamentos e duplicação de efeitos nas fixtures negativas. Ausência de dados = NÃO TESTADO/BLOQUEADO, não PASS.
 6. #36 consolida cada uma das demais issues #27–#61 e #63–#79 (a #62 é PR) e decide GO/NO-GO/ADIAR com justificativa, evidências ligadas ao SHA, rollback e fronteiras. NO-GO fundamentado é resultado válido. P2 não exige implementação se falta valor demonstrável.
 
 ## Segurança e não objetivos
