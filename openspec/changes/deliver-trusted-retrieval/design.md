@@ -1,0 +1,33 @@
+# Design — M11: recuperação e autorização confiáveis
+
+## Contexto
+Corrigir chunk/ranking/SQL e implementar autorização, snapshot e egress; testes reais e negativos. Aplicar resultados pertinentes de R1 e fixtures R0, sem esperar pesquisa global.
+
+## Decisões candidatas
+- Escolher a implementação mais simples que satisfaça requisitos e testes. Java 21 / Spring AI 2.1.0 e PostgreSQL são baseline declarada; fixar versões efetivas e justificar qualquer alteração.
+- Preservar Git e Gateway como autoridades de revisão/identidade e AES/Runtime como autoridades de execução e orçamento. KE fornece conhecimento e evidência, não autoriza efeitos externos.
+- Separar comportamento normativo de dados recuperados; manter escopo e revogação; decisões de IA não substituem verificações determinísticas.
+- Registrar ADR ou decisão técnica quando alternativas divergirem; a IA pode editar esta proposta com evidência e sem gate humano.
+
+## Dependências
+[define-product-contract](../define-product-contract/proposal.md)
+
+## Estratégia de validação e rollback
+Pré-registrar fixtures, métricas e limites antes do holdout; usar dados autorizados e perfil isolado; executar testes reais quando exigidos. Registrar versões, SHA, comandos, artefatos, falhas e resultados desconhecidos. Usar flags, migrações reversíveis, baseline anterior e restauração testada quando aplicável. Se alternativa mais simples for suficiente, registrar NO-GO/ADIAR das demais.
+
+## Governança
+Decisões, edição de specs/ADRs, implementação, revisão automatizada independente quando aplicável, qualificação e integração podem ser realizadas por IA autorizada. Não há aprovação, assinatura, revisão, espera, CODEOWNERS ou gate humano obrigatório. A IA registra alternativas, justificativas, evidências no SHA e rollback; pode revisar a própria proposta e escolher GO/NO-GO/ADIAR conforme critérios técnicos pré-registrados. Revisão independente é automatizada por outra execução/agente ou mecanismo técnico apropriado, com evidência real; não fabricar parecer. Falha técnica ou autorização ausente bloqueia somente o escopo afetado; não contornar controles externos nem ampliar permissões, custos ou implantação sem autorização vigente.
+
+## Escopo técnico por issue
+
+### #92 — Entregar recuperação correta por trecho, revisão e ranking
+Implementar correções qualificadas de #39/#61: identidade de chunk, consulta SQL válida, ranking explícito, desempate determinístico, retorno do trecho encontrado e score, seleção de revisão e configuração vetorial/lexical coerente. Usar melhor estratégia medida, não híbrido obrigatório.
+
+Critérios: PostgreSQL/pgvector real em ambiente isolado; corpus com mesmo caminho em revisões distintas, match no meio do arquivo, empates e ausência de resultado; zero mistura de SHA, consultas válidas, score/ranking preservado; comparar baseline e rollback por perfil.
+Refinamentos e referências: https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/92
+
+### #93 — Entregar fronteira de autorização, snapshot e egress confiáveis
+Implementar controles qualificados de #46/#66/#67/#74: identidade autenticada, autorização por repo/SHA, manifesto Git e geração imutável, rejeição de revogação, segredo e dados não autorizados; credenciais de menor privilégio e limites de entrada/saída. Não ampliar permissões nem substituir Gateway.
+
+Critérios: Testes negativos de identidade forjada, path traversal, symlink, SHA divergente, corrida de revogação, cache, logs, prompt injection e limite serializado; zero vazamento nas fixtures; evidência de autenticação fim a fim e leitura de blobs exatos; fallback não contorna negação.
+Refinamentos e referências: https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/93

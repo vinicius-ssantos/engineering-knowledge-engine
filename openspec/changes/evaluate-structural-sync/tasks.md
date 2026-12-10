@@ -1,0 +1,24 @@
+# Tasks — Pesquisa: ingestão, arquitetura e grafo
+
+## 1. Preparação e decisão autônoma
+- [ ] Conferir HEAD, dependências e critérios atuais; registrar evidências de entrada e ADRs necessários.
+- [ ] Pré-registrar estratégia, testes, limites e rollback; validar OpenSpec strict sem interação humana.
+
+## 2. Entregas rastreáveis
+- [ ] #63 — GraphRAG e grafo de dependências de engenharia: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
+- [ ] #63 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
+- [ ] #82 — Spring Batch 6.1 para ingestão reiniciável e gerações atômicas: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
+- [ ] #82 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
+- [ ] #83 — Eventos transacionais de conhecimento e invalidação confiável: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
+- [ ] #83 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
+- [ ] #84 — Arquitetura modular verificável com Spring Modulith: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
+- [ ] #84 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
+- [ ] #85 — OpenRewrite LST e análise semântica tipada de código Java: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
+- [ ] #85 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
+- [ ] #86 — Recuperação temporal e histórico verificável de conhecimento: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
+- [ ] #86 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
+
+## 3. Qualificação e encerramento
+- [ ] Executar openspec validate para esta change em modo strict e os testes aplicáveis; guardar comandos, SHA e saídas reais.
+- [ ] Obter revisão automatizada vinculada ao SHA e resolver achados materiais sem gate humano.
+- [ ] Registrar GO/NO-GO/ADIAR por requisito, limitações e rollback. Integrar e arquivar somente após qualificação técnica; atualizar roadmap e issues sem confundir especificação com entrega.

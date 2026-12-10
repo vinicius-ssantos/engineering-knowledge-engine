@@ -28,3 +28,7 @@ Todos os milestones começam não qualificados. Evidências devem estar ligadas 
 - [KE-M17](https://github.com/vinicius-ssantos/engineering-knowledge-engine/milestone/18): eficiência, adoção e qualificação estratégica (#122–#126), épico [#127](https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/127).
 
 [Plano de produto, dependências, métricas e gate de maturidade](estrategia/KE-maturidade-9-5.md). São 36 entregas técnicas e um épico, todos em milestones nativas, além das 63 avaliações de KE-M7–KE-M10. Começar KE-M11/12 sem esperar toda pesquisa: evidências pertinentes e alternativas simples qualificadas bastam. KE-M13 e KE-M16 podem iniciar em paralelo após suas dependências. A nota 9,5 é alvo qualitativo condicionado a evidência real, não promessa ou autorização de produção.
+
+## Ordem executável e changes OpenSpec
+
+Consultar [roadmap de implementação](estrategia/ROADMAP-IMPLEMENTACAO.md) e [manifesto de dependências](estrategia/implementation-order.json). 21 changes ativas (8 de pesquisa e 13 de entrega), 99 issues técnicas com mapeamento único. Começar contrato de produto, protocolo e correção da recuperação/autorização; avançar Context Compiler antes de otimizações. Todas as decisões e revisões são executáveis por IA autorizada, sem gate humano obrigatório. As pesquisas opcionais não bloqueiam globalmente o produto.
