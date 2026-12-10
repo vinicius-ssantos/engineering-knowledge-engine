@@ -15,3 +15,16 @@
 [Quinta rodada de evolução contínua](avaliacoes/KE-evolucao-continuada-2026-12-10.md). [Sexta rodada: inteligência temporal e produtividade](avaliacoes/KE-inteligencia-temporal-produtividade.md). [Sétima rodada: recuperação especializada de código](avaliacoes/KE-recuperacao-especializada-codigo.md). [Oitava rodada: otimização econômica e ranking aprendido](avaliacoes/KE-otimizacao-economica-ranking.md). As milestones KE-M7–KE-M10 foram criadas nativamente no GitHub em 10/12/2026, via GitHub CLI da conta proprietária, com autorização explícita. Os documentos das rodadas anteriores registram o estado histórico em que ainda não existiam. A organização do backlog não implica adoção de tecnologias nem qualificação produtiva.
 
 Todos os milestones começam não qualificados. Evidências devem estar ligadas à revisão exata. Não há gate humano obrigatório.
+
+
+## Programa de entrega e maturidade 9,5/10
+
+- [KE-M11](https://github.com/vinicius-ssantos/engineering-knowledge-engine/milestone/12): fundação operacional e primeiro consumidor (#91–#96), P0.
+- [KE-M12](https://github.com/vinicius-ssantos/engineering-knowledge-engine/milestone/13): Engineering Context Compiler (#97–#102), P0; funcionalidade primordial.
+- [KE-M13](https://github.com/vinicius-ssantos/engineering-knowledge-engine/milestone/14): Continuous Knowledge Sync (#103–#107).
+- [KE-M14](https://github.com/vinicius-ssantos/engineering-knowledge-engine/milestone/15): Engineering Knowledge Graph e inteligência estrutural (#108–#112).
+- [KE-M15](https://github.com/vinicius-ssantos/engineering-knowledge-engine/milestone/16): Impact Analysis e inteligência de testes (#113–#116).
+- [KE-M16](https://github.com/vinicius-ssantos/engineering-knowledge-engine/milestone/17): Engineering Experience Memory (#117–#121).
+- [KE-M17](https://github.com/vinicius-ssantos/engineering-knowledge-engine/milestone/18): eficiência, adoção e qualificação estratégica (#122–#126), épico [#127](https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/127).
+
+[Plano de produto, dependências, métricas e gate de maturidade](estrategia/KE-maturidade-9-5.md). São 36 entregas técnicas e um épico, todos em milestones nativas, além das 63 avaliações de KE-M7–KE-M10. Começar KE-M11/12 sem esperar toda pesquisa: evidências pertinentes e alternativas simples qualificadas bastam. KE-M13 e KE-M16 podem iniciar em paralelo após suas dependências. A nota 9,5 é alvo qualitativo condicionado a evidência real, não promessa ou autorização de produção.
