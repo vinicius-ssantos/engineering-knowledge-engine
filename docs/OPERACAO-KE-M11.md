@@ -11,9 +11,13 @@ Escopo: piloto descartável, não implantação compartilhada, integração Gate
 5. Serviço: perfis `recuperacao-pgvector,contexto-api`, datasource do leitor, grant externo absoluto em `ke.v1.grants-file`; somente loopback. Credencial de alta entropia externa ao Git; no arquivo, grants com tokenSha256, identity, repository, commitSha, generation, expiresAt UTC e revoked. Não aceitar claims do corpo como identidade. Não registrar segredos, grants, consulta ou conteúdo bruto. Para revogar, substituir atomicamente a política; o serviço revalida antes de responder.
 6. POST /api/v1/contexto: Authorization Bearer + JSON repositorio, commitSha, geracao, consulta, modo lexical/vetorial/hibrida, kRrf e limite. Conteúdo marcado nao_confiavel. DENIED nunca aciona fallback. STALE/UNAVAILABLE não são sucesso. Limite serializado de 50 KB.
 
+## Saúde e diagnóstico
+
+GET /api/v1/health/live retorna UP sem dados. GET /api/v1/health/ready exige Bearer e os parâmetros repositorio, commitSha e geracao; READY exige snapshot verificável, digest local e autorização revalidada. DENIED/UNAVAILABLE não indicam readiness.
+
 ## Rollback e recuperação
 
-Desabilitar o opt-in e interromper somente os processos próprios. Não reabilitar a rota antiga como bypass. Descartar somente o container de piloto e seus arquivos temporários. Em persistência autorizada, fazer backup com pg_dump e restaurar em banco isolado, mantendo papéis segregados e validando manifesto/generation, hashes e consultas antes de promover. Backup/restore em ambiente persistente ainda requer execução real; não é PASS por documentação.
+Desabilitar o opt-in e interromper somente os processos próprios. Não reabilitar a rota antiga como bypass. Descartar somente o container de piloto e seus arquivos temporários. Em persistência autorizada, fazer backup com pg_dump e restaurar em banco isolado, mantendo papéis segregados e validando manifesto/generation, hashes e consultas antes de promover. Backup/restore e consulta real passaram em banco descartável; ambiente persistente permanece não qualificado.
 
 ## Evidência e limitações
 
