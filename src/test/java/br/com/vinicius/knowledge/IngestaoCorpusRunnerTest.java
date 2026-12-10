@@ -1,80 +1,67 @@
 package br.com.vinicius.knowledge;
 
-import com.sun.net.httpserver.HttpServer;
-import java.net.InetSocketAddress;
-import java.net.URI;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
 import org.junit.jupiter.api.*;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
+import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Testes de integração para IngestaoCorpusRunner.
- * Skipped sem KE_DSN. Requer ke.pilot-dir apontando para o workspace com os repositórios do corpus.
- */
-@SpringBootTest
-@ActiveProfiles({"recuperacao-pgvector", "ingestao-corpus"})
-@EnabledIfEnvironmentVariable(named = "KE_DSN", matches = ".+")
 class IngestaoCorpusRunnerTest {
+    @TempDir Path repo;
+    String sha;
 
-    private static final HttpServer OLLAMA = iniciarOllama();
-
-    private static HttpServer iniciarOllama() {
-        try {
-            var s = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-            s.createContext("/api/embed", e -> {
-                try (e) {
-                    var r = ("{\"model\":\"qwen3-embedding:0.6b\",\"embeddings\":[[1.0"
-                            + ",0.0".repeat(1023) + "]]}")
-                            .getBytes(StandardCharsets.UTF_8);
-                    e.getResponseHeaders().set("Content-Type", "application/json");
-                    e.sendResponseHeaders(200, r.length);
-                    e.getResponseBody().write(r);
-                }
-            });
-            s.start();
-            return s;
-        } catch (Exception ex) {
-            throw new RuntimeException(ex);
-        }
+    String git(String... args) throws Exception {
+        var cmd=new ArrayList<>(List.of("git","-C",repo.toString()));
+        cmd.addAll(List.of(args));
+        var p=new ProcessBuilder(cmd).redirectErrorStream(true).start();
+        String s=new String(p.getInputStream().readAllBytes(),StandardCharsets.UTF_8);
+        assertEquals(0,p.waitFor(),s);
+        return s.strip();
     }
-
-    @DynamicPropertySource
-    static void props(DynamicPropertyRegistry r) {
-        String dsn = System.getenv("KE_DSN");
-        URI uri = URI.create(dsn.replace("postgresql://", "http://"));
-        String jdbc = "jdbc:postgresql://" + uri.getHost() + ":" + uri.getPort() + uri.getPath();
-        r.add("spring.datasource.url", () -> jdbc);
-        String info = uri.getUserInfo();
-        if (info != null && info.contains(":")) {
-            r.add("spring.datasource.username", () -> info.split(":", 2)[0]);
-            r.add("spring.datasource.password", () -> info.split(":", 2)[1]);
-        }
-        int ollamaPort = OLLAMA.getAddress().getPort();
-        r.add("spring.ai.ollama.base-url", () -> "http://127.0.0.1:" + ollamaPort);
-        r.add("spring.ai.ollama.embedding.options.model", () -> "qwen3-embedding:0.6b");
-        r.add("spring.ai.ollama.embedding.options.num-ctx", () -> "2048");
+    @BeforeEach void preparar() throws Exception {
+        git("init","-q"); git("config","user.name","Fixture KE"); git("config","user.email","fixture@example.invalid");
+        git("config","core.autocrlf","false"); git("remote","add","origin","https://github.com/owner/repo.git");
+        Files.writeString(repo.resolve("a.md"),"linha inicial\r\nconteudo relevante\r\n");
+        Files.writeString(repo.resolve("b.md"),"token: ghp_"+"A".repeat(36));
+        git("add","a.md","b.md");
+        String blob=git("hash-object","-w","a.md");
+        git("update-index","--add","--cacheinfo","120000,"+blob+",link.md");
+        git("commit","-qm","fixture");
+        sha=git("rev-parse","HEAD");
     }
-
-    @Autowired
-    JdbcTemplate jdbc;
-
-    @BeforeEach
-    void truncar() {
-        jdbc.execute("TRUNCATE TABLE fonte_chunk");
+    @Test void leBlobDoCommitNaoWorkspace() throws Exception {
+        Files.writeString(repo.resolve("a.md"),"alterado no workspace");
+        var leitor=new LeitorGitKe(repo,"owner/repo",sha);
+        String texto=leitor.ler(sha,"a.md");
+        assertEquals("linha inicial\r\nconteudo relevante\r\n",texto);
+        var trechos=LeitorGitKe.dividir("a.md",texto);
+        assertEquals(1,trechos.size());
+        assertEquals(1,trechos.getFirst().inicio()); assertEquals(2,trechos.getFirst().fim());
+        assertEquals(HashesKe.sha256(texto),trechos.getFirst().hash());
     }
-
-    @Test
-    void runnerInserePeloMenos1Chunk() {
-        // O runner executou no contexto via CommandLineRunner.run() durante o startup.
-        // Verifica que ao menos 1 chunk foi inserido (corpus presente em ke.pilot-dir).
-        int count = jdbc.queryForObject("SELECT COUNT(*) FROM fonte_chunk", Integer.class);
-        assertTrue(count > 0, "runner nao inseriu nenhum chunk — verifique ke.pilot-dir");
+    @Test void rejeitaTraversalSymlinkSegredoERepoDivergente() throws Exception {
+        var leitor=new LeitorGitKe(repo,"owner/repo",sha);
+        for(String p:List.of("../a.md","/a.md","link.md","b.md"))
+            assertThrows(IllegalArgumentException.class,()->leitor.ler(sha,p),p);
+        assertThrows(IllegalArgumentException.class,()->new LeitorGitKe(repo,"other/repo",sha));
+        assertThrows(IllegalArgumentException.class,()->new LeitorGitKe(repo,"owner/repo","main"));
+        assertThrows(IOException.class,()->new LeitorGitKe(repo,"owner/repo","a".repeat(40)));
+    }
+    @Test void chunkNaoTruncaLinhaLonga() {
+        assertThrows(IllegalArgumentException.class,()->LeitorGitKe.dividir("a.md","x".repeat(1401)));
+        String texto="a".repeat(1000)+"\n"+"b".repeat(1000)+"\n";
+        var chunks=LeitorGitKe.dividir("a.md",texto);
+        assertEquals(2,chunks.size());
+        assertEquals(texto,chunks.get(0).conteudo()+chunks.get(1).conteudo());
+    }
+    @Test void manifestoFixaIdentidadesERevisao() throws Exception {
+        var leitor=new LeitorGitKe(repo,"owner/repo",sha);
+        var trechos=LeitorGitKe.dividir("a.md",leitor.ler(sha,"a.md"));
+        String m=ManifestoKe.gerar("owner/repo",sha,trechos);
+        var e=new EscopoKe("owner/repo",sha,HashesKe.sha256(m));
+        assertEquals(Set.of(trechos.getFirst().entrada()),ManifestoKe.verificar(e,m,1));
+        assertThrows(ServicoRecuperacaoHibrida.SnapshotIndisponivel.class,()->ManifestoKe.verificar(e,m+"x",1));
     }
 }

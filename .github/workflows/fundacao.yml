@@ -9,6 +9,24 @@ jobs:
   validacao:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      pgvector:
+        image: pgvector/pgvector@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture-only-password
+          POSTGRES_DB: ke_m11_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ke_m11_fixture"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      KE_V1_TEST_DSN: jdbc:postgresql://127.0.0.1:5432/ke_m11_fixture
+      KE_V1_TEST_USER: postgres
+      KE_V1_TEST_PASSWORD: fixture-only-password
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961

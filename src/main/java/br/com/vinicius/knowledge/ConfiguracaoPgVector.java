@@ -19,6 +19,10 @@ class ConfiguracaoPgVector {
         @Value("${spring.datasource.password:}") String password
     ) {
         var ds = new DriverManagerDataSource(url);
+        var connectionProperties = new java.util.Properties();
+        connectionProperties.setProperty("connectTimeout","5");
+        connectionProperties.setProperty("socketTimeout","15");
+        ds.setConnectionProperties(connectionProperties);
         if (!username.isBlank()) {
             ds.setUsername(username);
             ds.setPassword(password);

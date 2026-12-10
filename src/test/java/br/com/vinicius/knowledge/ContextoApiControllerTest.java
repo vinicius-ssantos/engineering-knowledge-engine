@@ -1,129 +1,132 @@
 package br.com.vinicius.knowledge;
 
-import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import java.nio.file.*;
+import java.time.*;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import tools.jackson.databind.ObjectMapper;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@ExtendWith(MockitoExtension.class)
 class ContextoApiControllerTest {
-
-    @Mock ServicoRecuperacaoHibrida recuperacao;
-    @InjectMocks ContextoApiController controller;
-
+    static final String URL="/api/v1/contexto", TOKEN="x".repeat(40), SHA="a".repeat(40), GEN="b".repeat(64);
+    static final EscopoKe SCOPE=new EscopoKe("owner/repo",SHA,GEN);
+    @TempDir Path dir;
+    Path arquivo;
+    ObjectMapper mapper=new ObjectMapper();
+    ServicoRecuperacaoHibrida recuperacao;
     MockMvc mvc;
 
-    @BeforeEach
-    void setup() {
-        mvc = MockMvcBuilders.standaloneSetup(controller).build();
+    @BeforeEach void setup() throws Exception {
+        arquivo=dir.resolve("grants.json");
+        gravar(false,"2030-01-01T00:00:00Z");
+        var politica=new PoliticaAcessoKe(arquivo.toString(),mapper,Clock.fixed(
+            Instant.parse("2026-12-10T00:00:00Z"),ZoneOffset.UTC));
+        recuperacao=mock(ServicoRecuperacaoHibrida.class);
+        mvc=MockMvcBuilders.standaloneSetup(new ContextoApiController(recuperacao,politica,mapper)).build();
+    }
+    void gravar(boolean revoked,String expires) throws Exception {
+        var g=new PoliticaAcessoKe.Grant(HashesKe.sha256(TOKEN),"consumer","owner/repo",SHA,GEN,expires,revoked);
+        Files.write(arquivo,mapper.writeValueAsBytes(new PoliticaAcessoKe.Politica(new PoliticaAcessoKe.Grant[]{g})));
+    }
+    String body(String repo,String sha,String gen,String consulta,String modo,int limite) {
+        return mapper.writeValueAsString(new ContextoApiController.Requisicao(repo,sha,gen,consulta,modo,60,limite));
+    }
+    String body(){return body("owner/repo",SHA,GEN,"consulta segura","lexical",10);}
+    ServicoRecuperacaoHibrida.ResultadoHibrido resultado(String texto) {
+        return new ServicoRecuperacaoHibrida.ResultadoHibrido("owner/repo",SHA,GEN,"docs/a.md",2,3,
+            texto,HashesKe.sha256(texto),EmbeddingKeV1.DIGEST,ServicoRecuperacaoHibrida.TRANSFORMACAO,0.9);
     }
 
-    private static final String URL = "/api/contexto";
-
-    @Test
-    void identidadeVaziaRetorna403() throws Exception {
-        mvc.perform(post(URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                    {"identidade":"","escopo":["repo1"],
-                     "consulta":"q","repositorio":"repo1"}
-                    """))
-            .andExpect(status().isForbidden())
-            .andExpect(jsonPath("$.autorizado").value(false))
-            .andExpect(jsonPath("$.erro").value("autorização negada"));
+    @Test void legadoNaoConfiaEmClaims() throws Exception {
+        mvc.perform(post("/api/contexto").contentType(MediaType.APPLICATION_JSON)
+            .content("{\"identidade\":\"admin\",\"escopo\":[\"owner/repo\"]}"))
+            .andExpect(status().isForbidden()).andExpect(jsonPath("$.status").value("DENIED"))
+            .andExpect(jsonPath("$.chunks").isEmpty());
+        verifyNoInteractions(recuperacao);
     }
-
-    @Test
-    void escopoVazioRetorna403() throws Exception {
-        mvc.perform(post(URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                    {"identidade":"user","escopo":[],
-                     "consulta":"q","repositorio":"repo1"}
-                    """))
-            .andExpect(status().isForbidden())
-            .andExpect(jsonPath("$.autorizado").value(false));
-    }
-
-    @Test
-    void repositorioForaDoEscopoRetorna403() throws Exception {
-        mvc.perform(post(URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                    {"identidade":"user","escopo":["outro"],
-                     "consulta":"q","repositorio":"repo1"}
-                    """))
+    @Test void semCredencialOuCredencialFalsa() throws Exception {
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(body()))
             .andExpect(status().isForbidden());
+        mvc.perform(post(URL).header("Authorization","Bearer "+"y".repeat(40)).contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isForbidden());
+        verifyNoInteractions(recuperacao);
     }
-
-    @Test
-    void consultaAutorizadaRetorna200ComChunks() throws Exception {
-        when(recuperacao.buscar(any(), any(), any(), anyInt(), anyInt()))
-            .thenReturn(List.of(new ServicoRecuperacaoHibrida.ResultadoHibrido(
-                "repo1", "abc123def456abc123def456abc123def456abc1",
-                "docs/README.md", 1, 10, "conteúdo do documento", 0.9
-            )));
-
-        mvc.perform(post(URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                    {"identidade":"user@example.com","escopo":["repo1"],
-                     "consulta":"como configurar","repositorio":"repo1"}
-                    """))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.autorizado").value(true))
-            .andExpect(jsonPath("$.chunks").isArray())
-            .andExpect(jsonPath("$.chunks[0].caminho").value("docs/README.md"))
-            .andExpect(jsonPath("$.totalResultados").value(1))
-            .andExpect(jsonPath("$.segredosRemovidos").value(0));
+    @Test void scopeRepoShaEGeracaoNaoPodemSerForjados() throws Exception {
+        for (String b:List.of(body("other/repo",SHA,GEN,"q","lexical",1),
+            body("owner/repo","c".repeat(40),GEN,"q","lexical",1),
+            body("owner/repo",SHA,"d".repeat(64),"q","lexical",1))) {
+            mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON).content(b))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.chunks").isEmpty());
+        }
+        verifyNoInteractions(recuperacao);
     }
-
-    @Test
-    void segredoNoConteudoEhRemovido() throws Exception {
-        String tokenGhp = "ghp_" + "A".repeat(36);
-        when(recuperacao.buscar(any(), any(), any(), anyInt(), anyInt()))
-            .thenReturn(List.of(new ServicoRecuperacaoHibrida.ResultadoHibrido(
-                "repo1", "abc123def456abc123def456abc123def456abc1",
-                "config.md", 1, 5, "token: " + tokenGhp, 0.8
-            )));
-
-        mvc.perform(post(URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                    {"identidade":"user","escopo":["repo1"],
-                     "consulta":"config","repositorio":"repo1"}
-                    """))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.segredosRemovidos").value(1))
-            .andExpect(jsonPath("$.chunks[0].conteudo").value("token: " + FiltroSegredos.PLACEHOLDER));
+    @Test void revogacaoExpiracaoEPoliticaAusente() throws Exception {
+        gravar(true,"2030-01-01T00:00:00Z");
+        mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isForbidden());
+        gravar(false,"2020-01-01T00:00:00Z");
+        mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isForbidden());
+        Files.delete(arquivo);
+        mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isForbidden());
+        verifyNoInteractions(recuperacao);
     }
-
-    @Test
-    void consultaHashNaoExpoeClearText() throws Exception {
-        when(recuperacao.buscar(any(), any(), any(), anyInt(), anyInt()))
-            .thenReturn(List.of());
-
-        mvc.perform(post(URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                    {"identidade":"user","escopo":["repo1"],
-                     "consulta":"minha consulta secreta","repositorio":"repo1"}
-                    """))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.consultaHash").isString())
-            .andExpect(result -> {
-                String body = result.getResponse().getContentAsString();
-                assert !body.contains("minha consulta secreta") : "consulta não deve aparecer na resposta";
-            });
+    @Test void autorizadoRetornaProcedenciaEHashSemConsulta() throws Exception {
+        when(recuperacao.buscar(anyString(),eq(SCOPE),eq(ServicoRecuperacaoHibrida.Modo.LEXICAL),eq(60),eq(10)))
+            .thenReturn(List.of(resultado("texto seguro")));
+        mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("OK"))
+            .andExpect(jsonPath("$.versao").value(1)).andExpect(jsonPath("$.chunks[0].commitSha").value(SHA))
+            .andExpect(jsonPath("$.chunks[0].conteudoHash").value(HashesKe.sha256("texto seguro")))
+            .andExpect(jsonPath("$.chunks[0].confiabilidade").value("nao_confiavel"))
+            .andExpect(r->assertFalse(r.getResponse().getContentAsString().contains("consulta segura")));
+    }
+    @Test void revogacaoDuranteBuscaImpedeEgress() throws Exception {
+        when(recuperacao.buscar(anyString(),any(),any(),anyInt(),anyInt())).thenAnswer(i->{
+            gravar(true,"2030-01-01T00:00:00Z"); return List.of(resultado("nao pode sair"));
+        });
+        mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isForbidden()).andExpect(jsonPath("$.chunks").isEmpty());
+    }
+    @Test void segredoOuHashDivergenteNaoSai() throws Exception {
+        when(recuperacao.buscar(anyString(),any(),any(),anyInt(),anyInt()))
+            .thenReturn(List.of(resultado("token: ghp_"+"A".repeat(36))));
+        mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.chunks").isEmpty());
+    }
+    @Test void falhaEStaleNaoRetornamConteudo() throws Exception {
+        when(recuperacao.buscar(anyString(),any(),any(),anyInt(),anyInt()))
+            .thenThrow(new ServicoRecuperacaoHibrida.SnapshotIndisponivel()).thenThrow(new IllegalStateException("detalhe privado"));
+        mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.status").value("STALE"));
+        mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.status").value("UNAVAILABLE"))
+            .andExpect(r->assertFalse(r.getResponse().getContentAsString().contains("detalhe privado")));
+    }
+    @Test void envelopeSerializadoLimitadoSemCortarTrecho() throws Exception {
+        when(recuperacao.buscar(anyString(),any(),any(),anyInt(),anyInt()))
+            .thenReturn(Collections.nCopies(10,resultado("\"\\\n".repeat(4500))));
+        mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.truncado").value(true))
+            .andExpect(r->assertTrue(r.getResponse().getContentAsByteArray().length<=50_000));
+    }
+    @Test void entradaInvalidaNaoConsultaBanco() throws Exception {
+        for(String b:List.of(body("owner/repo",SHA,GEN,"q","arbitrario",10),
+            body("owner/repo",SHA,GEN,"q","lexical",0),
+            body("owner/repo",SHA,GEN,"a".repeat(4097),"lexical",1),
+            body("owner/repo","main",GEN,"q","lexical",1))) {
+            mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON).content(b))
+                .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(recuperacao);
     }
 }
