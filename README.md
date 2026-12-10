@@ -1,70 +1,23 @@
 # Engineering Knowledge Engine
 
-Motor de recuperação híbrida de documentação e código-fonte de engenharia para alimentar LLMs com contexto específico do repositório. Qualificado: 92% Recall@10, p95 264ms. Pipeline 100% Java.
+Motor Java de recuperação de conhecimento de engenharia. A KE-M11 entrega a primeira fronteira operacional opt-in; **não equivale a autorização de produção**. Os resultados M5 (Recall@10 vetorial 0,92; p95 264 ms) e M6 pertencem ao corpus e implementação históricos. Não são métricas da API v1.
 
-Comece por [roadmap](docs/ROADMAP.md), [governança](AGENTS.md) e [OpenSpec](openspec/changes/bootstrap-knowledge-engine/proposal.md).
+- [Roadmap](docs/ROADMAP.md), [governança](AGENTS.md), [contrato v1](docs/CONTRATO-PRODUTO-KE-V1.md) e [política M11](benchmark/politica-ke-m11.json).
+- [Runbook de piloto](docs/OPERACAO-KE-M11.md).
 
-## Componentes
+## Piloto local isolado
 
-| Componente | Perfil Spring | Função |
-|------------|--------------|--------|
-| `IngestaoCorpusRunner` | `ingestao-corpus` | Lê inventário, chunka e indexa documentos no pgvector |
-| `ServicoRecuperacaoHibrida` | `recuperacao-pgvector` | Busca lexical FTS + vetorial + fusão RRF |
-| `ContextoApiController` | `contexto-api` | REST `POST /api/contexto`, auth fail-closed, egress 50 KB |
-| `IntegracaoOptinService` | `integracao-optin` | Fallback silencioso, deduplicação por caminho |
-| `QualificacaoRunner` | `qualificacao` | Lê benchmarks JSON, verifica thresholds, GO/NO-GO |
-| `FiltroSegredos` | — | 8 padrões regex removem credenciais antes do egress |
-| `ChunkadorTexto` | — | Divide texto em chunks de 1400 chars para indexação |
+JDK 21, Docker com PostgreSQL 17/pgvector 0.8.7 e Ollama loopback com modelo e digest da política M11, previamente disponíveis e autorizados.
 
-## Como rodar
-
-```bash
-# API de contexto REST (POST /api/contexto)
-$env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
-.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=recuperacao-pgvector,contexto-api
-
-# Ingestão de corpus
-.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=recuperacao-pgvector,ingestao-corpus `
-  -Dspring-boot.run.jvmArguments="-Dke.pilot-dir=C:\Users\vinicius\Documents\workspace"
-
-# Gate de qualificação GO/NO-GO
-.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=qualificacao
-.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=qualificacao -Dspring-boot.run.arguments=--require-go
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
+.\mvnw.cmd -B -ntp verify
+.\scripts\ke-m11-pilot.ps1
 ```
 
-## Testes
+O piloto usa banco descartável próprio, credenciais efêmeras e snapshot Git explícito. Não altera serviços compartilhados, não instala modelos e não chama provedores pagos. A API v1 exige grant de serviço válido, repositório, SHA e geração. A rota histórica `/api/contexto` nega acesso; fallback não contorna negação. Não exponha o piloto em interfaces externas.
 
-```bash
-# Java offline (sem DB/Ollama)
-$env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
-.\mvnw.cmd test
+## Validações
 
-# Integração pgvector (requer Ollama + DB)
-$env:KE_DSN = "postgresql://user:pass@host:port/db"
-.\mvnw.cmd test
-```
+`mvnw verify` executa testes locais; os testes de integração PostgreSQL reais exigem `KE_V1_TEST_DSN`, `KE_V1_TEST_USER` e `KE_V1_TEST_PASSWORD` de um banco **descartável** `ke_m11_fixture`. O CI usa serviço isolado. Consulte o runbook para os limites e evidências. A qualificação histórica não deve ser usada como gate atual.
 
-## Schema do banco
-
-Aplicar antes da primeira ingestão:
-
-```bash
-psql "$KE_DSN" -f src/main/resources/db/schema.sql
-```
-
-## Pré-requisitos
-
-- JDK 21+ (CI: JDK 25); `JAVA_HOME` deve apontar para o JDK correto
-- Ollama em `http://127.0.0.1:11434` com `qwen3-embedding:0.6b`
-- PostgreSQL 17 + pgvector 0.8.7 via `KE_DSN`
-
-## Evidências de qualificação
-
-| Arquivo | Conteúdo |
-|---------|----------|
-| `benchmark/decisao-m5.json` | Qualificação vetorial: 92% Recall@10, MRR 0.63, p95 264ms |
-| `benchmark/valor-incremental.json` | +65,5% vs lexical, 90,5% misses recuperados |
-| `benchmark/decisao-m6.json` | Escopo multi-repo: 6 condições de adoção listadas |
-| `benchmark/decisao-m6-adocao.json` | Multi-repo GO: todas as 6 condições PASS |
-| `benchmark/modelo-ameacas-aceito-m6.json` | Aceite formal do modelo de ameaças |
-| `benchmark/medicao-recursos-windows-2026-12-05.json` | Recursos host, CI QUALIFIED |

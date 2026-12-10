@@ -1,47 +1,26 @@
 package br.com.vinicius.knowledge;
 
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
-/**
- * Gate de qualificação KE-M0 em Java; equivalente a qualificar_m0.py.
- * Perfil 'qualificacao': lê benchmark JSONs e imprime relatório GO/NO-GO.
- * Saída JSON para stdout; exit code 2 se flag --require-go e decisão != GO.
- */
+/** Gate M11: evidência histórica nunca autoriza a API v1. */
 @Component
 @Profile("qualificacao")
 class QualificacaoRunner implements CommandLineRunner {
-
-    private static final Logger log = LoggerFactory.getLogger(QualificacaoRunner.class);
-
-    static final double RECALL_MIN = 0.80;
-    static final double P95_MAX_MS = 500.0;
-    static final double RAM_MIN_GIB = 4.0;
-    static final double GPU_MAX_MIB = 4096.0;
-
     private final ObjectMapper mapper;
 
-    QualificacaoRunner(ObjectMapper mapper) {
-        this.mapper = mapper;
-    }
+    QualificacaoRunner(ObjectMapper mapper) { this.mapper = mapper; }
 
     @Override
     public void run(String... args) throws Exception {
-        boolean requireGo = Arrays.asList(args).contains("--require-go");
-        var root = detectarRaiz();
-        var resultado = verificar(root);
+        var resultado = verificar(detectarRaiz());
         System.out.println(mapper.writerWithDefaultPrettyPrinter().writeValueAsString(resultado));
-
-        if (requireGo && !"GO".equals(resultado.get("decisao"))) {
+        if (Arrays.asList(args).contains("--require-go") && !"GO".equals(resultado.get("decisao"))) {
             System.exit(2);
         }
     }
@@ -49,84 +28,39 @@ class QualificacaoRunner implements CommandLineRunner {
     Map<String, Object> verificar(Path root) {
         var checks = new LinkedHashMap<String, String>();
         var bloqueadores = new ArrayList<String>();
-
-        verificarM5(root, checks, bloqueadores);
-        verificarRecursos(root, checks, bloqueadores);
-
-        String decisao = bloqueadores.isEmpty() ? "GO" : "NO_GO";
-        return Map.of(
-            "decisao", decisao,
-            "bloqueadores", bloqueadores,
-            "checks", checks,
-            "root", root.toString()
-        );
-    }
-
-    private void verificarM5(Path root, Map<String, String> checks, List<String> bloqueadores) {
-        Path f = root.resolve("benchmark/decisao-m5.json");
-        if (!Files.exists(f)) {
-            checks.put("decisao_m5", "NOT_FOUND");
-            bloqueadores.add("benchmark/decisao-m5.json ausente");
-            return;
-        }
+        // Os resultados M5/M6 permanecem no Git para comparação, jamais como aprovação M11.
+        checks.put("historico_m5_m6", "HISTORICAL_ONLY");
         try {
-            JsonNode n = mapper.readTree(f.toFile());
-            String decisao = n.path("decisao").asText("");
-            double recall = n.path("estrategias").path("vetorial").path("recall_at_10").asDouble(0);
-            double p95 = n.path("estrategias").path("vetorial").path("p95_quente_ms").asDouble(Double.MAX_VALUE);
-
-            if (!"GO".equals(decisao)) {
-                checks.put("decisao_m5", "FAIL_DECISAO_" + decisao);
-                bloqueadores.add("decisao-m5.json: decisao=" + decisao);
-            } else if (recall < RECALL_MIN) {
-                checks.put("decisao_m5", "FAIL_RECALL_" + recall);
-                bloqueadores.add("recall_at_10=" + recall + " < " + RECALL_MIN);
-            } else if (p95 > P95_MAX_MS) {
-                checks.put("decisao_m5", "FAIL_P95_" + p95);
-                bloqueadores.add("p95=" + p95 + "ms > " + P95_MAX_MS + "ms");
-            } else {
-                checks.put("decisao_m5", "PASS");
-            }
+            var p = mapper.readTree(root.resolve("benchmark/politica-ke-m11.json").toFile());
+            boolean valida = p.path("schemaVersion").asInt(-1) == 1
+                && "KE-M11-v1".equals(p.path("policyId").asText())
+                && p.path("recall_at_10_min").isNumber()
+                && p.path("recall_at_10_min").asDouble() == 0.85
+                && p.path("p95_quente_ms_max").isNumber()
+                && p.path("p95_quente_ms_max").asDouble() == 500.0
+                && EmbeddingKeV1.DIGEST.equals(p.path("modelo_digest").asText());
+            checks.put("politica_m11", valida ? "PASS" : "FAIL");
+            if (!valida) bloqueadores.add("politica M11 invalida");
         } catch (Exception e) {
-            checks.put("decisao_m5", "ERROR");
-            bloqueadores.add("Erro ao ler decisao-m5.json: " + e.getMessage());
+            checks.put("politica_m11", "FAIL");
+            bloqueadores.add("politica M11 ausente ou invalida");
         }
-    }
-
-    private void verificarRecursos(Path root, Map<String, String> checks, List<String> bloqueadores) {
-        try {
-            var arquivos = Files.list(root.resolve("benchmark"))
-                .filter(p -> p.getFileName().toString().startsWith("medicao-recursos"))
-                .toList();
-            if (arquivos.isEmpty()) {
-                checks.put("recursos", "NOT_FOUND");
-                bloqueadores.add("benchmark/medicao-recursos*.json ausente");
-                return;
-            }
-            var f = arquivos.get(0);
-            JsonNode n = mapper.readTree(f.toFile());
-            String qualif = n.path("qualification").asText("");
-            double ramBytes = n.path("host_ram_available_baseline_median_bytes").asDouble(0);
-            double gpuMib = n.path("gpu_used_increase_mib").asDouble(Double.MAX_VALUE);
-
-            double ramGib = ramBytes / (1024.0 * 1024.0 * 1024.0);
-            if ("QUALIFIED".equals(qualif) || (ramGib >= RAM_MIN_GIB && gpuMib <= GPU_MAX_MIB)) {
-                checks.put("recursos", "PASS");
-            } else {
-                checks.put("recursos", "FAIL ram=" + String.format("%.1f", ramGib) + "GiB gpu=" + gpuMib + "MiB");
-                bloqueadores.add("recursos fora dos thresholds");
-            }
-        } catch (Exception e) {
-            checks.put("recursos", "ERROR");
-            bloqueadores.add("Erro ao ler medicao-recursos: " + e.getMessage());
-        }
+        // A promoção é deliberadamente desabilitada enquanto o protocolo #96 não
+        // produzir evidências reproduzidas e um verificador de proveniência independente.
+        // Um JSON arbitrário contendo GO ou PASS não é uma autorização.
+        checks.put("baseline_java_holdout", "NOT_TESTED");
+        checks.put("consumidor_real", "NOT_TESTED");
+        checks.put("verificador_evidencia_m11", "NOT_TESTED");
+        bloqueadores.add("baseline Java holdout e consumidor real ainda nao qualificados");
+        bloqueadores.add("verificador de evidencias M11 pendente (#96)");
+        return Map.of("decisao", "NO_GO", "bloqueadores", bloqueadores,
+            "checks", checks, "root", root.toString());
     }
 
     static Path detectarRaiz() {
-        Path cur = Paths.get("").toAbsolutePath();
-        while (cur != null && !Files.exists(cur.resolve("benchmark/decisao-m5.json"))) {
-            cur = cur.getParent();
-        }
-        return cur != null ? cur : Paths.get("").toAbsolutePath();
+        Path inicial = Path.of("").toAbsolutePath();
+        Path cur = inicial;
+        while (cur != null && !Files.exists(cur.resolve("benchmark/politica-ke-m11.json"))) cur = cur.getParent();
+        return cur == null ? inicial : cur;
     }
 }

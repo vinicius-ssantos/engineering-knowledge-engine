@@ -1,0 +1,20 @@
+# Operação local KE-M11
+
+Escopo: piloto descartável, não implantação compartilhada, integração Gateway ou autorização de produção. Contrato: CONTRATO-PRODUTO-KE-V1.md. Política: benchmark/politica-ke-m11.json.
+
+## Execução reprodutível
+
+1. Checkout limpo de revisão autorizada. JDK 21, Maven wrapper, Docker e Ollama local. Não instalar serviços/modelos nem alterar os compartilhados.
+2. Execute `mvnw verify`. Em Windows, `scripts/ke-m11-pilot.ps1` cria banco próprio e inicia apenas processos próprios; exige cinco amostras RAM >= 8 GiB, disco >= 15 GiB, digest exato; interrompe subprocessos próprios em RAM < 4 GiB ou timeout de 180 s por ingestão. Não qualifica VRAM de forma contínua; timeout de HTTP é 30 s. A leitura pré/pós do digest supõe armazenamento local confiável, não é uma atestação atômica.
+3. Banco novo: aplicar `src/main/resources/db/schema-v1.sql`; não promover dados legados. Papel escritor: SELECT/INSERT nas tabelas e USAGE/SELECT na sequência; leitor: SELECT nas tabelas. Não conceder UPDATE/DELETE a esses papéis. Operador de banco privilegiado permanece na fronteira confiável.
+4. Ingestão: perfis `recuperacao-pgvector,ingestao-corpus`, propriedades `ke.v1.repo-root`, `ke.v1.manifest-file`, `ke.v1.allowed-repository`, `ke.v1.allowed-commit`. Manifesto JSON com repository, commitSha e paths explícitos; somente blobs do commit. A geração é o SHA256 do manifesto de chunks publicado atomicamente.
+5. Serviço: perfis `recuperacao-pgvector,contexto-api`, datasource do leitor, grant externo absoluto em `ke.v1.grants-file`; somente loopback. Credencial de alta entropia externa ao Git; no arquivo, grants com tokenSha256, identity, repository, commitSha, generation, expiresAt UTC e revoked. Não aceitar claims do corpo como identidade. Não registrar segredos, grants, consulta ou conteúdo bruto. Para revogar, substituir atomicamente a política; o serviço revalida antes de responder.
+6. POST /api/v1/contexto: Authorization Bearer + JSON repositorio, commitSha, geracao, consulta, modo lexical/vetorial/hibrida, kRrf e limite. Conteúdo marcado nao_confiavel. DENIED nunca aciona fallback. STALE/UNAVAILABLE não são sucesso. Limite serializado de 50 KB.
+
+## Rollback e recuperação
+
+Desabilitar o opt-in e interromper somente os processos próprios. Não reabilitar a rota antiga como bypass. Descartar somente o container de piloto e seus arquivos temporários. Em persistência autorizada, fazer backup com pg_dump e restaurar em banco isolado, mantendo papéis segregados e validando manifesto/generation, hashes e consultas antes de promover. Backup/restore em ambiente persistente ainda requer execução real; não é PASS por documentação.
+
+## Evidência e limitações
+
+O piloto real é smoke de ingestão e três modos HTTP, não holdout representativo, nem execução de tarefa por consumidor. Não extrapolar latência isolada para p95. Autenticação de serviço local não é OAuth Gateway; o adaptador real permanece #95. O gate #96 deve bloquear GO sem o corpus, métricas por estratégia e evidência de consumidor. Sem gates humanos; decisões por testes e autorização técnica.
