@@ -1,0 +1,22 @@
+# Tasks — M13: sincronização incremental
+
+## 1. Preparação e decisão autônoma
+- [ ] Conferir HEAD, dependências e critérios atuais; registrar evidências de entrada e ADRs necessários.
+- [ ] Pré-registrar estratégia, testes, limites e rollback; validar OpenSpec strict sem interação humana.
+
+## 2. Entregas rastreáveis
+- [ ] #103 — Registro de fontes e política de sincronização autorizada: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
+- [ ] #103 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
+- [ ] #104 — Implementar ingestão incremental Git e reutilização de embeddings: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
+- [ ] #104 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
+- [ ] #105 — Implementar eventos, fila durável, reconciliação e publicação atômica: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
+- [ ] #105 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
+- [ ] #106 — Entregar frescor, histórico as-of e invalidação de conhecimento: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
+- [ ] #106 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
+- [ ] #107 — Qualificar sincronização contínua em repositórios piloto: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
+- [ ] #107 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
+
+## 3. Qualificação e encerramento
+- [ ] Executar openspec validate para esta change em modo strict e os testes aplicáveis; guardar comandos, SHA e saídas reais.
+- [ ] Obter revisão automatizada vinculada ao SHA e resolver achados materiais sem gate humano.
+- [ ] Registrar GO/NO-GO/ADIAR por requisito, limitações e rollback. Integrar e arquivar somente após qualificação técnica; atualizar roadmap e issues sem confundir especificação com entrega.

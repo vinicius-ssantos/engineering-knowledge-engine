@@ -1,0 +1,351 @@
+[
+  {
+    "id": "evaluate-spring-ai-agent-integration",
+    "title": "Pesquisa: protocolo, baseline e compatibilidade",
+    "order": "R0",
+    "issues": [
+      27,
+      29,
+      61,
+      80,
+      81,
+      87
+    ],
+    "deps": [],
+    "goal": "Pré-registrar protocolo, versões, riscos, fixtures e evidência histórica; reproduzir baseline original/corrigida e benchmark downstream à medida que entregas existam. Não bloquear correções pelo fechamento desta change.",
+    "kind": "pesquisa"
+  },
+  {
+    "id": "evaluate-trusted-retrieval",
+    "title": "Pesquisa: recuperação correta e segurança",
+    "order": "R1",
+    "issues": [
+      39,
+      46,
+      66,
+      67,
+      74,
+      79
+    ],
+    "deps": [],
+    "goal": "Reproduzir falhas em fixtures; comparar controles de identidade, revisão, chunks, egress, leitura de objetos e ingestão segura. Produzir decisão por controle, não duplicar implementação M11.",
+    "kind": "pesquisa"
+  },
+  {
+    "id": "evaluate-context-retrieval-techniques",
+    "title": "Pesquisa: qualidade do contexto e ranking",
+    "order": "R2",
+    "issues": [
+      31,
+      38,
+      40,
+      41,
+      53,
+      64,
+      65,
+      68,
+      69,
+      70,
+      72,
+      78,
+      88,
+      89,
+      90
+    ],
+    "deps": [],
+    "goal": "Comparar alternativas leves e avançadas sobre baseline corrigida, por ablação; só promover candidatos com benefício medido. Evidências da M11/12 podem ser usadas sem aguardar conclusão global.",
+    "kind": "pesquisa"
+  },
+  {
+    "id": "evaluate-agent-interoperability",
+    "title": "Pesquisa: agentes, sessões e interoperabilidade",
+    "order": "R3",
+    "issues": [
+      28,
+      30,
+      34,
+      35,
+      42,
+      43,
+      48,
+      49,
+      50,
+      57,
+      58,
+      59
+    ],
+    "deps": [],
+    "goal": "Laboratório isolado e contratos; comparar Java simples, Agent e candidatos externos; checkpoints, propagação, autorização, limites e replay, sem segundo executor.",
+    "kind": "pesquisa"
+  },
+  {
+    "id": "evaluate-economic-inference",
+    "title": "Pesquisa: economia, inferência e confiabilidade",
+    "order": "R4",
+    "issues": [
+      33,
+      37,
+      44,
+      45,
+      51,
+      52,
+      54,
+      55,
+      56,
+      71,
+      73,
+      75,
+      76,
+      77
+    ],
+    "deps": [],
+    "goal": "Avaliar economia real, inferência local e limites, decisão e validação, caches, observabilidade e resiliência; escolher alternativas por qualidade/custo e licença.",
+    "kind": "pesquisa"
+  },
+  {
+    "id": "evaluate-engineering-memory",
+    "title": "Pesquisa: memória e conteúdo multimodal",
+    "order": "R5",
+    "issues": [
+      32,
+      47,
+      60
+    ],
+    "deps": [],
+    "goal": "Avaliar experiência, cache, consolidação, documentos multimodais, segurança, retenção, revogação e utilidade; não coletar raciocínio privado.",
+    "kind": "pesquisa"
+  },
+  {
+    "id": "evaluate-structural-sync",
+    "title": "Pesquisa: ingestão, arquitetura e grafo",
+    "order": "R6",
+    "issues": [
+      63,
+      82,
+      83,
+      84,
+      85,
+      86
+    ],
+    "deps": [],
+    "goal": "Comparar sync, eventos, temporalidade, modularidade e relações estruturais; PostgreSQL e Java simples como alternativas; sem infraestrutura obrigatória.",
+    "kind": "pesquisa"
+  },
+  {
+    "id": "qualify-research-portfolio",
+    "title": "Pesquisa: disposição das capacidades",
+    "order": "R7",
+    "issues": [
+      36
+    ],
+    "deps": [
+      "evaluate-spring-ai-agent-integration",
+      "evaluate-trusted-retrieval",
+      "evaluate-context-retrieval-techniques",
+      "evaluate-agent-interoperability",
+      "evaluate-economic-inference",
+      "evaluate-engineering-memory",
+      "evaluate-structural-sync"
+    ],
+    "goal": "Consolidar GO/NO-GO/ADIAR por capacidade, sem exigir adoção integral nem bloquear entregas por pesquisa não pertinente.",
+    "kind": "pesquisa"
+  },
+  {
+    "id": "define-product-contract",
+    "title": "M11: contrato de produto",
+    "order": "01",
+    "issues": [
+      91
+    ],
+    "deps": [],
+    "goal": "Definir fronteiras, critérios, SLOs, identidade de fonte, estratégia de evidência e ADRs; aproveitar pré-registro de R0, sem depender de seu fechamento.",
+    "kind": "entrega"
+  },
+  {
+    "id": "deliver-trusted-retrieval",
+    "title": "M11: recuperação e autorização confiáveis",
+    "order": "02",
+    "issues": [
+      92,
+      93
+    ],
+    "deps": [
+      "define-product-contract"
+    ],
+    "goal": "Corrigir chunk/ranking/SQL e implementar autorização, snapshot e egress; testes reais e negativos. Aplicar resultados pertinentes de R1 e fixtures R0, sem esperar pesquisa global.",
+    "kind": "entrega"
+  },
+  {
+    "id": "qualify-first-consumer",
+    "title": "M11: serviço e primeiro consumidor",
+    "order": "03",
+    "issues": [
+      94,
+      95,
+      96
+    ],
+    "deps": [
+      "deliver-trusted-retrieval"
+    ],
+    "goal": "Empacotar localmente, testar operação, integração real e reproduzir baseline; fechar qualificação somente com evidência. Se consumidor indisponível, manter BLOCKED e avançar trabalho independente.",
+    "kind": "entrega"
+  },
+  {
+    "id": "define-task-retrieval",
+    "title": "M12: contrato e plano de contexto",
+    "order": "04",
+    "issues": [
+      97,
+      98
+    ],
+    "deps": [
+      "qualify-first-consumer"
+    ],
+    "goal": "Contrato tipado e planejador limitado; recuperação determinística antes de LLM, evidências por SHA, sem execução própria.",
+    "kind": "entrega"
+  },
+  {
+    "id": "compile-evidence-context",
+    "title": "M12: montar contexto econômico",
+    "order": "05",
+    "issues": [
+      99,
+      100
+    ],
+    "deps": [
+      "define-task-retrieval"
+    ],
+    "goal": "Bundle autorizado com referências, lacunas, requisitos, restrições, tokens e bytes; compressão segura, fonte original e status de insuficiência.",
+    "kind": "entrega"
+  },
+  {
+    "id": "deliver-context-compiler",
+    "title": "M12: integração e prova do Context Compiler",
+    "order": "06",
+    "issues": [
+      101,
+      102
+    ],
+    "deps": [
+      "compile-evidence-context"
+    ],
+    "goal": "Operação prepare_task_context integrada ao consumidor real, benchmark pareado e rollback. Primeira entrega de produto sem grafo ou memória obrigatórios.",
+    "kind": "entrega"
+  },
+  {
+    "id": "sync-authorized-sources",
+    "title": "M13: sincronização incremental",
+    "order": "P1",
+    "issues": [
+      103,
+      104,
+      105,
+      106,
+      107
+    ],
+    "deps": [
+      "deliver-trusted-retrieval"
+    ],
+    "goal": "Registro opt-in, diff Git, gerações atômicas, eventos/reconciliação, frescor, histórico e invalidação; qualificar piloto. Pode avançar junto a M11/M12.",
+    "kind": "entrega"
+  },
+  {
+    "id": "build-engineering-graph",
+    "title": "M14: grafo e inteligência estrutural",
+    "order": "07",
+    "issues": [
+      108,
+      109,
+      110,
+      111,
+      112
+    ],
+    "deps": [
+      "sync-authorized-sources",
+      "compile-evidence-context"
+    ],
+    "goal": "Grafo com procedência de símbolos, contratos, requisitos, ADRs, testes e consumidores; integrar GraphRAG com limites e prova de valor; não exigir banco novo.",
+    "kind": "entrega"
+  },
+  {
+    "id": "deliver-impact-test-intelligence",
+    "title": "M15: impacto e testes",
+    "order": "08",
+    "issues": [
+      113,
+      114,
+      115,
+      116
+    ],
+    "deps": [
+      "build-engineering-graph",
+      "deliver-context-compiler"
+    ],
+    "goal": "Change Set, impacto e compatibilidade, seleção conservadora de testes e relatório integrado; incerteza explícita, sem substituir merge/executor.",
+    "kind": "entrega"
+  },
+  {
+    "id": "define-experience-contract",
+    "title": "M16: contrato de experiência",
+    "order": "P2",
+    "issues": [
+      117
+    ],
+    "deps": [
+      "define-task-retrieval"
+    ],
+    "goal": "Contrato independente de provedor, resultado, escopo, evidência e validade; sem armazenamento de raciocínio privado. Pode iniciar em paralelo ao bundle.",
+    "kind": "entrega"
+  },
+  {
+    "id": "deliver-verified-experience-memory",
+    "title": "M16: memória de experiência",
+    "order": "09",
+    "issues": [
+      118,
+      119,
+      120,
+      121
+    ],
+    "deps": [
+      "define-experience-contract",
+      "sync-authorized-sources",
+      "deliver-context-compiler"
+    ],
+    "goal": "Capturar, consolidar, expirar e recuperar experiências verificadas; provar interoperabilidade e valor com holdout isolado.",
+    "kind": "entrega"
+  },
+  {
+    "id": "qualify-adoption-economy-operations",
+    "title": "M17: adoção, economia e operação",
+    "order": "10",
+    "issues": [
+      122,
+      123,
+      124
+    ],
+    "deps": [
+      "deliver-context-compiler",
+      "sync-authorized-sources",
+      "build-engineering-graph",
+      "deliver-impact-test-intelligence",
+      "deliver-verified-experience-memory"
+    ],
+    "goal": "Rollout opt-in, otimizações por ablação, resiliência, carga e recuperação. Pesquisa opcional não bloqueia alternativa simples qualificada.",
+    "kind": "entrega"
+  },
+  {
+    "id": "qualify-strategic-maturity",
+    "title": "M17: benchmark e release",
+    "order": "11",
+    "issues": [
+      125,
+      126
+    ],
+    "deps": [
+      "qualify-adoption-economy-operations"
+    ],
+    "goal": "Benchmark independente sem KE/KE corrigido/evoluído, qualidade e custo por sucesso; decisão de maturidade e release baseada em evidência, sem garantir nota.",
+    "kind": "entrega"
+  }
+]
