@@ -152,6 +152,7 @@
   },
   {
     "id": "define-product-contract",
+    "archivePath": "openspec/changes/archive/2026-12-10-define-product-contract",
     "title": "M11: contrato de produto",
     "order": "01",
     "issues": [

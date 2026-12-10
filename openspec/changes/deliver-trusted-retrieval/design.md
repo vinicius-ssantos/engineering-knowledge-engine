@@ -10,7 +10,7 @@ Corrigir chunk/ranking/SQL e implementar autorização, snapshot e egress; teste
 - Registrar ADR ou decisão técnica quando alternativas divergirem; a IA pode editar esta proposta com evidência e sem gate humano.
 
 ## Dependências
-[define-product-contract](../define-product-contract/proposal.md)
+[define-product-contract](../archive/2026-12-10-define-product-contract/proposal.md)
 
 ## Estratégia de validação e rollback
 Pré-registrar fixtures, métricas e limites antes do holdout; usar dados autorizados e perfil isolado; executar testes reais quando exigidos. Registrar versões, SHA, comandos, artefatos, falhas e resultados desconhecidos. Usar flags, migrações reversíveis, baseline anterior e restauração testada quando aplicável. Se alternativa mais simples for suficiente, registrar NO-GO/ADIAR das demais.
