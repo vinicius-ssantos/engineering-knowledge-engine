@@ -133,7 +133,7 @@ Caminho crítico inicial: #91 → #92 e #93 (paralelas) → #94 → #95 → #96 
 
 ## 6. Metas candidatas e protocolo de prova
 
-Antes do ensaio, fixar tarefas, corpus autorizado, SHA/modelo, limiares e margens, orçamento, splits dev/holdout e regras de avaliação independente (#80/#87/#125). Comparar A sem KE, B KE corrigido, C KE evoluído; mesmo agente, ferramentas, orçamento e tarefas. Piloto ≥12 tarefas estratificadas, ampliar amostra se variabilidade impedir inferência. Medir intervalos/variabilidade, falhas e custos totais, não escolher limiar após observar holdout. 
+Antes do ensaio, fixar tarefas, corpus autorizado, SHA/modelo, limiares e margens, orçamento, splits dev/holdout e regras de avaliação independente (#80/#87/#125). Comparar A sem KE, B KE corrigido, C KE evoluído; mesmo agente, ferramentas, orçamento e tarefas. Piloto ≥12 tarefas estratificadas, ampliar amostra se variabilidade impedir inferência. Medir intervalos/variabilidade, falhas e custos totais, não escolher limiar após observar holdout.
 
 | Métrica | Alvo candidato |
 |---|---|
@@ -155,5 +155,5 @@ Custo por sucesso = custo total de todas tentativas / tarefas concluídas valida
 - Documentação PT-BR, OpenSpec e ADRs, commits/PRs rastreáveis, testes reproduzíveis, revisão automatizada e decisão determinística. Sem gates humanos obrigatórios.
 - Nenhuma ampliação de acesso, alteração de serviços compartilhados ou de outros repos sem autorização. Dados sensíveis não indexados ou enviados indevidamente.
 - AES: consumo de contexto e experiência; Gateway/Repo Research: fronteira e adaptador; Runtime/Workspace: execução e arquivos relevantes; Git Authority: consumidor de evidências de impacto, não autoridade substituída; CertForge/VagaDeck/JobHunterAgent: potenciais pilotos autorizados. Não declarar integrações existentes sem prova.
-- Manter 63 pesquisas anteriores; avaliar alternativas simples antes de bibliotecas novas. Não exigir implementação de toda pesquisa para atingir objetivo de produto. No momento todas as novas entregas estão abertas/não implementadas. 
+- Manter 63 pesquisas anteriores; avaliar alternativas simples antes de bibliotecas novas. Não exigir implementação de toda pesquisa para atingir objetivo de produto. No momento todas as novas entregas estão abertas/não implementadas.
 - Estratégia publicada na branch documental da PR #62; o CI do SHA anterior não qualifica a nova revisão. A criação das milestones/associação de issues é trabalho de planejamento, não funcionalidade implementada.
