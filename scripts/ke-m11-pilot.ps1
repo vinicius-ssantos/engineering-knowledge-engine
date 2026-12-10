@@ -24,7 +24,7 @@ function JavaProcess([string]$phase,[string[]]$arguments){
   $out=Join-Path $dir ($phase+'.out')
   $err=Join-Path $dir ($phase+'.err')
   $a=@('-Xmx512m','-jar',$jar)+$arguments
-  return Start-Process -FilePath $java -ArgumentList $a -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+  $child=Start-Process -FilePath $java -ArgumentList $a -PassThru -RedirectStandardOutput $out -RedirectStandardError $err; $null=$child.Handle; return $child
 }
 function Wait-Owned($p,[int]$seconds){
   $sw=[Diagnostics.Stopwatch]::StartNew()
@@ -34,7 +34,7 @@ function Wait-Owned($p,[int]$seconds){
     Start-Sleep -Milliseconds 500
     $p.Refresh()
   }
-  $p.WaitForExit(); if($p.ExitCode -ne 0){throw ('Java falhou: '+$p.ExitCode)}
+  $p.WaitForExit(); if($null -eq $p.ExitCode -or $p.ExitCode -ne 0){throw ('Java falhou: '+$p.ExitCode)}
 }
 function Sql([string]$s){
   $out=$s|docker exec -i $name psql -X -q -v ON_ERROR_STOP=1 -U postgres -d ke_m11_pilot
