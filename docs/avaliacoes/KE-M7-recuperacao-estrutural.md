@@ -7,7 +7,7 @@ Complementa [a avaliação consolidada do Spring AI](KE-M7-spring-ai.md), o [ép
 
 Ampliar a recuperação híbrida para relações de engenharia, contexto estrutural e evidências verificáveis, sem abandonar PostgreSQL, pgvector, Ollama ou os contratos atuais. Separar:
 
-- Abstrações Spring AI a confirmar na versão fixada: DocumentRetriever, VectorStoreRetriever, Document/ETL, DocumentMetadata.CONTENT_REF, TokenCountBatchingStrategy, opções Ollama, DecisionGuardrailAdvisor e integração Neo4j.
+- Abstrações Spring AI a confirmar na versão fixada: DocumentRetriever, VectorStoreRetriever, Document/ETL, DocumentMetadata.CONTENT_REF, TokenCountBatchingStrategy, opções Ollama e integração Neo4j. DecisionGuardrailAdvisor é candidato da extensão comunitária Spring AI Decision Extensions, não uma API garantida do núcleo.
 - Recursos PostgreSQL/pgvector: consultas recursivas, HNSW, IVFFlat, iterative scans, halfvec, filtros e particionamento.
 - Implementações candidatas do Knowledge Engine: GraphRAG, extração AST, recuperação contextual e pai-filho, resolução segura de conteúdo, snapshots imutáveis, orçamento e diversidade MMR, admissão de recursos locais. Não são soluções completas de engenharia entregues prontas pelo Spring AI.
 
@@ -101,7 +101,7 @@ O teto de 50 KB de conteúdo existente não equivale a tokens. Preservar ambos e
 
 ### #73 — Decision Guardrails (P1)
 
-Confirmar disponibilidade e semântica de DecisionGuardrailAdvisor. Avaliar entradas/saídas com corpus benigno e adversarial, separadamente de DecisionDocumentFilter (#38). Medir falso positivo/negativo, latência, custo, comportamento sob timeout e erro. Aplicar fail-closed onde exigido pela política; sanitizar logs e não enviar segredos ao avaliador. Guardrail probabilístico não concede autorização, não substitui sandbox ou controle de egress; avaliar defesa em profundidade, não alegar segurança perfeita.
+Confirmar disponibilidade, versão, licença e semântica de DecisionGuardrailAdvisor na extensão comunitária Spring AI Decision Extensions (ver também #75 e [controle operacional](KE-M7-controle-operacional.md)). Avaliar entradas/saídas com corpus benigno e adversarial, separadamente de DecisionDocumentFilter (#38). Medir falso positivo/negativo, latência, custo, comportamento sob timeout e erro. Aplicar fail-closed onde exigido pela política; sanitizar logs e não enviar segredos ao avaliador. Guardrail probabilístico não concede autorização, não substitui sandbox ou controle de egress; avaliar defesa em profundidade, não alegar segurança perfeita.
 
 ## 5. Sequência e protocolo
 
@@ -109,7 +109,7 @@ Confirmar disponibilidade e semântica de DecisionGuardrailAdvisor. Avaliar entr
 2. #40 fornece extração AST. Comparar #64/#65/#63 separadamente e combinados sobre baseline corrigida; #72 limita expansão de contexto. Nenhum banco novo sem lacuna comprovada.
 3. #68/#69 usam busca exata e corpus/índice versionados; #70 depende de #66/#67. #71 complementa economia e inferência local. #73 complementa segurança, não substitui #46.
 4. Comparar baseline original, baseline corrigida e ablações de cada capacidade. Fixar revisão/corpus/modelo/configuração e holdout; declarar p95 e tolerância de qualidade antes de medir. Métricas: Recall@10 por arquivo e trecho, MRR/nDCG, precisão de relações, relevância, tokens/chamadas, RAM/VRAM, armazenamento real, ingestão, p95 e testes negativos.
-5. #36 consolida #27–#61 e #63–#73 (46 issues técnicas incluindo a própria #36; #62 é PR). GO/NO-GO/ADIAR fundamentado por capacidade. Ausência de medição não é PASS; zero vazamentos e operações indevidas nas fixtures qualificadas. Sem gates humanos obrigatórios, mantendo gates técnicos.
+5. #36 consolida #27–#61 e #63–#73 (46 issues técnicas desta etapa incluindo a própria #36; #62 é PR. O escopo ampliado para 52 consta no inventário consolidado e no documento de controle operacional). GO/NO-GO/ADIAR fundamentado por capacidade. Ausência de medição não é PASS; zero vazamentos e operações indevidas nas fixtures qualificadas. Sem gates humanos obrigatórios, mantendo gates técnicos.
 
 ## 6. Referências de partida
 
