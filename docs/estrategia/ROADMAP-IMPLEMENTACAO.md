@@ -6,7 +6,7 @@ Programa #127; pesquisa #26. Estado: changes abertas em proposta, sem implementa
 
 | Ordem | Change | Issues | Predecessores de fechamento |
 |---|---|---|---|
-| 01 | [define-product-contract](../../openspec/changes/define-product-contract/proposal.md) | [#91](https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/91) | — |
+| 01 | [define-product-contract](../../openspec/changes/archive/2026-12-10-define-product-contract/proposal.md) | [#91](https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/91) | — |
 | 02 | [deliver-trusted-retrieval](../../openspec/changes/deliver-trusted-retrieval/proposal.md) | [#92](https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/92), [#93](https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/93) | define-product-contract |
 | 03 | [qualify-first-consumer](../../openspec/changes/qualify-first-consumer/proposal.md) | [#94](https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/94), [#95](https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/95), [#96](https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/96) | deliver-trusted-retrieval |
 | 04 | [define-task-retrieval](../../openspec/changes/define-task-retrieval/proposal.md) | [#97](https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/97), [#98](https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/98) | qualify-first-consumer |
@@ -48,3 +48,6 @@ Decisões, edição de specs/ADRs, implementação, revisão automatizada indepe
 ## Fonte de verdade
 
 Manifesto legível por máquina: implementation-order.json. Cada uma das 99 issues técnicas #27–#61 e #63–#126 pertence a exatamente uma change; #26 e #127 são épicos, #62 é PR. Issues históricas #1–#7 e changes arquivadas permanecem preservadas; requalificação nas novas changes não altera evidências históricas. Qualquer edição futura do DAG deve validar cobertura, unicidade, dependências e ausência de ciclos. Não fechar issues nem marcar tasks concluídas pela abertura da change.
+
+## Andamento KE-M11
+- Etapa 01: contrato especificado e arquivado na branch de entrega; qualificacao do SHA e merge da PR ainda obrigatorios. Nao implica operacao nem fechamento das etapas 02/03.

@@ -9,7 +9,7 @@ Corrigir chunk/ranking/SQL e implementar autorização, snapshot e egress; teste
 - Entregar artefatos, testes e evidência incremental, com alternativa simples e rollback.
 
 ## Impact
-Dependências duras de fechamento: [define-product-contract](../define-product-contract/proposal.md)
+Dependências duras de fechamento: [define-product-contract](../archive/2026-12-10-define-product-contract/proposal.md)
 Referências de pesquisa são evidências pontuais, não bloqueio global; experimentos que exigem baseline corrigida ou consumidor real aguardam apenas esse artefato. Não concluir pesquisa por suposição. Sem produção automática.
 
 ## Governança autônoma

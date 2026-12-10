@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "policyId": "KE-M11-v1",
+  "status": "PRE_REGISTERED",
+  "recall_at_10_min": 0.85,
+  "p95_quente_ms_max": 500,
+  "max_resultados": 10,
+  "max_egress_bytes": 50000,
+  "max_query_bytes": 4096,
+  "k_rrf_min": 1,
+  "k_rrf_max": 1000,
+  "modelo": "qwen3-embedding:0.6b",
+  "modelo_digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+  "preflight": {
+    "samples": 5,
+    "ram_free_gib_min": 8,
+    "disk_free_gib_min": 15,
+    "abort_ram_free_gib_below": 4,
+    "trial_timeout_seconds": 180
+  },
+  "mandatory": [
+    "scope_verified",
+    "snapshot_verified",
+    "zero_leaks_in_required_fixtures",
+    "exact_revision",
+    "evidence_sha",
+    "real_postgresql",
+    "real_local_embedding",
+    "real_consumer"
+  ],
+  "historical": {
+    "m5": {
+      "recall_at_10_min": 0.85,
+      "p95_quente_ms_max": 2000
+    },
+    "java_legacy": {
+      "recall_at_10_min": 0.8,
+      "p95_quente_ms_max": 500
+    }
+  },
+  "note": "Limiares pré-registrados, não resultados. Não reinterpretar histórico. Alteração antes do holdout por ADR."
+}
