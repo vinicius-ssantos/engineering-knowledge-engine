@@ -72,7 +72,7 @@ try{
   if($LASTEXITCODE -ne 0){throw 'container fixture falhou'}
   $started=$true
   $ready=$false
-  for($i=0;$i -lt 30;$i++){docker exec $name pg_isready -U postgres -d ke_m11_pilot | Out-Null;if($LASTEXITCODE -eq 0){$ready=$true;break};Start-Sleep -Milliseconds 500}
+  for($i=0;$i -lt 30;$i++){docker exec $name pg_isready -h 127.0.0.1 -U postgres -d ke_m11_pilot | Out-Null;if($LASTEXITCODE -eq 0){$ready=$true;break};Start-Sleep -Milliseconds 500}
   if(!$ready){throw 'DB indisponivel'}
   $schema=[IO.File]::ReadAllText((Join-Path $root 'src/main/resources/db/schema-v1.sql'))
   Sql $schema|Out-Null
