@@ -128,18 +128,45 @@ try{
   Expect ((Http '/api/v1/contexto' ($body|ConvertTo-Json -Compress) $token).code -eq 403) 'sha_forgado'
   $body.commitSha=$SnapshotSha;$json=$body|ConvertTo-Json -Compress
   Expect ((Http '/api/contexto' $json $token).code -eq 403) 'legado_bloqueado'
+  $live=Invoke-RestMethod -Uri 'http://127.0.0.1:18083/api/v1/health/live' -TimeoutSec 5
+  Expect ($live.status -eq 'UP') 'liveness_real'
+  $readyUri='http://127.0.0.1:18083/api/v1/health/ready?repositorio='+[Uri]::EscapeDataString($repo)+'&commitSha='+$SnapshotSha+'&geracao='+$gen
+  $health=Invoke-RestMethod -Uri $readyUri -Headers @{Authorization='Bearer '+$token} -TimeoutSec 10
+  Expect ($health.status -eq 'READY') 'readiness_real'
+  # Dump and restore only the disposable database, never the shared instance.
+  docker exec $name pg_dump -U postgres -Fc -f /tmp/ke-m11.dump ke_m11_pilot
+  if($LASTEXITCODE -ne 0){throw 'backup falhou'}
+  docker exec $name createdb -U postgres ke_m11_restore
+  if($LASTEXITCODE -ne 0){throw 'database restore falhou'}
+  docker exec $name pg_restore -U postgres -d ke_m11_restore --exit-on-error /tmp/ke-m11.dump
+  if($LASTEXITCODE -ne 0){throw 'restore falhou'}
+  Stop-Process -Id $api.Id -Force; $api.WaitForExit()
+  $env:SPRING_DATASOURCE_URL='jdbc:postgresql://127.0.0.1:55439/ke_m11_restore'
+  $api=JavaProcess 'restore-api' @('--spring.profiles.active=recuperacao-pgvector,contexto-api','--server.port=18083',('--ke.v1.grants-file='+$grant))
+  $ready=$false
+  for($i=0;$i -lt 40;$i++){
+    if($api.HasExited){throw 'API restore encerrou'}
+    try{$r=Http '/api/v1/contexto' $json $token;if($r.code -eq 200 -and $r.data.status -eq 'OK'){$ready=$true;break}}catch{}
+    Start-Sleep -Milliseconds 500
+  }
+  Expect $ready 'backup_restore_consulta_real'
+  foreach($c in $r.data.chunks){
+    if($c.repositorio -ne $repo -or $c.commitSha -ne $SnapshotSha -or $c.geracao -ne $gen -or (Hash-Text $c.conteudo) -ne $c.conteudoHash){throw 'restore procedencia divergente'}
+  }
   $g.revoked=$true
   $tmp=$grant+'.tmp'
   [IO.File]::WriteAllText($tmp,(@{grants=@($g)}|ConvertTo-Json -Depth 5 -Compress),$utf)
   [IO.File]::Replace($tmp,$grant,($grant+' .bak'.Trim())); Remove-Item ($grant+' .bak'.Trim())
   Expect ((Http '/api/v1/contexto' $json $token).code -eq 403) 'revogacao_real'
+  try{Invoke-RestMethod -Uri $readyUri -Headers @{Authorization='Bearer '+$token} -TimeoutSec 10|Out-Null;throw 'readiness autorizou revogado'}catch{if(!$_.Exception.Response -or [int]$_.Exception.Response.StatusCode -ne 403){throw}}
+  $checks.readiness_revogado='PASS'
   $metrics.postgresql=(docker exec $name psql -U postgres -d ke_m11_pilot -Atc 'SHOW server_version;')
   $metrics.pgvector=(docker exec $name psql -U postgres -d ke_m11_pilot -Atc "SELECT extversion FROM pg_extension WHERE extname='vector';")
   Write-Output (([ordered]@{status='PASS';testedRevision=$sha;sourceRevision=$SnapshotSha;generation=$gen;checks=$checks;metrics=$metrics;limitation='smoke local real; nao e benchmark holdout nem integracao Gateway/consumidor externo'}|ConvertTo-Json -Depth 6 -Compress))
 }catch{
   Write-Output ('PILOT_FAILED '+$_.Exception.Message)
   # Only error class/status lines; no secrets or raw corpus.
-  foreach($file in @('ingest.err','ingest.out','ingest-repeat.err','api.err','api.out')){
+  foreach($file in @('ingest.err','ingest.out','ingest-repeat.err','api.err','api.out','restore-api.err','restore-api.out')){
     $p=Join-Path $dir $file
     if(Test-Path $p){Get-Content $p|Select-String 'ERROR|Exception|Caused by:'|Select-Object -Last 6|ForEach-Object{ $l=$_.Line;foreach($s in @($env:POSTGRES_PASSWORD,$writer,$reader,$token)){if($s){$l=$l.Replace($s,'[REDACTED]')}};Write-Output $l }}
   }
