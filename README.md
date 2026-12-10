@@ -20,4 +20,3 @@ O piloto usa banco descartável próprio, credenciais efêmeras e snapshot Git e
 ## Validações
 
 `mvnw verify` executa testes locais; os testes de integração PostgreSQL reais exigem `KE_V1_TEST_DSN`, `KE_V1_TEST_USER` e `KE_V1_TEST_PASSWORD` de um banco **descartável** `ke_m11_fixture`. O CI usa serviço isolado. Consulte o runbook para os limites e evidências. A qualificação histórica não deve ser usada como gate atual.
-
