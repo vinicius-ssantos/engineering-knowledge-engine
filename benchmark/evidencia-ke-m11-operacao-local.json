@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "testedRevision": "71930842490b7105588bfc96b07e89d911218a96",
+  "sourceRevision": "31a2eecf88cee7c10a127081864a44fe1a1e43ee",
+  "generation": "8cbfa8752ef1ad28dd66906a291d4064d7136b681dc8c928e99e1aedb9ae8f1f",
+  "checks": {
+    "modelo_local_digest": "PASS",
+    "ingestao_real_git_ollama_pgvector": "PASS",
+    "reingestao_idempotente": "PASS",
+    "segregacao_roles": "PASS",
+    "http_real_lexical": "PASS",
+    "http_real_vetorial": "PASS",
+    "http_real_hibrida": "PASS",
+    "procedencia_trechos": "PASS",
+    "sem_credencial": "PASS",
+    "sha_forgado": "PASS",
+    "legado_bloqueado": "PASS",
+    "liveness_real": "PASS",
+    "readiness_real": "PASS",
+    "backup_restore_consulta_real": "PASS",
+    "revogacao_real": "PASS",
+    "readiness_revogado": "PASS"
+  },
+  "metrics": {
+    "ram_preflight_min_gib": 14.95,
+    "chunks": 5,
+    "lexical_smoke_ms": 97.92,
+    "vetorial_smoke_ms": 582.21,
+    "hibrida_smoke_ms": 326.03,
+    "postgresql": "17.12 (Debian 17.12-1.pgdg12+1)",
+    "pgvector": "0.8.7"
+  },
+  "limitation": "smoke local real; nao e benchmark holdout nem integracao Gateway/consumidor externo"
+}

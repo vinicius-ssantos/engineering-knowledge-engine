@@ -1,156 +1,127 @@
 package br.com.vinicius.knowledge;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.time.Instant;
 import java.util.*;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.ObjectMapper;
 
-/**
- * API de contexto KE-M3 em Java; equivalente a consultar() em recuperar_m3_api.py.
- * Requer perfis recuperacao-pgvector e contexto-api ativos.
- * Auditoria: grava hash da consulta via SLF4J (nunca o texto completo).
- */
+/** API interna v1. Identidade/escopo são verificados no servidor, não no JSON. */
 @RestController
-@RequestMapping("/api/contexto")
-@Profile("contexto-api")
+@Profile("contexto-api & !ingestao-corpus")
 class ContextoApiController {
-
     private static final Logger log = LoggerFactory.getLogger(ContextoApiController.class);
-    private static final int MAX_RESULTADO = 10;
-    private static final int MAX_BYTES_EGRESS = 50_000;
-
+    private static final int MAX_EGRESS = 50_000, MAX_BODY = 16_384;
     private final ServicoRecuperacaoHibrida recuperacao;
+    private final PoliticaAcessoKe politica;
+    private final ObjectMapper mapper;
 
-    ContextoApiController(ServicoRecuperacaoHibrida recuperacao) {
+    ContextoApiController(ServicoRecuperacaoHibrida recuperacao, PoliticaAcessoKe politica, ObjectMapper mapper) {
         this.recuperacao = recuperacao;
+        this.politica = politica;
+        this.mapper = mapper;
     }
 
-    record RequisicaoContexto(
-        String identidade,
-        List<String> escopo,
-        String consulta,
-        String repositorio,
-        String modo,
-        Integer kRrf,
-        Integer limite,
-        List<String> reposNormativos
-    ) {}
+    record Requisicao(String repositorio, String commitSha, String geracao, String consulta,
+                     String modo, Integer kRrf, Integer limite) {}
+    record Chunk(String repositorio, String commitSha, String geracao, String caminho,
+                 int linhaInicio, int linhaFim, String conteudo, String conteudoHash,
+                 String modeloDigest, String transformacao, double score, String confiabilidade) {}
+    record Resposta(int versao, String correlacao, String status, String repositorio,
+                    String commitSha, String geracao, String modo, String modeloDigest,
+                    String consultaHash, List<Chunk> chunks, int totalResultados, boolean truncado) {}
 
-    record ChunkContexto(
-        String repositorio, String caminho, String conteudo,
-        String confiabilidade, String commitSha, int linhaInicio, int linhaFim
-    ) {}
+    @PostMapping(path="/api/contexto", produces="application/json")
+    ResponseEntity<byte[]> legado() {
+        // Contrato histórico confiava em identidade/escopo do solicitante. Não manter rota de bypass.
+        return erro(403, "DENIED", UUID.randomUUID().toString());
+    }
 
-    record RespostaContexto(
-        boolean autorizado, String identidade, String repositorio, String modo,
-        String consultaHash, String timestampIso,
-        List<ChunkContexto> chunks, int totalResultados,
-        int segredosRemovidos, boolean truncadoPorEgress, String erro
-    ) {}
-
-    @PostMapping(consumes = "application/json", produces = "application/json")
-    ResponseEntity<RespostaContexto> consultar(@RequestBody RequisicaoContexto req) {
-        String timestampIso = Instant.now().toString();
-        String consultaHash = sha256(req.consulta() != null ? req.consulta() : "");
-        List<String> escopo = req.escopo() != null ? req.escopo() : List.of();
-        List<String> normativos = req.reposNormativos() != null ? req.reposNormativos() : List.of();
-
-        if (!autorizado(req.identidade(), escopo, req.repositorio())) {
-            auditar(req.identidade(), escopo, req.repositorio(), consultaHash, 0, timestampIso, false);
-            return ResponseEntity.status(403).body(new RespostaContexto(
-                false, req.identidade(), req.repositorio(), modoOuPadrao(req.modo()),
-                consultaHash, timestampIso, List.of(), 0, 0, false, "autorização negada"
-            ));
-        }
-
+    @PostMapping(path="/api/v1/contexto", consumes="application/json", produces="application/json")
+    ResponseEntity<byte[]> consultar(HttpServletRequest http,
+                       @RequestHeader(value="Authorization", required=false) String authorization) {
+        String id = UUID.randomUUID().toString();
+        if (authorization == null || !authorization.matches("Bearer [A-Za-z0-9._~-]{32,256}"))
+            return erro(403,"DENIED",id);
+        EscopoKe escopo;
+        Requisicao req;
+        ServicoRecuperacaoHibrida.Modo modo;
+        int k, limite;
         try {
-            int limite = req.limite() != null ? Math.min(req.limite(), MAX_RESULTADO) : MAX_RESULTADO;
-            int kRrf = req.kRrf() != null ? req.kRrf() : ServicoRecuperacaoHibrida.K_RRF_PADRAO;
-            ServicoRecuperacaoHibrida.Modo modo = parseModo(req.modo());
+            byte[] bytes = http.getInputStream().readNBytes(MAX_BODY + 1);
+            if (bytes.length > MAX_BODY) return erro(400,"INVALID_REQUEST",id);
+            req = mapper.readValue(bytes, Requisicao.class);
+            escopo = new EscopoKe(req.repositorio(), req.commitSha(), req.geracao());
+            modo = switch (req.modo()) {
+                case "lexical" -> ServicoRecuperacaoHibrida.Modo.LEXICAL;
+                case "vetorial" -> ServicoRecuperacaoHibrida.Modo.VETORIAL;
+                case "hibrida" -> ServicoRecuperacaoHibrida.Modo.HIBRIDA;
+                default -> throw new IllegalArgumentException("modo invalido");
+            };
+            k = req.kRrf() == null ? 60 : req.kRrf();
+            limite = req.limite() == null ? 10 : req.limite();
+            ServicoRecuperacaoHibrida.validarConsulta(req.consulta(), modo, k, limite);
+            if (FiltroSegredos.temSegredo(req.consulta())) return erro(400,"INVALID_REQUEST",id);
+        } catch (Exception e) { return erro(400,"INVALID_REQUEST",id); }
 
-            var brutos = recuperacao.buscar(req.consulta(), req.repositorio(), modo, kRrf, limite);
-
-            int segredosTotal = 0;
-            List<ChunkContexto> chunks = new ArrayList<>();
-            for (var r : brutos) {
-                var filtrado = FiltroSegredos.aplicar(r.conteudo());
-                segredosTotal += filtrado.substituicoes();
-                String confiabilidade = normativos.contains(r.repositorio()) ? "normativo" : "nao_confiavel";
-                chunks.add(new ChunkContexto(
-                    r.repositorio(), r.caminho(), filtrado.texto(),
-                    confiabilidade, r.commitSha(), r.linhaInicio(), r.linhaFim()
-                ));
+        var identidade = politica.autorizar(authorization, escopo);
+        if (identidade.isEmpty()) return erro(403,"DENIED",id);
+        try {
+            var encontrados = recuperacao.buscar(req.consulta(), escopo, modo, k, limite);
+            List<Chunk> chunks = new ArrayList<>();
+            boolean truncado = false;
+            String consultaHash = HashesKe.sha256(req.consulta());
+            for (var r : encontrados) {
+                if (!escopo.repositorio().equals(r.repositorio()) || !escopo.commitSha().equals(r.commitSha()) ||
+                    !escopo.geracao().equals(r.geracao()) || !HashesKe.sha256(r.conteudo()).equals(r.conteudoHash()) ||
+                    FiltroSegredos.temSegredo(r.conteudo()) || !Double.isFinite(r.score()))
+                    return erro(409,"STALE",id);
+                chunks.add(new Chunk(r.repositorio(), r.commitSha(), r.geracao(), r.caminho(),
+                    r.linhaInicio(),r.linhaFim(),r.conteudo(),r.conteudoHash(),r.modeloDigest(),
+                    r.transformacao(),r.score(),"nao_confiavel"));
+                // Medir o envelope final serializado, inclusive metadados e escapes.
+                if (serializar(resposta(id,escopo,modo,consultaHash,chunks,true)).length > MAX_EGRESS) {
+                    chunks.removeLast();
+                    truncado = true;
+                    break;
+                }
             }
-
-            var limitados = limitarEgress(chunks);
-            auditar(req.identidade(), escopo, req.repositorio(), consultaHash, limitados.chunks().size(), timestampIso, true);
-
-            return ResponseEntity.ok(new RespostaContexto(
-                true, req.identidade(), req.repositorio(), modoOuPadrao(req.modo()),
-                consultaHash, timestampIso,
-                limitados.chunks(), limitados.chunks().size(),
-                segredosTotal, limitados.truncado(), null
-            ));
+            Resposta resposta = resposta(id,escopo,modo,consultaHash,chunks,truncado);
+            byte[] bytes = serializar(resposta);
+            if (bytes.length > MAX_EGRESS) return erro(503,"UNAVAILABLE",id);
+            // Ponto de decisão de saída: revogação/expiração reavaliadas, sem fallback.
+            if (!politica.autorizar(authorization, escopo).equals(identidade))
+                return erro(403,"DENIED",id);
+            log.info("ke_v1 correlacao={} identidadeHash={} escopoHash={} status={} resultados={}",
+                id, HashesKe.sha256(identidade.get().valor()),
+                HashesKe.sha256(escopo.repositorio()+"/"+escopo.commitSha()+"/"+escopo.geracao()),
+                resposta.status(), chunks.size());
+            return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(bytes);
+        } catch (ServicoRecuperacaoHibrida.SnapshotIndisponivel e) {
+            return erro(409,"STALE",id);
         } catch (Exception e) {
-            log.error("Erro na recuperação: {}", e.getMessage());
-            return ResponseEntity.internalServerError().body(new RespostaContexto(
-                false, req.identidade(), req.repositorio(), modoOuPadrao(req.modo()),
-                consultaHash, timestampIso, List.of(), 0, 0, false, "erro interno"
-            ));
+            return erro(503,"UNAVAILABLE",id);
         }
     }
 
-    private static boolean autorizado(String identidade, List<String> escopo, String repositorio) {
-        if (identidade == null || identidade.isBlank()) return false;
-        if (escopo == null || escopo.isEmpty()) return false;
-        return repositorio != null && escopo.contains(repositorio);
+    private Resposta resposta(String id, EscopoKe e, ServicoRecuperacaoHibrida.Modo modo, String hash,
+                              List<Chunk> chunks, boolean truncado) {
+        return new Resposta(1,id,chunks.isEmpty() ? "INSUFFICIENT_EVIDENCE" : "OK",
+            e.repositorio(),e.commitSha(),e.geracao(),modo.name().toLowerCase(Locale.ROOT),
+            EmbeddingKeV1.DIGEST,hash,List.copyOf(chunks),chunks.size(),truncado);
     }
 
-    private static ServicoRecuperacaoHibrida.Modo parseModo(String s) {
-        if (s == null) return ServicoRecuperacaoHibrida.Modo.HIBRIDA;
-        return switch (s.toLowerCase()) {
-            case "lexical"  -> ServicoRecuperacaoHibrida.Modo.LEXICAL;
-            case "vetorial" -> ServicoRecuperacaoHibrida.Modo.VETORIAL;
-            default         -> ServicoRecuperacaoHibrida.Modo.HIBRIDA;
-        };
+    private byte[] serializar(Resposta resposta) {
+        return mapper.writeValueAsBytes(resposta);
     }
 
-    private static String modoOuPadrao(String s) {
-        return s != null ? s : "hibrida";
-    }
-
-    private record EgressResult(List<ChunkContexto> chunks, boolean truncado) {}
-
-    private static EgressResult limitarEgress(List<ChunkContexto> chunks) {
-        int total = 0;
-        List<ChunkContexto> resultado = new ArrayList<>();
-        for (var c : chunks) {
-            int tam = c.conteudo().getBytes(StandardCharsets.UTF_8).length;
-            if (total + tam > MAX_BYTES_EGRESS) return new EgressResult(resultado, true);
-            resultado.add(c);
-            total += tam;
-        }
-        return new EgressResult(resultado, false);
-    }
-
-    private static String sha256(String texto) {
-        try {
-            var md = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(md.digest(texto.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            return "unavailable";
-        }
-    }
-
-    private void auditar(String identidade, List<String> escopo, String repositorio,
-                         String consultaHash, int totalResultados, String timestamp, boolean autorizado) {
-        log.info("auditoria identidade={} escopo={} repositorio={} consultaHash={} resultados={} autorizado={}",
-            identidade, escopo, repositorio, consultaHash, totalResultados, autorizado);
+    private ResponseEntity<byte[]> erro(int http, String status, String id) {
+        log.info("ke_v1 correlacao={} status={}",id,status);
+        var r = new Resposta(1,id,status,null,null,null,null,null,null,List.of(),0,false);
+        return ResponseEntity.status(http).contentType(MediaType.APPLICATION_JSON).body(serializar(r));
     }
 }

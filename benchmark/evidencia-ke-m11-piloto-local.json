@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "testedRevision": "5bd198e9584b1a20f41612cbfa1d1f163c2d28ab",
+  "sourceRevision": "31a2eecf88cee7c10a127081864a44fe1a1e43ee",
+  "generation": "8cbfa8752ef1ad28dd66906a291d4064d7136b681dc8c928e99e1aedb9ae8f1f",
+  "checks": {
+    "modelo_local_digest": "PASS",
+    "ingestao_real_git_ollama_pgvector": "PASS",
+    "reingestao_idempotente": "PASS",
+    "segregacao_roles": "PASS",
+    "http_real_lexical": "PASS",
+    "http_real_vetorial": "PASS",
+    "http_real_hibrida": "PASS",
+    "procedencia_trechos": "PASS",
+    "sem_credencial": "PASS",
+    "sha_forgado": "PASS",
+    "legado_bloqueado": "PASS",
+    "revogacao_real": "PASS"
+  },
+  "metrics": {
+    "ram_preflight_min_gib": 14.85,
+    "chunks": 5,
+    "lexical_smoke_ms": 89.94,
+    "vetorial_smoke_ms": 544.04,
+    "hibrida_smoke_ms": 329.14,
+    "postgresql": "17.12 (Debian 17.12-1.pgdg12+1)",
+    "pgvector": "0.8.7"
+  },
+  "limitation": "smoke local real; nao e benchmark holdout nem integracao Gateway/consumidor externo"
+}
