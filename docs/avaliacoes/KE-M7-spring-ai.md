@@ -67,8 +67,16 @@ Todos os números remetem ao repositório [engineering-knowledge-engine](https:/
 | #71 P1 | Lifecycle local | Admissão, fila, keep-alive e recursos |
 | #72 P0 | Context Budget/MMR | Tokens, bytes, diversidade e reserva |
 | #73 P1 | Decision Guardrails | Defesa complementar e testes adversariais |
+| #74 P0 | ToolContext | Identidade confiável separada de argumentos do LLM |
+| #75 P1 | DecisionSelfRefineAdvisor | Extensão comunitária, autocorreção limitada |
+| #76 P0 | Registro de prompts | Versão, contrato, orçamento e regressão |
+| #77 P0 | Resiliência | Deadline e orçamento global de tentativas |
+| #78 P0 | Grounded Responses | Evidência verificável e abstention |
+| #79 P0 | Ingestão segura | Advisories, limites de parser e isolamento |
 
 ## Fundamentação e desenho dos experimentos adicionais
+
+A quarta ampliação está detalhada em [controle operacional, evidências e segurança](KE-M7-controle-operacional.md). Complementa #33/#34/#43/#44/#50/#56/#57/#58/#73, com seis novas issues #74–#79. DecisionGuardrailAdvisor, DecisionSelfRefineAdvisor e DecisionJudge são candidatos do projeto comunitário Spring AI Decision Extensions, não APIs garantidas do núcleo.
 
 A terceira ampliação está detalhada em [recuperação estrutural, integridade e escalabilidade](KE-M7-recuperacao-estrutural.md), incluindo hipóteses de inspeção estática, arquitetura, 11 experimentos, dependências e critérios. Priorizar #66/#67/#39 e distinguir extensões próprias de APIs nativas.
 
@@ -97,7 +105,7 @@ Fixar digests das imagens, modelo e versão do corpus. Suite offline com doubles
 3. Comparar B (adaptativo Java convencional, sobre A') e C (adaptativo com Spring AI Agent, sobre mesma A'). Isolar contribuição de cada API do Spring AI, incluindo #38/#53 e #55; ablações quando viáveis.
 4. Medir Recall@10 por arquivo e por trecho separadamente, MRR, nDCG, p50/p95, chamadas, tokens totais/cacheados, RAM/VRAM, armazenamento, tempo de ingestão e qualidade de tarefa. Fixar consultas holdout, modelo, SHA, configuração e ambiente; registrar repetição e variabilidade. Não usar holdout para ajustar limiares.
 5. Metas candidatas: Recall@10 não inferior à baseline comparável (referência histórica 92%); qualidade não inferior; redução de 25% tokens e 30% chamadas remotas somente se medidas em tarefas equivalentes; p95 com limiar definido antes do ensaio; zero violações de isolamento, vazamentos e duplicação de efeitos nas fixtures negativas. Ausência de dados = NÃO TESTADO/BLOQUEADO, não PASS.
-6. #36 consolida cada uma das demais issues #27–#61 e #63–#73 (a #62 é PR) e decide GO/NO-GO/ADIAR com justificativa, evidências ligadas ao SHA, rollback e fronteiras. NO-GO fundamentado é resultado válido. P2 não exige implementação se falta valor demonstrável.
+6. #36 consolida cada uma das demais issues #27–#61 e #63–#79 (a #62 é PR) e decide GO/NO-GO/ADIAR com justificativa, evidências ligadas ao SHA, rollback e fronteiras. NO-GO fundamentado é resultado válido. P2 não exige implementação se falta valor demonstrável.
 
 ## Segurança e não objetivos
 
@@ -115,4 +123,4 @@ Identidade, escopo e classificação normativa no corpo de requisição não dev
 - README.md, pom.xml, docs/ROADMAP.md e src/main/java/br/com/vinicius/knowledge/.
 - ADR 0001 e experimentos de goal-control do Agentic Engineering Standard.
 
-Não foram executados benchmarks ou protótipos para este documento. O épico #26 contém o checklist das 46 issues técnicas e as dependências; a associação ao objeto milestone nativo depende da disponibilidade da API.
+Não foram executados benchmarks ou protótipos para este documento. O épico #26 contém o checklist das 52 issues técnicas e as dependências; a associação ao objeto milestone nativo depende da disponibilidade da API.
