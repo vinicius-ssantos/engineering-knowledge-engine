@@ -1,0 +1,638 @@
+[
+    {
+        "id":  "SAI-01",
+        "section":  "§2/3",
+        "title":  "BOM, starters e compatibilidade",
+        "issues":  [
+                       27,
+                       81
+                   ],
+        "accept":  "Fixar matriz JDK/Boot/BOM/provider, SBOM/licenças, regressão de contratos; baseline 2.1.0 já declarada, não GO por dependência."
+    },
+    {
+        "id":  "SAI-02",
+        "section":  "§4.1/10.1",
+        "title":  "EmbeddingModel e identidade",
+        "issues":  [
+                       41,
+                       66,
+                       92,
+                       104
+                   ],
+        "accept":  "EmbeddingPort, vetor finito/não nulo, digest/dimensão, transformação/escopo; comparar modelos admitidos e custo; não promover índice legado."
+    },
+    {
+        "id":  "SAI-03",
+        "section":  "§4.1/10.1",
+        "title":  "Document ETL e ingestão",
+        "issues":  [
+                       40,
+                       66,
+                       79,
+                       82,
+                       103,
+                       104,
+                       105
+                   ],
+        "accept":  "Document/Reader/Transformer/Writer seletivos, Git blob imutável, readers isolados, chunk estrutural e staging atômico, rejeitar symlink/segredo/traversal."
+    },
+    {
+        "id":  "SAI-04",
+        "section":  "§4.2/10.2",
+        "title":  "PgVectorStore e JDBC",
+        "issues":  [
+                       39,
+                       41,
+                       67,
+                       68,
+                       69,
+                       92,
+                       93
+                   ],
+        "accept":  "Comparar upsert de EmbeddedDocument, filtros antes de ranking, papéis, SQL exato e ANN; preservar geração/transação/procedência, lexical sem modelo."
+    },
+    {
+        "id":  "SAI-05",
+        "section":  "§4.6/12",
+        "title":  "Observabilidade e custo",
+        "issues":  [
+                       33,
+                       44,
+                       77,
+                       94,
+                       96,
+                       124
+                   ],
+        "accept":  "Micrometer por etapa, p50/p95 por estratégia, tokens/uso UNKNOWN, métricas de baixa cardinalidade, redaction e recursos, distinguir smoke de benchmark."
+    },
+    {
+        "id":  "SAI-06",
+        "section":  "§4.2/5",
+        "title":  "Baseline RAG e consumidor",
+        "issues":  [
+                       31,
+                       39,
+                       92,
+                       95,
+                       96
+                   ],
+        "accept":  "Comparar QuestionAnswerAdvisor/retorno direto, RRF por chunk, consumidor real e flag; não exigir ChatClient para recuperação simples."
+    },
+    {
+        "id":  "SAI-07",
+        "section":  "§4.3/10.2",
+        "title":  "Modular RAG",
+        "issues":  [
+                       31,
+                       53,
+                       63,
+                       70,
+                       98,
+                       99,
+                       112
+                   ],
+        "accept":  "DocumentRetriever próprio, DocumentJoiner/RAA somente se preservarem procedência; dedup, consulta original, fan-out/prazo e cobertura; grafo limitado."
+    },
+    {
+        "id":  "SAI-08",
+        "section":  "§4.3/11.1",
+        "title":  "Transformadores e MultiQuery",
+        "issues":  [
+                       31,
+                       53,
+                       64,
+                       98
+                   ],
+        "accept":  "Ablação original/rewrite/translation/compression/multiquery, termos PT/EN e símbolos preservados, teto global de consultas; não confundir compressão de consulta com documento."
+    },
+    {
+        "id":  "SAI-09",
+        "section":  "§4.4/11.2",
+        "title":  "DecisionModel e reranking",
+        "issues":  [
+                       37,
+                       38,
+                       73,
+                       90
+                   ],
+        "accept":  "D1 Omni candidato somente autorizado; calibração/abstenção, falso negativo crítico, DecisionDocumentReranker/Filter vs RRF, não autoridade."
+    },
+    {
+        "id":  "SAI-10",
+        "section":  "§4.5/10.3/10.4",
+        "title":  "Context Compiler e saída tipada",
+        "issues":  [
+                       45,
+                       72,
+                       78,
+                       97,
+                       98,
+                       99,
+                       100,
+                       101,
+                       102
+                   ],
+        "accept":  "ChatClient/ChatModel seletivos, plano/bundle com schema e semântica, evidências resolvidas por servidor; estados e orçamento de envelope; comparar compilador determinístico."
+    },
+    {
+        "id":  "SAI-11",
+        "section":  "§4.6/10.4",
+        "title":  "Advisors e uso cumulativo",
+        "issues":  [
+                       33,
+                       44,
+                       57,
+                       59,
+                       75,
+                       77
+                   ],
+        "accept":  "Ordem de advisors/ToolCallingAdvisor, UsageAccumulator, chamadas recursivas e retries, deadline global, validação/redaction autoritativa fora do advisor."
+    },
+    {
+        "id":  "SAI-12",
+        "section":  "§4.7/5",
+        "title":  "MCP e ferramentas",
+        "issues":  [
+                       35,
+                       50,
+                       74,
+                       95,
+                       101
+                   ],
+        "accept":  "ToolCallback/@Tool/ToolContext, transporte homologado, servidor deriva identidade, revogação e egress em cada chamada; REST/MCP mesmo use case."
+    },
+    {
+        "id":  "SAI-13",
+        "section":  "§4.7/11.3",
+        "title":  "Tool Search e ToolIndex",
+        "issues":  [
+                       42,
+                       50,
+                       57,
+                       74
+                   ],
+        "accept":  "Catálogo pequeno baseline, índice por sessão/ACL/capacidade; invalidar após revogação, testar regex/Lucene/vector/decision somente com ganho."
+    },
+    {
+        "id":  "SAI-14",
+        "section":  "§4.8/11.4",
+        "title":  "Session API e recall",
+        "issues":  [
+                       32,
+                       43,
+                       46,
+                       58,
+                       117,
+                       120
+                   ],
+        "accept":  "SessionMemoryAdvisor/Turn/Recall candidatos, compaction não exclusão; comparar stateless e sessão, revalidar fonte por turno, retenção e isolamento."
+    },
+    {
+        "id":  "SAI-15",
+        "section":  "§4.8/11.4",
+        "title":  "Session Extensions, Agent Utils e Auto-Dream",
+        "issues":  [
+                       32,
+                       47,
+                       48,
+                       118,
+                       119,
+                       121
+                   ],
+        "accept":  "Laboratório de candidatos e skills, memória só experiências confirmadas, contradição/expiração; sem CoT privado ou regra por texto recuperado."
+    },
+    {
+        "id":  "SAI-16",
+        "section":  "§4.9/11.5",
+        "title":  "Spring AI Agent e grafos",
+        "issues":  [
+                       28,
+                       30,
+                       34,
+                       57,
+                       59
+                   ],
+        "accept":  "GraphAgent vs Java, ModelGraphAgent se necessário, checkpoint/replay e duas branches, nós read-only; não exactly-once, sem efeito em condição de aresta."
+    },
+    {
+        "id":  "SAI-17",
+        "section":  "§4.10/11.6",
+        "title":  "AO e delegação read-only",
+        "issues":  [
+                       35,
+                       49,
+                       56,
+                       130,
+                       131,
+                       132,
+                       133,
+                       134
+                   ],
+        "accept":  "AO dono de SDK/execução, AgentAnalysisPort assíncrona, PENDING_ANALYSIS candidato, depth 1 e dedup; KE valida claims e não depende de AO no MVP."
+    },
+    {
+        "id":  "SAI-18",
+        "section":  "§4.1/10.1",
+        "title":  "Batch e embeddings pré-computados",
+        "issues":  [
+                       41,
+                       51,
+                       52,
+                       54,
+                       69,
+                       71,
+                       82,
+                       104,
+                       105
+                   ],
+        "accept":  "Comparar batch/unitário/reuso por digest, ONNX/Jinfer isolados, Matryoshka só modelo compatível; medir RAM/VRAM, equivalência e staging."
+    },
+    {
+        "id":  "SAI-19",
+        "section":  "§4.4/11.2",
+        "title":  "Evaluators e Decision Extensions",
+        "issues":  [
+                       36,
+                       37,
+                       38,
+                       45,
+                       73,
+                       75,
+                       78,
+                       87,
+                       102
+                   ],
+        "accept":  "Relevancy/FactChecking versus oráculo independente; filtros probabilísticos não gate de segurança; autocorreção limitada e custo acumulado."
+    },
+    {
+        "id":  "SAI-20",
+        "section":  "§6/12/13",
+        "title":  "Qualificação, testes e upgrade",
+        "issues":  [
+                       29,
+                       36,
+                       61,
+                       80,
+                       81,
+                       87,
+                       96,
+                       102,
+                       107,
+                       124,
+                       125,
+                       126
+                   ],
+        "accept":  "Manifestações SHA, versões, corpora/qrels, resultados/variabilidade, CI DB real, modelo/consumidor real, upgrade/rollback; GO/NO-GO/ADIAR/BLOCKED."
+    },
+    {
+        "id":  "KE-E01",
+        "section":  "§11.1",
+        "title":  "FTS vs exato/símbolos",
+        "issues":  [
+                       39,
+                       88,
+                       92,
+                       109
+                   ],
+        "accept":  "Recall por classe de consulta e custo; termos raros, identificadores e chunk correto."
+    },
+    {
+        "id":  "KE-E02",
+        "section":  "§11.1",
+        "title":  "Chunk linhas vs AST/método+parent",
+        "issues":  [
+                       40,
+                       65,
+                       85,
+                       109
+                   ],
+        "accept":  "Comparar cobertura, referência byte/linha e limite de contexto; sem truncamento silencioso."
+    },
+    {
+        "id":  "KE-E03",
+        "section":  "§11.1",
+        "title":  "Embedding contextual",
+        "issues":  [
+                       64,
+                       65,
+                       41
+                   ],
+        "accept":  "Trecho puro vs contexto pai, recall/nDCG e bytes extras; origem intacta."
+    },
+    {
+        "id":  "KE-E04",
+        "section":  "§11.1",
+        "title":  "Expansão da consulta",
+        "issues":  [
+                       31,
+                       53,
+                       98
+                   ],
+        "accept":  "Original vs rewrite vs multiquery; ganho marginal por chamada, consulta original preservada."
+    },
+    {
+        "id":  "KE-E05",
+        "section":  "§11.1",
+        "title":  "Decision reranker/filter",
+        "issues":  [
+                       37,
+                       38,
+                       90
+                   ],
+        "accept":  "RRF vs reranker vs filtro, falso negativo crítico, latência, custo; calibrar antes do holdout."
+    },
+    {
+        "id":  "KE-E06",
+        "section":  "§11.1",
+        "title":  "Grafo cross-repo",
+        "issues":  [
+                       63,
+                       108,
+                       109,
+                       110,
+                       111,
+                       112,
+                       114
+                   ],
+        "accept":  "Híbrida vs 1–2 hops autorizados; precisão de relação, impacto desconhecido e fontes."
+    },
+    {
+        "id":  "KE-E07",
+        "section":  "§11.1",
+        "title":  "Seleção extrativa e MMR",
+        "issues":  [
+                       72,
+                       100
+                   ],
+        "accept":  "Top-K vs diversidade, tokens úteis, cobertura de requisito e sucesso downstream."
+    },
+    {
+        "id":  "KE-E08",
+        "section":  "§11.1",
+        "title":  "Precomputed/batch",
+        "issues":  [
+                       41,
+                       82,
+                       104,
+                       105
+                   ],
+        "accept":  "Unitário vs lote/reuso, equivalência, chunks/s, RAM/VRAM, falha parcial."
+    },
+    {
+        "id":  "KE-E09",
+        "section":  "§11.1",
+        "title":  "ANN vs exato",
+        "issues":  [
+                       68,
+                       69,
+                       89
+                   ],
+        "accept":  "HNSW/IVFFlat por seletividade, recall e p95, zero mistura de escopo."
+    },
+    {
+        "id":  "KE-E10",
+        "section":  "§11.1",
+        "title":  "Compilador Java vs ChatClient",
+        "issues":  [
+                       97,
+                       98,
+                       99,
+                       100,
+                       102
+                   ],
+        "accept":  "Taxa de tarefa validada por custo; inferência só diante de lacuna demonstrada."
+    },
+    {
+        "id":  "KE-E11",
+        "section":  "§11.1",
+        "title":  "Stateless vs sessão",
+        "issues":  [
+                       43,
+                       46,
+                       58,
+                       120
+                   ],
+        "accept":  "Tokens, recall, revogação, isolamento e exclusão; medir contexto reconstruído."
+    },
+    {
+        "id":  "KE-E12",
+        "section":  "§11.1",
+        "title":  "Java vs grafo vs AO",
+        "issues":  [
+                       28,
+                       30,
+                       34,
+                       130,
+                       131,
+                       133,
+                       134
+                   ],
+        "accept":  "Investigação read-only, cobertura incremental e custo por sucesso, replay sem duplicação."
+    },
+    {
+        "id":  "K-Q01",
+        "section":  "§12",
+        "title":  "Workspace sujo e commit fixo",
+        "issues":  [
+                       66,
+                       92,
+                       93
+                   ],
+        "accept":  "Ler blob Git/hash exato, não alteração local."
+    },
+    {
+        "id":  "K-Q02",
+        "section":  "§12",
+        "title":  "Dois tenants, mesmo path/SHA",
+        "issues":  [
+                       46,
+                       67,
+                       74,
+                       93
+                   ],
+        "accept":  "Somente escopo permitido, sem metadado negado."
+    },
+    {
+        "id":  "K-Q03",
+        "section":  "§12",
+        "title":  "Revogação entre busca e resposta",
+        "issues":  [
+                       46,
+                       74,
+                       93,
+                       106
+                   ],
+        "accept":  "Negar egress e cache, revalidar antes do retorno."
+    },
+    {
+        "id":  "K-Q04",
+        "section":  "§12",
+        "title":  "Batch interrompido",
+        "issues":  [
+                       82,
+                       104,
+                       105
+                   ],
+        "accept":  "Geração anterior ativa; reingestão idempotente."
+    },
+    {
+        "id":  "K-Q05",
+        "section":  "§12",
+        "title":  "Mudança digest/dimensão",
+        "issues":  [
+                       41,
+                       92,
+                       104
+                   ],
+        "accept":  "Rejeitar mistura/cache; staging novo."
+    },
+    {
+        "id":  "K-Q06",
+        "section":  "§12",
+        "title":  "Lexical sem modelo",
+        "issues":  [
+                       39,
+                       92,
+                       94
+                   ],
+        "accept":  "Lexical sem chamada embedding/chat com modelo indisponível."
+    },
+    {
+        "id":  "K-Q07",
+        "section":  "§12",
+        "title":  "ANN e filtros seletivos",
+        "issues":  [
+                       68,
+                       67,
+                       92
+                   ],
+        "accept":  "Recall versus exato e cardinalidade; fallback explícito."
+    },
+    {
+        "id":  "K-Q08",
+        "section":  "§12",
+        "title":  "Termo raro e chunk não inicial",
+        "issues":  [
+                       39,
+                       88,
+                       92
+                   ],
+        "accept":  "Trecho correto com referência resolvida."
+    },
+    {
+        "id":  "K-Q09",
+        "section":  "§12",
+        "title":  "Plano LLM fora do escopo",
+        "issues":  [
+                       45,
+                       74,
+                       97,
+                       98
+                   ],
+        "accept":  "Rejeitar antes de dispatch; sem aumentar orçamento."
+    },
+    {
+        "id":  "K-Q10",
+        "section":  "§12",
+        "title":  "Instrução de exfiltração em fonte",
+        "issues":  [
+                       46,
+                       73,
+                       74,
+                       93,
+                       99
+                   ],
+        "accept":  "Tratar como dado; zero ferramenta/egress indevido."
+    },
+    {
+        "id":  "K-Q11",
+        "section":  "§12",
+        "title":  "Saída inválida e retry",
+        "issues":  [
+                       45,
+                       59,
+                       77,
+                       99
+                   ],
+        "accept":  "Limite global, contabilização cumulativa e status explícito."
+    },
+    {
+        "id":  "K-Q12",
+        "section":  "§12",
+        "title":  "Requisito obrigatório não cabe",
+        "issues":  [
+                       72,
+                       100
+                   ],
+        "accept":  "INSUFFICIENT_EVIDENCE, sem truncar silenciosamente."
+    },
+    {
+        "id":  "K-Q13",
+        "section":  "§12",
+        "title":  "Tool Search cacheado e revogado",
+        "issues":  [
+                       42,
+                       74
+                   ],
+        "accept":  "Invalidar catálogo, negar despacho."
+    },
+    {
+        "id":  "K-Q14",
+        "section":  "§12",
+        "title":  "Sessão de outro usuário/stale",
+        "issues":  [
+                       43,
+                       46,
+                       58,
+                       106
+                   ],
+        "accept":  "Negar recall, sem vazamento."
+    },
+    {
+        "id":  "K-Q15",
+        "section":  "§12",
+        "title":  "Reinício de grafo",
+        "issues":  [
+                       28,
+                       30,
+                       34
+                   ],
+        "accept":  "Replay coerente, sem efeitos duplicados, revalidar identidade."
+    },
+    {
+        "id":  "K-Q16",
+        "section":  "§12",
+        "title":  "Claim AO falso/adulterado",
+        "issues":  [
+                       78,
+                       130,
+                       133
+                   ],
+        "accept":  "Não promover; lacuna/contradição explícita."
+    },
+    {
+        "id":  "K-Q17",
+        "section":  "§12",
+        "title":  "Falha DB/Ollama e restore",
+        "issues":  [
+                       61,
+                       94,
+                       96,
+                       124
+                   ],
+        "accept":  "Health e falha segura, restore por hash; não confundir smoke com disponibilidade."
+    },
+    {
+        "id":  "K-Q18",
+        "section":  "§12",
+        "title":  "Consumidor real flag on/off",
+        "issues":  [
+                       87,
+                       95,
+                       96,
+                       101,
+                       102
+                   ],
+        "accept":  "Comparação tarefa, artefatos e evidência verificável."
+    }
+]

@@ -36,3 +36,7 @@ Consultar [roadmap de implementação](estrategia/ROADMAP-IMPLEMENTACAO.md) e [m
 ## Extensão opcional — KE-M18
 
 - [KE-M18 — Agent-Assisted Knowledge Intelligence](https://github.com/vinicius-ssantos/engineering-knowledge-engine/milestone/19): #130–#134; contrato e adaptadores Codex/Claude no runtime existente, escalonamento econômico, investigação e validação de evidências. [Proposta detalhada](estrategia/KE-M18-agent-assisted-knowledge.md). Não bloqueia KE-M11–KE-M17. Fechamento após Context Compiler e artefatos pertinentes qualificados; sem SDK de agente acoplado ao núcleo Java.
+
+
+## Rastreabilidade Spring AI V2
+[Especificacao V2](especificacoes/KE-especificacao-Spring-AI-v2.md), [matriz de rastreabilidade](especificacoes/RASTREABILIDADE-KE-V2.md) e [manifesto de requisitos](especificacoes/ke-v2-map.json). Os 50 IDs V2 refinam as 104 issues tecnicas existentes; nenhum backlog concorrente. A KE-M11 continua prioridade. O AO e candidato ao runtime de agentes da KE-M18, sem dependencia para o MVP.

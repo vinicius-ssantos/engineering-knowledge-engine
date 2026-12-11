@@ -14,3 +14,7 @@
 - [ ] Executar openspec validate para esta change em modo strict e os testes aplicáveis; guardar comandos, SHA e saídas reais.
 - [ ] Obter revisão automatizada vinculada ao SHA e resolver achados materiais sem gate humano.
 - [ ] Registrar GO/NO-GO/ADIAR por requisito, limitações e rollback. Integrar e arquivar somente após qualificação técnica; atualizar roadmap e issues sem confundir especificação com entrega.
+
+## Refinamentos Spring AI V2 (rastreabilidade, nao duplicar tarefas)
+- #101: SAI-10, SAI-12, K-Q18. Aplicar aceites correspondentes na matriz docs/especificacoes/RASTREABILIDADE-KE-V2.md; preservar controles e decisao por evidencias.
+- #102: SAI-10, SAI-19, SAI-20, KE-E10, K-Q18. Aplicar aceites correspondentes na matriz docs/especificacoes/RASTREABILIDADE-KE-V2.md; preservar controles e decisao por evidencias.
