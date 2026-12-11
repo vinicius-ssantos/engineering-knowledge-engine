@@ -31,4 +31,8 @@ Todos os milestones começam não qualificados. Evidências devem estar ligadas 
 
 ## Ordem executável e changes OpenSpec
 
-Consultar [roadmap de implementação](estrategia/ROADMAP-IMPLEMENTACAO.md) e [manifesto de dependências](estrategia/implementation-order.json). 21 changes ativas (8 de pesquisa e 13 de entrega), 99 issues técnicas com mapeamento único. Começar contrato de produto, protocolo e correção da recuperação/autorização; avançar Context Compiler antes de otimizações. Todas as decisões e revisões são executáveis por IA autorizada, sem gate humano obrigatório. As pesquisas opcionais não bloqueiam globalmente o produto.
+Consultar [roadmap de implementação](estrategia/ROADMAP-IMPLEMENTACAO.md) e [manifesto de dependências](estrategia/implementation-order.json). O plano original tinha 21 changes (8 de pesquisa e 13 de entrega) e 99 issues técnicas; a extensão M18 acrescenta uma change e cinco issues. O manifesto mantém também as changes arquivadas para rastreabilidade. Começar contrato de produto, protocolo e correção da recuperação/autorização; avançar Context Compiler antes de otimizações. Todas as decisões e revisões são executáveis por IA autorizada, sem gate humano obrigatório. As pesquisas opcionais não bloqueiam globalmente o produto.
+
+## Extensão opcional — KE-M18
+
+- [KE-M18 — Agent-Assisted Knowledge Intelligence](https://github.com/vinicius-ssantos/engineering-knowledge-engine/milestone/19): #130–#134; contrato e adaptadores Codex/Claude no runtime existente, escalonamento econômico, investigação e validação de evidências. [Proposta detalhada](estrategia/KE-M18-agent-assisted-knowledge.md). Não bloqueia KE-M11–KE-M17. Fechamento após Context Compiler e artefatos pertinentes qualificados; sem SDK de agente acoplado ao núcleo Java.

@@ -51,3 +51,7 @@ Manifesto legível por máquina: implementation-order.json. Cada uma das 99 issu
 
 ## Andamento KE-M11
 - Etapa 01: contrato especificado e arquivado na branch de entrega; qualificacao do SHA e merge da PR ainda obrigatorios. Nao implica operacao nem fechamento das etapas 02/03.
+
+## Extensão opcional P3 — KE-M18
+
+[deliver-agent-assisted-knowledge](../../openspec/changes/deliver-agent-assisted-knowledge/proposal.md), issues #130–#134. Predecessor de fechamento: deliver-context-compiler; pesquisas e fixtures podem iniciar antes. Ordem interna #130 → #131/#132 → #133 → #134. Exigir artefatos de grafo, impacto e memória somente nos casos que os utilizam; não bloquear KE-M17 nem o caminho crítico original. [Design detalhado](KE-M18-agent-assisted-knowledge.md). O manifesto passa a mapear 104 issues em 22 changes, incluindo a arquivada; a contagem original de 99/21 acima é histórica. Sem chamadas pagas ou ampliação de autorização.

@@ -348,5 +348,22 @@
     ],
     "goal": "Benchmark independente sem KE/KE corrigido/evoluído, qualidade e custo por sucesso; decisão de maturidade e release baseada em evidência, sem garantir nota.",
     "kind": "entrega"
+  },
+  {
+    "id": "deliver-agent-assisted-knowledge",
+    "title": "M18: inteligência assistida por agentes",
+    "order": "P3",
+    "issues": [
+      130,
+      131,
+      132,
+      133,
+      134
+    ],
+    "deps": [
+      "deliver-context-compiler"
+    ],
+    "goal": "Extensão opcional: delegar investigação ao runtime autorizado, validar evidências e medir benefício/custo. Artefatos M14/M15/M16 conforme caso; não bloqueia M17.",
+    "kind": "entrega"
   }
 ]
