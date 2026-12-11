@@ -123,3 +123,7 @@ Change `deliver-agent-assisted-knowledge`. Predecessor de fechamento: deliver-co
 - https://docs.spring.io/spring-ai/reference/api/chatmodel.html
 
 Governança: OpenSpec e ADR PT-BR; decisões, edição, testes e revisão automatizada por IA autorizada. Gates técnicos, autorização e orçamento preservados. Sem instalação, execução de agente, consumo pago, alteração de outros repositórios ou qualificação nesta documentação.
+
+
+## 10. Refinamento de fronteira (11/12/2026)
+O repositorio privado agent-orchestrator (AO) passa a ser candidato explicito ao papel de coordenacao e adaptadores SDK. O MCP Code Runtime continua dono da composicao de ferramentas; AO integra Workspace/Gateway/AES/Git Authority, sem duplicar suas autoridades. Contrato SAI-17 e issues #130-134 permanecem no KE para consumo e verificacao de evidencias, nao implementacao de SDK dentro do KE. AO-28/29/30 no AO coordenam consumo e investigacao read-only; sem dependencia circular. Primeiro consumidor KE-M11 permanece independente. Nenhuma integracao AO comprovada por esta alteracao.
