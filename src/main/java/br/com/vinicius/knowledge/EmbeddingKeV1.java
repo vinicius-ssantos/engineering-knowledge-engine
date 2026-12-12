@@ -13,7 +13,7 @@ import tools.jackson.databind.ObjectMapper;
 /** Modelo local fixado. A identidade do daemon/armazenamento local é uma precondição do piloto. */
 @Component
 @Profile("recuperacao-pgvector & (contexto-api | ingestao-corpus)")
-class EmbeddingKeV1 {
+class EmbeddingKeV1 implements EmbeddingPort {
     static final String MODELO = "qwen3-embedding:0.6b";
     static final String DIGEST = "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d";
     static final int DIM = 1024;
@@ -58,7 +58,8 @@ class EmbeddingKeV1 {
         }
     }
 
-    float[] gerar(String texto) {
+    @Override
+    public float[] gerar(String texto) {
         verificarDigest();
         float[] v = sonda.gerar(texto);
         validar(v);
