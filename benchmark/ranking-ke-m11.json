@@ -1,0 +1,1379 @@
+{
+  "status": "EXECUTED",
+  "testedRevision": "a36bd31e397bb33dd960eacb137b887693eba0c5",
+  "jar_sha256": "27c3873347c061cab05c62fa48c254457f1193864ef6875c9c8bbbe862250978",
+  "query_sha256": "e117a86c9665b31ee964e7bbf57341da20a6389d423f359a801ae6b8372e12ad",
+  "model_digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+  "scopes": {
+    "central-mcp-gateway": {
+      "repository": "vinicius-ssantos/central-mcp-gateway",
+      "commitSha": "3900ffcaa5470c1a3fbe25b3c700c48281f71fb3",
+      "generation": "f2563f52c1e7db5a0d4f013a49836b400dab248a44dfa97464f83e9f7f299859",
+      "documents": 22,
+      "chunks": 76
+    },
+    "mcp-dev-workspace": {
+      "repository": "vinicius-ssantos/mcp-dev-workspace",
+      "commitSha": "0fcb12ccf84825646d1785f02333bcad719bb85c",
+      "generation": "65e4cfab25f4ea2c2175857c88c0f9c560d5bd2c10a554fd47750be87171ccff",
+      "documents": 16,
+      "chunks": 32
+    },
+    "mcp-code-runtime": {
+      "repository": "vinicius-ssantos/mcp-code-runtime",
+      "commitSha": "af99576d63ba40c232a9f04f4f019f8e466b28a4",
+      "generation": "2bc1952c2aa7e1e3ed3a50ea560e8bec9e0544452ee4aa17cdd14d8e881df009",
+      "documents": 22,
+      "chunks": 84
+    },
+    "agentic-engineering-standard": {
+      "repository": "vinicius-ssantos/agentic-engineering-standard",
+      "commitSha": "4cbe39cda8af9505c59ae276b920b95a74e4c495",
+      "generation": "1686b758e9999493030f4028d6081bdbf0f20def611ffe8410e39611a697467c",
+      "documents": 11,
+      "chunks": 31
+    }
+  },
+  "excluded_long_line": [
+    "central-mcp-gateway/docs/adr/0022-registered-oauth-clients.md",
+    "mcp-code-runtime/docs/adr/0004-resource-quota-tenant-auth.md"
+  ],
+  "excluded_policy": [
+    "central-mcp-gateway/docs/adr/0008-secrets-and-configuration-contract.md",
+    "mcp-dev-workspace/docs/adr/0011-secrets-environment.md"
+  ],
+  "summary": {
+    "lexical": {
+      "all": {
+        "n": 50,
+        "file_hits": 0,
+        "overlap_hits": 0,
+        "mrr_overlap": 0.0,
+        "p50_ms": 75.58,
+        "p95_ms": 87.81
+      },
+      "technical": {
+        "n": 7,
+        "file_hits": 0,
+        "overlap_hits": 0,
+        "mrr_overlap": 0.0,
+        "p50_ms": 77.01,
+        "p95_ms": 86.41
+      },
+      "natural": {
+        "n": 43,
+        "file_hits": 0,
+        "overlap_hits": 0,
+        "mrr_overlap": 0.0,
+        "p50_ms": 75.58,
+        "p95_ms": 87.81
+      },
+      "pt-BR": {
+        "n": 25,
+        "file_hits": 0,
+        "overlap_hits": 0,
+        "mrr_overlap": 0.0,
+        "p50_ms": 76.49,
+        "p95_ms": 87.81
+      },
+      "en": {
+        "n": 25,
+        "file_hits": 0,
+        "overlap_hits": 0,
+        "mrr_overlap": 0.0,
+        "p50_ms": 75.58,
+        "p95_ms": 87.53
+      }
+    },
+    "vetorial": {
+      "all": {
+        "n": 50,
+        "file_hits": 47,
+        "overlap_hits": 47,
+        "mrr_overlap": 0.61472,
+        "p50_ms": 230.28,
+        "p95_ms": 355.09
+      },
+      "technical": {
+        "n": 7,
+        "file_hits": 7,
+        "overlap_hits": 7,
+        "mrr_overlap": 0.66071,
+        "p50_ms": 225.63,
+        "p95_ms": 355.09
+      },
+      "natural": {
+        "n": 43,
+        "file_hits": 40,
+        "overlap_hits": 40,
+        "mrr_overlap": 0.60724,
+        "p50_ms": 232.41,
+        "p95_ms": 346.55
+      },
+      "pt-BR": {
+        "n": 25,
+        "file_hits": 23,
+        "overlap_hits": 23,
+        "mrr_overlap": 0.64133,
+        "p50_ms": 244.3,
+        "p95_ms": 375.43
+      },
+      "en": {
+        "n": 25,
+        "file_hits": 24,
+        "overlap_hits": 24,
+        "mrr_overlap": 0.58811,
+        "p50_ms": 223.71,
+        "p95_ms": 335.39
+      }
+    },
+    "hibrida": {
+      "all": {
+        "n": 50,
+        "file_hits": 47,
+        "overlap_hits": 47,
+        "mrr_overlap": 0.61841,
+        "p50_ms": 232.94,
+        "p95_ms": 337.94
+      },
+      "technical": {
+        "n": 7,
+        "file_hits": 7,
+        "overlap_hits": 7,
+        "mrr_overlap": 0.66071,
+        "p50_ms": 233.5,
+        "p95_ms": 322.07
+      },
+      "natural": {
+        "n": 43,
+        "file_hits": 40,
+        "overlap_hits": 40,
+        "mrr_overlap": 0.61153,
+        "p50_ms": 232.94,
+        "p95_ms": 337.94
+      },
+      "pt-BR": {
+        "n": 25,
+        "file_hits": 23,
+        "overlap_hits": 23,
+        "mrr_overlap": 0.64205,
+        "p50_ms": 230.77,
+        "p95_ms": 334.99
+      },
+      "en": {
+        "n": 25,
+        "file_hits": 24,
+        "overlap_hits": 24,
+        "mrr_overlap": 0.59478,
+        "p50_ms": 233.5,
+        "p95_ms": 337.94
+      }
+    }
+  },
+  "queries": [
+    {
+      "id": "H01",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 87.81
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 192.02
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 215.25
+      }
+    },
+    {
+      "id": "H02",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 209.17
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 207.25
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 90.42
+      }
+    },
+    {
+      "id": "H03",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "technical",
+      "hibrida": {
+        "file": 2,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 238.04
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 86.41
+      },
+      "vetorial": {
+        "file": 2,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 196.33
+      }
+    },
+    {
+      "id": "H04",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "technical",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 82.32
+      },
+      "vetorial": {
+        "file": 2,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 198.15
+      },
+      "hibrida": {
+        "file": 2,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 210.03
+      }
+    },
+    {
+      "id": "H05",
+      "reference_eligible": false,
+      "language": "pt-BR",
+      "class": "natural",
+      "vetorial": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 10,
+        "ms": 244.3
+      },
+      "hibrida": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 10,
+        "ms": 252.02
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 89.07
+      }
+    },
+    {
+      "id": "H06",
+      "reference_eligible": false,
+      "language": "en",
+      "class": "natural",
+      "hibrida": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 10,
+        "ms": 277.65
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 82.02
+      },
+      "vetorial": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 10,
+        "ms": 279.48
+      }
+    },
+    {
+      "id": "H07",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 86.3
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 376.0
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 204.2
+      }
+    },
+    {
+      "id": "H08",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 191.86
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 212.67
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 83.98
+      }
+    },
+    {
+      "id": "H09",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "hibrida": {
+        "file": 1,
+        "overlap": 5,
+        "returned": 10,
+        "ms": 206.5
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 80.13
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 5,
+        "returned": 10,
+        "ms": 211.76
+      }
+    },
+    {
+      "id": "H10",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 80.03
+      },
+      "vetorial": {
+        "file": 3,
+        "overlap": 3,
+        "returned": 10,
+        "ms": 335.39
+      },
+      "hibrida": {
+        "file": 3,
+        "overlap": 3,
+        "returned": 10,
+        "ms": 243.67
+      }
+    },
+    {
+      "id": "H11",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 323.03
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 196.58
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 77.14
+      }
+    },
+    {
+      "id": "H12",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "hibrida": {
+        "file": 3,
+        "overlap": 9,
+        "returned": 10,
+        "ms": 201.35
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 87.53
+      },
+      "vetorial": {
+        "file": 3,
+        "overlap": 9,
+        "returned": 10,
+        "ms": 183.73
+      }
+    },
+    {
+      "id": "H13",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 79.26
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 188.67
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 201.53
+      }
+    },
+    {
+      "id": "H14",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "vetorial": {
+        "file": 2,
+        "overlap": 3,
+        "returned": 10,
+        "ms": 195.3
+      },
+      "hibrida": {
+        "file": 2,
+        "overlap": 3,
+        "returned": 10,
+        "ms": 207.71
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 76.85
+      }
+    },
+    {
+      "id": "H15",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "hibrida": {
+        "file": 1,
+        "overlap": 4,
+        "returned": 10,
+        "ms": 248.7
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 76.91
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 4,
+        "returned": 10,
+        "ms": 227.72
+      }
+    },
+    {
+      "id": "H16",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 80.36
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 234.46
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 309.6
+      }
+    },
+    {
+      "id": "H17",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "technical",
+      "vetorial": {
+        "file": 1,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 346.54
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 201.41
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 77.01
+      }
+    },
+    {
+      "id": "H18",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 196.41
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 75.58
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 176.69
+      }
+    },
+    {
+      "id": "H19",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 73.61
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 189.24
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 191.14
+      }
+    },
+    {
+      "id": "H20",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "vetorial": {
+        "file": 2,
+        "overlap": 5,
+        "returned": 10,
+        "ms": 185.3
+      },
+      "hibrida": {
+        "file": 2,
+        "overlap": 5,
+        "returned": 10,
+        "ms": 192.06
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 70.37
+      }
+    },
+    {
+      "id": "H21",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 246.16
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 72.43
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 208.04
+      }
+    },
+    {
+      "id": "H22",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 67.38
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 233.11
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 287.08
+      }
+    },
+    {
+      "id": "H23",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "technical",
+      "vetorial": {
+        "file": 4,
+        "overlap": 8,
+        "returned": 10,
+        "ms": 355.09
+      },
+      "hibrida": {
+        "file": 4,
+        "overlap": 8,
+        "returned": 10,
+        "ms": 322.07
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 67.96
+      }
+    },
+    {
+      "id": "H24",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 232.94
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 73.45
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 212.28
+      }
+    },
+    {
+      "id": "H25",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 68.3
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 232.41
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 334.99
+      }
+    },
+    {
+      "id": "H26",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 326.34
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 223.43
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 68.46
+      }
+    },
+    {
+      "id": "H27",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 245.25
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 78.8
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 227.83
+      }
+    },
+    {
+      "id": "H28",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 79.76
+      },
+      "vetorial": {
+        "file": 6,
+        "overlap": 6,
+        "returned": 10,
+        "ms": 296.5
+      },
+      "hibrida": {
+        "file": 6,
+        "overlap": 6,
+        "returned": 10,
+        "ms": 346.71
+      }
+    },
+    {
+      "id": "H29",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "vetorial": {
+        "file": 3,
+        "overlap": 3,
+        "returned": 10,
+        "ms": 346.55
+      },
+      "hibrida": {
+        "file": 3,
+        "overlap": 3,
+        "returned": 10,
+        "ms": 194.86
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 72.4
+      }
+    },
+    {
+      "id": "H30",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "technical",
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 193.12
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 74.41
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 174.45
+      }
+    },
+    {
+      "id": "H31",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 74.55
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 219.81
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 229.08
+      }
+    },
+    {
+      "id": "H32",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "technical",
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 225.63
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 233.5
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 79.69
+      }
+    },
+    {
+      "id": "H33",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "technical",
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 306.77
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 74.16
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 268.32
+      }
+    },
+    {
+      "id": "H34",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 74.27
+      },
+      "vetorial": {
+        "file": 5,
+        "overlap": 5,
+        "returned": 10,
+        "ms": 289.91
+      },
+      "hibrida": {
+        "file": 5,
+        "overlap": 5,
+        "returned": 10,
+        "ms": 337.94
+      }
+    },
+    {
+      "id": "H35",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 309.06
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 230.77
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 76.54
+      }
+    },
+    {
+      "id": "H36",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "hibrida": {
+        "file": 2,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 243.5
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 72.78
+      },
+      "vetorial": {
+        "file": 2,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 212.2
+      }
+    },
+    {
+      "id": "H37",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 75.31
+      },
+      "vetorial": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 10,
+        "ms": 375.43
+      },
+      "hibrida": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 10,
+        "ms": 354.31
+      }
+    },
+    {
+      "id": "H38",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "vetorial": {
+        "file": 8,
+        "overlap": 8,
+        "returned": 10,
+        "ms": 177.85
+      },
+      "hibrida": {
+        "file": 8,
+        "overlap": 8,
+        "returned": 10,
+        "ms": 190.35
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 71.93
+      }
+    },
+    {
+      "id": "H39",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "hibrida": {
+        "file": 7,
+        "overlap": 7,
+        "returned": 10,
+        "ms": 200.45
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 76.49
+      },
+      "vetorial": {
+        "file": 8,
+        "overlap": 8,
+        "returned": 10,
+        "ms": 175.03
+      }
+    },
+    {
+      "id": "H40",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 77.23
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 223.71
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 239.86
+      }
+    },
+    {
+      "id": "H41",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "vetorial": {
+        "file": 1,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 230.28
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 230.35
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 73.46
+      }
+    },
+    {
+      "id": "H42",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 318.69
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 76.93
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 283.75
+      }
+    },
+    {
+      "id": "H43",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 78.52
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 314.19
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 275.17
+      }
+    },
+    {
+      "id": "H44",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "vetorial": {
+        "file": 5,
+        "overlap": 5,
+        "returned": 10,
+        "ms": 296.6
+      },
+      "hibrida": {
+        "file": 5,
+        "overlap": 5,
+        "returned": 10,
+        "ms": 289.59
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 74.36
+      }
+    },
+    {
+      "id": "H45",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 307.67
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 68.82
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 274.34
+      }
+    },
+    {
+      "id": "H46",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 72.26
+      },
+      "vetorial": {
+        "file": 2,
+        "overlap": 3,
+        "returned": 10,
+        "ms": 291.16
+      },
+      "hibrida": {
+        "file": 2,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 287.27
+      }
+    },
+    {
+      "id": "H47",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 298.32
+      },
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 287.81
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 70.74
+      }
+    },
+    {
+      "id": "H48",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "hibrida": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 297.89
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 67.43
+      },
+      "vetorial": {
+        "file": 1,
+        "overlap": 1,
+        "returned": 10,
+        "ms": 345.94
+      }
+    },
+    {
+      "id": "H49",
+      "reference_eligible": true,
+      "language": "pt-BR",
+      "class": "natural",
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 71.51
+      },
+      "vetorial": {
+        "file": 2,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 292.96
+      },
+      "hibrida": {
+        "file": 2,
+        "overlap": 2,
+        "returned": 10,
+        "ms": 222.35
+      }
+    },
+    {
+      "id": "H50",
+      "reference_eligible": true,
+      "language": "en",
+      "class": "natural",
+      "vetorial": {
+        "file": 5,
+        "overlap": 5,
+        "returned": 10,
+        "ms": 217.97
+      },
+      "hibrida": {
+        "file": 5,
+        "overlap": 5,
+        "returned": 10,
+        "ms": 224.59
+      },
+      "lexical": {
+        "file": 0,
+        "overlap": 0,
+        "returned": 0,
+        "ms": 72.43
+      }
+    }
+  ],
+  "tokens": "UNKNOWN",
+  "samples": 246,
+  "ram_free_min_gib": 11.007,
+  "vram_peak_mib": 3289.0
+}

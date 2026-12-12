@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "revisionSha": "a36bd31e397bb33dd960eacb137b887693eba0c5",
+  "policySha256": "4531ec875e09daf91dcddf9c9337f7a947b50f9dc1db0feb68b2813577ec3146",
+  "sourceManifestSha256": "9fcbed4635a36624e35f7e0a5efedce11bb4c150196f48a1f9838f6d8e7832c2",
+  "corpusSha256": "a232bf5dfd6e71d8b778168c2c91bdfffa497488d9fedd0530b3de82da338964",
+  "querySetSha256": "e117a86c9665b31ee964e7bbf57341da20a6389d423f359a801ae6b8372e12ad",
+  "modeloDigest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+  "transformVersion": "git-text-v1",
+  "strategies": [
+    "lexical",
+    "vetorial",
+    "hibrida"
+  ],
+  "jdk": "21.0.9+7-LTS-338",
+  "database": "PostgreSQL 17.12",
+  "image": "pgvector/pgvector@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd",
+  "powershell": "7.6.9",
+  "ollamaBinarySha256": "e44b55b3f10310663ac058d82d0ee18eb2bee6b20ccd0e8d992b48095961d225",
+  "environment": "Windows, loopback, banco e modelo dedicados, host compartilhado",
+  "command": "./scripts/ke-m11-pilot.ps1 -BenchmarkRanking",
+  "logCreatedUtc": "2026-12-12T16:41:30.4059426Z",
+  "logUpdatedUtc": "2026-12-12T16:43:38.1807107Z",
+  "references": {
+    "politica-ke-m11": "4531ec875e09daf91dcddf9c9337f7a947b50f9dc1db0feb68b2813577ec3146",
+    "manifesto-holdout": "9fcbed4635a36624e35f7e0a5efedce11bb4c150196f48a1f9838f6d8e7832c2",
+    "inventario-corpus": "a232bf5dfd6e71d8b778168c2c91bdfffa497488d9fedd0530b3de82da338964",
+    "ranking-ke-m11": "dabdce3250d54f67fc9527db1b9f3cf7a329894d9cf3fa73c84aa1495c1e0ab7"
+  },
+  "checks": {
+    "modelo_local_digest": "PASS",
+    "blobs_e_referencias": "PASS",
+    "ingest_central-mcp-gateway": "PASS",
+    "ingest_mcp-dev-workspace": "PASS",
+    "ingest_mcp-code-runtime": "PASS",
+    "ingest_agentic-engineering-standard": "PASS",
+    "api_pronta": "PASS",
+    "ranking_e_blobs": "PASS"
+  },
+  "decision": {
+    "vetorial": "PASS",
+    "hibrida": "PASS",
+    "independentHoldout": "NOT_TESTED",
+    "consumer": "NOT_TESTED",
+    "adoption": "NO_GO",
+    "lexical": "NO_GO"
+  }
+}

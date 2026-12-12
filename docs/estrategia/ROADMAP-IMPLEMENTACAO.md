@@ -55,3 +55,7 @@ Manifesto legível por máquina: implementation-order.json. Cada uma das 99 issu
 ## Extensão opcional P3 — KE-M18
 
 [deliver-agent-assisted-knowledge](../../openspec/changes/deliver-agent-assisted-knowledge/proposal.md), issues #130–#134. Predecessor de fechamento: deliver-context-compiler; pesquisas e fixtures podem iniciar antes. Ordem interna #130 → #131/#132 → #133 → #134. Exigir artefatos de grafo, impacto e memória somente nos casos que os utilizam; não bloquear KE-M17 nem o caminho crítico original. [Design detalhado](KE-M18-agent-assisted-knowledge.md). O manifesto passa a mapear 104 issues em 22 changes, incluindo a arquivada; a contagem original de 99/21 acima é histórica. Sem chamadas pagas ou ampliação de autorização.
+
+### Evidência de recuperação por trecho
+
+A [comparação local da #92](../RANKING-KE-M11.md) cobre quatro gerações fixadas. O fechamento da etapa 02 continua condicionado à fronteira de autorização da #93. A #94 tem [evidência operacional local](../OPERACAO-KE-M11.md). O consumidor e a decisão de adoção continuam pendentes em #95 e #96.

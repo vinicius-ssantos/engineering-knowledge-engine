@@ -5,10 +5,12 @@
 - [ ] Pré-registrar estratégia, testes, limites e rollback; validar OpenSpec strict sem interação humana.
 
 ## 2. Entregas rastreáveis
-- [ ] #92 — Entregar recuperação correta por trecho, revisão e ranking: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
-- [ ] #92 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
+- [x] #92 — Entregar recuperação correta por trecho, revisão e ranking: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
+- [x] #92 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
 - [ ] #93 — Entregar fronteira de autorização, snapshot e egress confiáveis: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
 - [ ] #93 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
+
+Evidências de #92 e limites das comparações opcionais em [Ranking KE-M11](../../../docs/RANKING-KE-M11.md).
 
 ## 3. Qualificação e encerramento
 - [ ] Executar openspec validate para esta change em modo strict e os testes aplicáveis; guardar comandos, SHA e saídas reais.
