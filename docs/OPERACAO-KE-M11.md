@@ -38,3 +38,15 @@ O teste desabilita conexões apenas na base descartável restaurada, recupera o 
 O JSON final registra hashes do dump e dos dados, amostras de RAM livre e VRAM usada no host e cinco latências aquecidas por estratégia. O p95 por posto mais próximo é o máximo dessas cinco consultas. Os valores descrevem apenas esse ensaio curto. As leituras são pontuais e incluem outros processos do host. A contagem de tokens permanece UNKNOWN.
 
 O timer Micrometer `ke.recuperacao` mede o total, a verificação inicial do snapshot, a busca lexical, o embedding, a busca vetorial, a fusão e a revalidação conforme o modo. As únicas dimensões são modo, etapa e resultado (OK ou ERRO). A aplicação usa um registro em memória quando não há outro configurado. Não há endpoint público de métricas.
+
+### Resultado do piloto de 12/12/2026
+
+O [relatório da revisão 1de4dda](../benchmark/evidencia-ke-m11-falhas-isoladas.json) registra o hash do JAR compilado com JDK 21, PostgreSQL 17.12 e pgvector 0.8.7. O primeiro ensaio em dacc392 expirou ao consultar o catálogo em inicialização. Após aguardar a resposta do catálogo em 679f4f8, os 26 controles passaram. A repetição com a instrumentação em 1de4dda também passou. O build limpo com o banco de teste v1 executou 62 testes sem falha e ignorou cinco testes condicionais. O teste snapshotInvalidoNaoReady verifica que a falha de validação da geração impede prontidão.
+
+| Modo | p50 aquecido (ms) | p95 aquecido (ms) |
+|---|---:|---:|
+| Lexical | 78,01 | 83,44 |
+| Vetorial | 182,85 | 355,33 |
+| Híbrido | 198,96 | 209,08 |
+
+Amostra de cinco trechos, uma consulta repetida e 50 leituras do host. Mínimo de 11,179 GiB de RAM livre e máximo observado de 3.233 MiB de VRAM usada. GO para operação descartável local da #94. A decisão sobre adoção continua pendente de avaliação independente e consumidor real.
