@@ -36,3 +36,5 @@ No Windows com PowerShell 7.4+, JDK 21, Docker e uma GPU NVIDIA, execute `./mvnw
 O teste desabilita conexões apenas na base descartável restaurada, recupera o acesso e encerra o Ollama do próprio ensaio. A prontidão deve sinalizar indisponibilidade nas duas falhas. A busca lexical continua operando sem modelo. O script encerra os processos e o contêiner próprios na saída. Para rollback, desative o perfil contexto-api e reverta a alteração do piloto.
 
 O JSON final registra hashes do dump e dos dados, amostras de RAM livre e VRAM usada no host e cinco latências aquecidas por estratégia. O p95 por posto mais próximo é o máximo dessas cinco consultas. Os valores descrevem apenas esse ensaio curto. As leituras são pontuais e incluem outros processos do host. A contagem de tokens permanece UNKNOWN.
+
+O timer Micrometer `ke.recuperacao` mede o total, a verificação inicial do snapshot, a busca lexical, o embedding, a busca vetorial, a fusão e a revalidação conforme o modo. As únicas dimensões são modo, etapa e resultado (OK ou ERRO). A aplicação usa um registro em memória quando não há outro configurado. Não há endpoint público de métricas.

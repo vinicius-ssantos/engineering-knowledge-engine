@@ -191,6 +191,7 @@ try{
       $metrics[$mode+'_warm']=[ordered]@{samples_ms=$times;p50_ms=$ordered[2];p95_ms=$ordered[4];tokens='UNKNOWN'}
     }
   }
+  $phaseName='health'
   $checks.procedencia_trechos='PASS'
   Expect ((Http '/api/v1/contexto' $json '').code -eq 403) 'sem_credencial'
   $body.commitSha='a'*40
@@ -202,6 +203,7 @@ try{
   $readyUri='http://127.0.0.1:18083/api/v1/health/ready?repositorio='+[Uri]::EscapeDataString($repo)+'&commitSha='+$SnapshotSha+'&geracao='+$gen
   $health=Invoke-RestMethod -Uri $readyUri -Headers @{Authorization='Bearer '+$token} -TimeoutSec 10
   Expect ($health.status -eq 'READY') 'readiness_real'
+  $phaseName='backup'
   # Dump and restore only the disposable database, never the shared instance.
   docker exec $name pg_dump -U postgres -Fc -f /tmp/ke-m11.dump ke_m11_pilot
   if($LASTEXITCODE -ne 0){throw 'backup falhou'}
@@ -256,6 +258,7 @@ try{
     $metrics.vram_peak_mib=($samples.vram_used_mib|Measure-Object -Maximum).Maximum
     $metrics.ram_free_min_gib=($samples.ram_free_gib|Measure-Object -Minimum).Minimum
   }
+  $phaseName='revocation'
   $g.revoked=$true
   $tmp=$grant+'.tmp'
   [IO.File]::WriteAllText($tmp,(@{grants=@($g)}|ConvertTo-Json -Depth 5 -Compress),$utf)
@@ -263,17 +266,13 @@ try{
   Expect ((Http '/api/v1/contexto' $json $token).code -eq 403) 'revogacao_real'
   try{Invoke-RestMethod -Uri $readyUri -Headers @{Authorization='Bearer '+$token} -TimeoutSec 10|Out-Null;throw 'readiness autorizou revogado'}catch{if(!$_.Exception.Response -or [int]$_.Exception.Response.StatusCode -ne 403){throw}}
   $checks.readiness_revogado='PASS'
+  $metrics.jar_sha256=(Get-FileHash -LiteralPath $jar).Hash.ToLowerInvariant()
   $metrics.postgresql=(docker exec $name psql -U postgres -d ke_m11_pilot -Atc 'SHOW server_version;')
   $metrics.pgvector=(docker exec $name psql -U postgres -d ke_m11_pilot -Atc "SELECT extversion FROM pg_extension WHERE extname='vector';")
   Write-Output (([ordered]@{status='PASS';testedRevision=$sha;sourceRevision=$SnapshotSha;generation=$gen;checks=$checks;metrics=$metrics;limitation='smoke local real; nao e benchmark holdout nem integracao Gateway/consumidor externo'}|ConvertTo-Json -Depth 6 -Compress))
 }catch{
-  Write-Output ('PILOT_FAILED '+$_.Exception.Message)
-  # Only error class/status lines; no secrets or raw corpus.
-  foreach($file in @('ingest.err','ingest.out','ingest-repeat.err','api.err','api.out','restore-api.err','restore-api.out')){
-    $p=Join-Path $dir $file
-    if(Test-Path $p){Get-Content $p|Select-String 'ERROR|Exception|Caused by:'|Select-Object -Last 6|ForEach-Object{ $l=$_.Line;foreach($s in @($env:POSTGRES_PASSWORD,$writer,$reader,$token)){if($s){$l=$l.Replace($s,'[REDACTED]')}};Write-Output $l }}
-  }
-  throw
+  Write-Output (([ordered]@{status='FAIL';testedRevision=$sha;phase=$phaseName;checks=$checks;host_samples=$samples;line=$_.InvocationInfo.ScriptLineNumber;errorType=$_.Exception.GetType().Name}|ConvertTo-Json -Depth 6 -Compress))
+  throw 'Falha no piloto isolado. Consulte a fase e os checks registrados.'
 }finally{
   foreach($p in @($proc,$api,$ollama)){if($p -and !$p.HasExited){$p.Kill($true);$p.WaitForExit()}}
   if($started){docker stop $name|Out-Null}

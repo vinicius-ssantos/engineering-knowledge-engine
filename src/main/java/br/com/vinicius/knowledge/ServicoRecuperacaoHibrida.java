@@ -1,5 +1,6 @@
 package br.com.vinicius.knowledge;
 
+import br.com.vinicius.knowledge.MetricasRecuperacao.Etapa;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -37,10 +38,12 @@ class ServicoRecuperacaoHibrida {
 
     private final JdbcTemplate jdbc;
     private final EmbeddingPort embedding;
+    private final MetricasRecuperacao metricas;
 
-    ServicoRecuperacaoHibrida(JdbcTemplate jdbc, EmbeddingPort embedding) {
+    ServicoRecuperacaoHibrida(JdbcTemplate jdbc, EmbeddingPort embedding, MetricasRecuperacao metricas) {
         this.jdbc = jdbc;
         this.embedding = embedding;
+        this.metricas = metricas;
     }
 
     static void validarConsulta(String consulta, Modo modo, int k, int limite) {
@@ -74,10 +77,21 @@ class ServicoRecuperacaoHibrida {
     List<ResultadoHibrido> buscar(String consulta, EscopoKe escopo, Modo modo, int kRrf, int limite) {
         validarConsulta(consulta, modo, kRrf, limite);
         Objects.requireNonNull(escopo);
-        Set<String> entradas = verificarSnapshot(escopo);
-        List<Candidato> lexical = modo == Modo.VETORIAL ? List.of() : buscarLexical(consulta, escopo);
-        List<Candidato> vetorial = modo == Modo.LEXICAL ? List.of() :
-            buscarVetorial(ServicoIngestao.formatarVetor(EmbeddingPort.gerarValidado(embedding, consulta)), escopo);
+        return metricas.medir(modo, Etapa.TOTAL, () -> recuperar(consulta, escopo, modo, kRrf, limite));
+    }
+
+    private List<ResultadoHibrido> recuperar(String consulta, EscopoKe escopo, Modo modo, int kRrf, int limite) {
+        Set<String> entradas = metricas.medir(modo, Etapa.SNAPSHOT, () -> verificarSnapshot(escopo));
+        List<Candidato> lexical = modo == Modo.VETORIAL ? List.of() :
+            metricas.medir(modo, Etapa.LEXICAL, () -> buscarLexical(consulta, escopo));
+        List<Candidato> vetorial;
+        if (modo == Modo.LEXICAL) {
+            vetorial = List.of();
+        } else {
+            var vetor = metricas.medir(modo, Etapa.EMBEDDING,
+                () -> ServicoIngestao.formatarVetor(EmbeddingPort.gerarValidado(embedding, consulta)));
+            vetorial = metricas.medir(modo, Etapa.VETORIAL, () -> buscarVetorial(vetor, escopo));
+        }
         List<ResultadoHibrido> saida;
         if (modo != Modo.HIBRIDA) {
             var ranking = modo == Modo.LEXICAL ? lexical : vetorial;
@@ -86,9 +100,9 @@ class ServicoRecuperacaoHibrida {
             Map<Chave, ResultadoHibrido> resultados = new HashMap<>();
             lexical.forEach(c -> resultados.put(c.id(), c.resultado()));
             vetorial.forEach(c -> resultados.putIfAbsent(c.id(), c.resultado()));
-            saida = fusaoRRF(lexical.stream().map(Candidato::id).toList(),
+            saida = metricas.medir(modo, Etapa.FUSAO, () -> fusaoRRF(lexical.stream().map(Candidato::id).toList(),
                     vetorial.stream().map(Candidato::id).toList(), kRrf).entrySet().stream()
-                .limit(limite).map(s -> comScore(resultados.get(s.getKey()), s.getValue())).toList();
+                .limit(limite).map(s -> comScore(resultados.get(s.getKey()), s.getValue())).toList());
         }
         for (var r : saida) {
             EscopoKe.validarCaminho(r.caminho());
@@ -99,7 +113,7 @@ class ServicoRecuperacaoHibrida {
                 !entradas.contains(ManifestoKe.entrada(r.caminho(),r.linhaInicio(),r.linhaFim(),r.conteudoHash())))
                 throw new SnapshotIndisponivel();
         }
-        verificarSnapshot(escopo);
+        metricas.medir(modo, Etapa.REVALIDACAO, () -> verificarSnapshot(escopo));
         return saida;
     }
 
