@@ -2,6 +2,7 @@ package br.com.vinicius.knowledge;
 
 import java.util.Map;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -45,6 +46,6 @@ class SaudeKeController {
     }
 
     private ResponseEntity<Map<String,String>> resposta(int code,String status) {
-        return ResponseEntity.status(code).body(Map.of("status",status));
+        return ResponseEntity.status(code).cacheControl(CacheControl.noStore()).body(Map.of("status",status));
     }
 }

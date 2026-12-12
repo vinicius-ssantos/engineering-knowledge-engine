@@ -22,3 +22,9 @@ Desabilitar o opt-in e interromper somente os processos próprios. Não reabilit
 ## Evidência e limitações
 
 O piloto real é smoke de ingestão e três modos HTTP, não holdout representativo, nem execução de tarefa por consumidor. Não extrapolar latência isolada para p95. Autenticação de serviço local não é OAuth Gateway; o adaptador real permanece #95. O gate #96 deve bloquear GO sem o corpus, métricas por estratégia e evidência de consumidor. Sem gates humanos; decisões por testes e autorização técnica.
+
+## Política e saída da API v1
+
+Use um único objeto JSON por arquivo de política e por requisição. Chaves repetidas, campos desconhecidos e conversões de tipo são rejeitados. Informe `revoked` como booleano e `limite` e `kRrf` como inteiros. A política inválida nega acesso. Para revogar todos os consumidores, substitua atomicamente o arquivo por `{"grants":[]}`. As respostas de contexto e de prontidão enviam `Cache-Control: no-store`.
+
+O teste `autorizaHttpComLeitorRestritoERevogaSemCache` usa somente o banco descartável `ke_m11_fixture` do CI, com uma role de leitura temporária. Não conceda criação de roles ao processo da API. O teste verifica isolamento entre dois repositórios, texto não confiável, revogação e ausência dos marcadores privados nos logs capturados. O teste cobre a credencial local do piloto. A integração com o consumidor externo continua em #95.
