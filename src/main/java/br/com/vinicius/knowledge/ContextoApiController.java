@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -54,7 +55,7 @@ class ContextoApiController {
         try {
             byte[] bytes = http.getInputStream().readNBytes(MAX_BODY + 1);
             if (bytes.length > MAX_BODY) return erro(400,"INVALID_REQUEST",id);
-            req = mapper.readValue(bytes, Requisicao.class);
+            req = EntradaJsonKe.ler(bytes, Requisicao.class);
             escopo = new EscopoKe(req.repositorio(), req.commitSha(), req.geracao());
             modo = switch (req.modo()) {
                 case "lexical" -> ServicoRecuperacaoHibrida.Modo.LEXICAL;
@@ -76,7 +77,15 @@ class ContextoApiController {
             boolean truncado = false;
             String consultaHash = HashesKe.sha256(req.consulta());
             for (var r : encontrados) {
-                if (!escopo.repositorio().equals(r.repositorio()) || !escopo.commitSha().equals(r.commitSha()) ||
+                try {
+                    EscopoKe.validarCaminho(r.caminho());
+                } catch (IllegalArgumentException invalido) {
+                    return erro(409,"STALE",id);
+                }
+                if (r.linhaInicio() < 1 || r.linhaFim() < r.linhaInicio() ||
+                    !EmbeddingKeV1.DIGEST.equals(r.modeloDigest()) ||
+                    !ServicoRecuperacaoHibrida.TRANSFORMACAO.equals(r.transformacao()) ||
+                    !escopo.repositorio().equals(r.repositorio()) || !escopo.commitSha().equals(r.commitSha()) ||
                     !escopo.geracao().equals(r.geracao()) || !HashesKe.sha256(r.conteudo()).equals(r.conteudoHash()) ||
                     FiltroSegredos.temSegredo(r.conteudo()) || !Double.isFinite(r.score()))
                     return erro(409,"STALE",id);
@@ -100,7 +109,7 @@ class ContextoApiController {
                 id, HashesKe.sha256(identidade.get().valor()),
                 HashesKe.sha256(escopo.repositorio()+"/"+escopo.commitSha()+"/"+escopo.geracao()),
                 resposta.status(), chunks.size());
-            return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(bytes);
+            return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_JSON).body(bytes);
         } catch (ServicoRecuperacaoHibrida.SnapshotIndisponivel e) {
             return erro(409,"STALE",id);
         } catch (Exception e) {
@@ -122,6 +131,6 @@ class ContextoApiController {
     private ResponseEntity<byte[]> erro(int http, String status, String id) {
         log.info("ke_v1 correlacao={} status={}",id,status);
         var r = new Resposta(1,id,status,null,null,null,null,null,null,List.of(),0,false);
-        return ResponseEntity.status(http).contentType(MediaType.APPLICATION_JSON).body(serializar(r));
+        return ResponseEntity.status(http).cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_JSON).body(serializar(r));
     }
 }

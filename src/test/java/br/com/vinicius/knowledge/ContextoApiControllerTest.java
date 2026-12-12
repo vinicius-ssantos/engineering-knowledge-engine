@@ -27,7 +27,7 @@ class ContextoApiControllerTest {
     @BeforeEach void setup() throws Exception {
         arquivo=dir.resolve("grants.json");
         gravar(false,"2030-01-01T00:00:00Z");
-        var politica=new PoliticaAcessoKe(arquivo.toString(),mapper,Clock.fixed(
+        var politica=new PoliticaAcessoKe(arquivo.toString(),Clock.fixed(
             Instant.parse("2026-12-10T00:00:00Z"),ZoneOffset.UTC));
         recuperacao=mock(ServicoRecuperacaoHibrida.class);
         mvc=MockMvcBuilders.standaloneSetup(new ContextoApiController(recuperacao,politica,mapper)).build();
@@ -43,6 +43,47 @@ class ContextoApiControllerTest {
     ServicoRecuperacaoHibrida.ResultadoHibrido resultado(String texto) {
         return new ServicoRecuperacaoHibrida.ResultadoHibrido("owner/repo",SHA,GEN,"docs/a.md",2,3,
             texto,HashesKe.sha256(texto),EmbeddingKeV1.DIGEST,ServicoRecuperacaoHibrida.TRANSFORMACAO,0.9);
+    }
+
+    @Test void politicaAmbiguaNaoAutoriza() throws Exception {
+        String original = Files.readString(arquivo);
+        for (String politica : List.of(original.replace("false", "\"false\""),
+                original.replace("false", "0"), original.replace("false", "true,\"revoked\":false"),
+                original + " {}", original.replace("\"consumer\"", "42"))) {
+            Files.writeString(arquivo, politica);
+            mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN)
+                    .contentType(MediaType.APPLICATION_JSON).content(body()))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.chunks").isEmpty());
+        }
+        verifyNoInteractions(recuperacao);
+    }
+
+    @Test void rejeitaJsonAmbiguoAntesDaBusca() throws Exception {
+        for (String json : List.of(body() + " {}", body().replace("60", "60.5"),
+                body().replace("60", "\"60\""), body().replace("\"consulta segura\"", "42"),
+                "{\"repositorio\":\"other/repo\"," + body().substring(1),
+                "{\"identidade\":\"admin\"," + body().substring(1))) {
+            mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN)
+                    .contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.chunks").isEmpty());
+        }
+        verifyNoInteractions(recuperacao);
+    }
+
+    @Test void metadadoInvalidoDescartaTodaResposta() throws Exception {
+        var ok = resultado("trecho privado");
+        for (String campo : List.of("caminho", "linhaInicio", "linhaFim", "modeloDigest", "transformacao")) {
+            var invalido = new ServicoRecuperacaoHibrida.ResultadoHibrido("owner/repo", SHA, GEN,
+                campo.equals("caminho") ? "../fora" : ok.caminho(), campo.equals("linhaInicio") ? 0 : 2,
+                campo.equals("linhaFim") ? 1 : 3, ok.conteudo(), ok.conteudoHash(),
+                campo.equals("modeloDigest") ? GEN : ok.modeloDigest(),
+                campo.equals("transformacao") ? "outra" : ok.transformacao(), ok.score());
+            when(recuperacao.buscar(anyString(),any(),any(),anyInt(),anyInt())).thenReturn(List.of(ok, invalido));
+            mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN)
+                    .contentType(MediaType.APPLICATION_JSON).content(body()))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.chunks").isEmpty())
+                .andExpect(r -> assertFalse(r.getResponse().getContentAsString().contains("trecho privado")));
+        }
     }
 
     @Test void legadoNaoConfiaEmClaims() throws Exception {
@@ -84,6 +125,7 @@ class ContextoApiControllerTest {
         when(recuperacao.buscar(anyString(),eq(SCOPE),eq(ServicoRecuperacaoHibrida.Modo.LEXICAL),eq(60),eq(10)))
             .thenReturn(List.of(resultado("texto seguro")));
         mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(header().string("Cache-Control", "no-store"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("OK"))
             .andExpect(jsonPath("$.versao").value(1)).andExpect(jsonPath("$.chunks[0].commitSha").value(SHA))
             .andExpect(jsonPath("$.chunks[0].conteudoHash").value(HashesKe.sha256("texto seguro")))
@@ -95,6 +137,7 @@ class ContextoApiControllerTest {
             gravar(true,"2030-01-01T00:00:00Z"); return List.of(resultado("nao pode sair"));
         });
         mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(header().string("Cache-Control", "no-store"))
             .andExpect(status().isForbidden()).andExpect(jsonPath("$.chunks").isEmpty());
     }
     @Test void segredoOuHashDivergenteNaoSai() throws Exception {

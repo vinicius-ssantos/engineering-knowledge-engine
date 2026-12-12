@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.ObjectMapper;
 
 /** Política de credencial de serviço do piloto, externa ao corpo da requisição.
  * Não substitui OAuth/atestação do Gateway. Sem política válida, não há acesso. */
@@ -18,7 +17,6 @@ import tools.jackson.databind.ObjectMapper;
 @Profile("contexto-api")
 class PoliticaAcessoKe {
     private final String arquivo;
-    private final ObjectMapper mapper;
     private final Clock clock;
     private static final int MAX_POLICY = 65536;
 
@@ -28,13 +26,12 @@ class PoliticaAcessoKe {
     record Identidade(String valor) {}
 
     @Autowired
-    PoliticaAcessoKe(@Value("${ke.v1.grants-file:}") String arquivo, ObjectMapper mapper) {
-        this(arquivo, mapper, Clock.systemUTC());
+    PoliticaAcessoKe(@Value("${ke.v1.grants-file:}") String arquivo) {
+        this(arquivo, Clock.systemUTC());
     }
 
-    PoliticaAcessoKe(String arquivo, ObjectMapper mapper, Clock clock) {
+    PoliticaAcessoKe(String arquivo, Clock clock) {
         this.arquivo = arquivo;
-        this.mapper = mapper;
         this.clock = clock;
     }
 
@@ -50,7 +47,7 @@ class PoliticaAcessoKe {
                 bytes = in.readNBytes(MAX_POLICY + 1);
             }
             if (bytes.length > MAX_POLICY) return Optional.empty();
-            Politica politica = mapper.readValue(bytes, Politica.class);
+            Politica politica = EntradaJsonKe.ler(bytes, Politica.class);
             if (politica == null || politica.grants() == null || politica.grants().length > 256) return Optional.empty();
             Grant match = null;
             for (Grant g : politica.grants()) {

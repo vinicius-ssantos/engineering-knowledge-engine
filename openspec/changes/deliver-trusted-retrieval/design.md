@@ -35,3 +35,7 @@ Refinamentos e referências: https://github.com/vinicius-ssantos/engineering-kno
 ## #92 — Ensaio de estabilidade sobre 0868138
 
 Comparar o desempate por ID serial com a chave natural única dentro da geração. Manter rankings lexical e vetorial opostos e inverter a ordem de inserção. Exigir os mesmos trechos e scores RRF nas duas cargas. Rejeitar vetores inválidos antes da busca vetorial e manter a rota lexical sem modelo. Usar a imagem pgvector fixada no CI com banco descartável. Rollback por reversão do commit, sem migração de dados. A comparação de modelos e ANN permanece separada.
+
+## #93 — Autorização da API v1 sobre 30f19fb
+
+Exigir JSON inequívoco para política e requisição, sem alterar o leitor global do Spring. Exigir respostas sem cache e validar metadados antes da saída. Testar negação antes da busca, revogação durante a busca e descarte integral de resultados inconsistentes. Reverter o commit com o perfil contexto-api desativado em caso de regressão.
