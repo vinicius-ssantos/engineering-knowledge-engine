@@ -78,6 +78,28 @@ class RecuperacaoConfiavelPgVectorTest {
             assertEquals(r,service.buscar("kafka",e,modo,60,3));
         }
     }
+    @Test void empateRrfIndependeDaOrdemDeInsercao(){
+        var a = new ManifestoKe.Trecho("a.md", 2, 2, "kafka kafka");
+        var b = new ManifestoKe.Trecho("a.md", 10, 10, "kafka");
+        when(embedding.gerar("kafka")).thenReturn(vetor(0));
+        for (boolean inverter : List.of(true, false)) {
+            var e = inverter ? inserir("owner/repo", SHA1, List.of(b,a), 0,1)
+                             : inserir("owner/repo", SHA1, List.of(a,b), 1,0);
+            var r = service.buscar("kafka", e, ServicoRecuperacaoHibrida.Modo.HIBRIDA, 60, 2);
+            assertEquals(List.of(2,10), r.stream().map(x -> x.linhaInicio()).toList());
+            for (var item : r) assertEquals(1.0/61 + 1.0/62, item.score(), 1e-12);
+            jdbc.update("DELETE FROM ke_chunk_v1 WHERE geracao = ?", e.geracao());
+            jdbc.update("DELETE FROM ke_snapshot_v1 WHERE geracao = ?", e.geracao());
+        }
+    }
+
+    @Test void rejeitaVetorInvalidoDoProvedor(){
+        var e = fixture();
+        when(embedding.gerar("kafka")).thenReturn(new float[1024]);
+        assertThrows(IllegalArgumentException.class, () ->
+            service.buscar("kafka", e, ServicoRecuperacaoHibrida.Modo.VETORIAL, 60, 2));
+    }
+
     @Test void geracaoAusenteOuIncompletaBloqueia(){
         var e=fixture();
         assertThrows(ServicoRecuperacaoHibrida.SnapshotIndisponivel.class,()->service.buscar("q",

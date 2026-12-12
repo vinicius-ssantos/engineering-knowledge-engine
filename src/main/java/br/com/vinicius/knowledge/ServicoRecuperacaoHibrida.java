@@ -24,13 +24,21 @@ class ServicoRecuperacaoHibrida {
     record ResultadoHibrido(String repositorio, String commitSha, String geracao, String caminho,
         int linhaInicio, int linhaFim, String conteudo, String conteudoHash,
         String modeloDigest, String transformacao, double score) {}
-    private record Candidato(long id, ResultadoHibrido resultado) {}
+    // O filtro SQL fixa uma geração. A restrição UNIQUE identifica o trecho dentro dela.
+    private record Chave(String caminho, int inicio, int fim) implements Comparable<Chave> {
+        private static final Comparator<Chave> ORDEM = Comparator.comparing(Chave::caminho)
+            .thenComparingInt(Chave::inicio).thenComparingInt(Chave::fim);
+
+        @Override
+        public int compareTo(Chave outra) { return ORDEM.compare(this, outra); }
+    }
+    private record Candidato(Chave id, ResultadoHibrido resultado) {}
     private record Snapshot(String manifesto, int total) {}
 
     private final JdbcTemplate jdbc;
-    private final EmbeddingKeV1 embedding;
+    private final EmbeddingPort embedding;
 
-    ServicoRecuperacaoHibrida(JdbcTemplate jdbc, EmbeddingKeV1 embedding) {
+    ServicoRecuperacaoHibrida(JdbcTemplate jdbc, EmbeddingPort embedding) {
         this.jdbc = jdbc;
         this.embedding = embedding;
     }
@@ -69,13 +77,13 @@ class ServicoRecuperacaoHibrida {
         Set<String> entradas = verificarSnapshot(escopo);
         List<Candidato> lexical = modo == Modo.VETORIAL ? List.of() : buscarLexical(consulta, escopo);
         List<Candidato> vetorial = modo == Modo.LEXICAL ? List.of() :
-            buscarVetorial(ServicoIngestao.formatarVetor(embedding.gerar(consulta)), escopo);
+            buscarVetorial(ServicoIngestao.formatarVetor(EmbeddingPort.gerarValidado(embedding, consulta)), escopo);
         List<ResultadoHibrido> saida;
         if (modo != Modo.HIBRIDA) {
             var ranking = modo == Modo.LEXICAL ? lexical : vetorial;
             saida = ranking.stream().limit(limite).map(Candidato::resultado).toList();
         } else {
-            Map<Long, ResultadoHibrido> resultados = new HashMap<>();
+            Map<Chave, ResultadoHibrido> resultados = new HashMap<>();
             lexical.forEach(c -> resultados.put(c.id(), c.resultado()));
             vetorial.forEach(c -> resultados.putIfAbsent(c.id(), c.resultado()));
             saida = fusaoRRF(lexical.stream().map(Candidato::id).toList(),
@@ -101,7 +109,7 @@ class ServicoRecuperacaoHibrida {
     }
 
     private static final String COLUNAS = """
-        c.id, g.repositorio, g.commit_sha, g.geracao, c.caminho, c.linha_inicio,
+        g.repositorio, g.commit_sha, g.geracao, c.caminho, c.linha_inicio,
         c.linha_fim, c.conteudo, c.conteudo_hash, g.modelo_digest, g.transformacao,
         """;
     private static final String FILTRO = """
@@ -114,7 +122,7 @@ class ServicoRecuperacaoHibrida {
         return jdbc.query("WITH q AS (SELECT plainto_tsquery('portuguese', ?) AS t) SELECT " +
             COLUNAS + " ts_rank_cd(to_tsvector('portuguese', c.conteudo), q.t) AS score " +
             FILTRO + " AND to_tsvector('portuguese', c.conteudo) @@ q.t " +
-            "ORDER BY score DESC, c.caminho, c.linha_inicio, c.linha_fim, c.id LIMIT ?",
+            "ORDER BY score DESC, c.caminho, c.linha_inicio, c.linha_fim LIMIT ?",
             ServicoRecuperacaoHibrida::mapear, consulta, e.geracao(), e.repositorio(), e.commitSha(),
             DIGEST, TRANSFORMACAO, MAX_CANDIDATOS);
     }
@@ -122,17 +130,18 @@ class ServicoRecuperacaoHibrida {
     private List<Candidato> buscarVetorial(String vetor, EscopoKe e) {
         return jdbc.query("WITH q AS (SELECT ?::vector AS v) SELECT " +
             COLUNAS + " 1 - (c.embedding <=> q.v) AS score " + FILTRO +
-            " ORDER BY c.embedding <=> q.v, c.caminho, c.linha_inicio, c.linha_fim, c.id LIMIT ?",
+            " ORDER BY c.embedding <=> q.v, c.caminho, c.linha_inicio, c.linha_fim LIMIT ?",
             ServicoRecuperacaoHibrida::mapear, vetor, e.geracao(), e.repositorio(), e.commitSha(),
             DIGEST, TRANSFORMACAO, MAX_CANDIDATOS);
     }
 
     private static Candidato mapear(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
-        return new Candidato(rs.getLong("id"), new ResultadoHibrido(rs.getString("repositorio"),
+        var resultado = new ResultadoHibrido(rs.getString("repositorio"),
             rs.getString("commit_sha").stripTrailing(), rs.getString("geracao").stripTrailing(),
             rs.getString("caminho"), rs.getInt("linha_inicio"), rs.getInt("linha_fim"), rs.getString("conteudo"),
             rs.getString("conteudo_hash").stripTrailing(), rs.getString("modelo_digest").stripTrailing(),
-            rs.getString("transformacao"), rs.getDouble("score")));
+            rs.getString("transformacao"), rs.getDouble("score"));
+        return new Candidato(new Chave(resultado.caminho(), resultado.linhaInicio(), resultado.linhaFim()), resultado);
     }
 
     /** Uma contribuição por identidade/ranking; desempate estável por identidade. */

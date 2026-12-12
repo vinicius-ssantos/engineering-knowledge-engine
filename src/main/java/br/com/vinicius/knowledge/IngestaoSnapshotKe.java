@@ -17,9 +17,9 @@ class IngestaoSnapshotKe {
     record Entrada(String repository, String commitSha, List<String> paths) {}
     record Publicacao(EscopoKe escopo, int chunks, boolean nova) {}
     private final JdbcTemplate jdbc;
-    private final EmbeddingKeV1 embedding;
+    private final EmbeddingPort embedding;
 
-    IngestaoSnapshotKe(JdbcTemplate jdbc, EmbeddingKeV1 embedding) {
+    IngestaoSnapshotKe(JdbcTemplate jdbc, EmbeddingPort embedding) {
         this.jdbc=jdbc;
         this.embedding=embedding;
     }
@@ -51,8 +51,7 @@ class IngestaoSnapshotKe {
         }
         List<String> vetores=new ArrayList<>();
         for (var t:trechos) {
-            float[] vetor=embedding.gerar(t.conteudo());
-            EmbeddingKeV1.validar(vetor);
+            float[] vetor=EmbeddingPort.gerarValidado(embedding, t.conteudo());
             vetores.add(ServicoIngestao.formatarVetor(vetor));
         }
         var tx=new TransactionTemplate(new DataSourceTransactionManager(Objects.requireNonNull(jdbc.getDataSource())));

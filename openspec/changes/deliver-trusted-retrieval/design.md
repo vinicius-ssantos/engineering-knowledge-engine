@@ -31,3 +31,7 @@ Implementar controles qualificados de #46/#66/#67/#74: identidade autenticada, a
 
 Critérios: Testes negativos de identidade forjada, path traversal, symlink, SHA divergente, corrida de revogação, cache, logs, prompt injection e limite serializado; zero vazamento nas fixtures; evidência de autenticação fim a fim e leitura de blobs exatos; fallback não contorna negação.
 Refinamentos e referências: https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/93
+
+## #92 — Ensaio de estabilidade sobre 0868138
+
+Comparar o desempate por ID serial com a chave natural única dentro da geração. Manter rankings lexical e vetorial opostos e inverter a ordem de inserção. Exigir os mesmos trechos e scores RRF nas duas cargas. Rejeitar vetores inválidos antes da busca vetorial e manter a rota lexical sem modelo. Usar a imagem pgvector fixada no CI com banco descartável. Rollback por reversão do commit, sem migração de dados. A comparação de modelos e ANN permanece separada.
