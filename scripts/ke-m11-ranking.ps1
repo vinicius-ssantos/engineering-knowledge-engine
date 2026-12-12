@@ -70,6 +70,7 @@ $inventory=Read-PinnedJson 'inventario-corpus.json' 'a232bf5dfd6e71d8b778168c2c9
 $holdout=Read-PinnedJson 'manifesto-holdout.json' '9fcbed4635a36624e35f7e0a5efedce11bb4c150196f48a1f9838f6d8e7832c2'
 $queries=Read-PinnedJson 'consultas-holdout.json' $holdout.query_sha256
 $excluded=@('central-mcp-gateway/docs/adr/0022-registered-oauth-clients.md','mcp-code-runtime/docs/adr/0004-resource-quota-tenant-auth.md')
+$denied=@('central-mcp-gateway/docs/adr/0008-secrets-and-configuration-contract.md','mcp-dev-workspace/docs/adr/0011-secrets-environment.md')
 $lines=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
 foreach($doc in $inventory.documents){
   if($doc.commit -cne $holdout.snapshots[$doc.repository]){throw 'snapshot divergente'}
@@ -85,7 +86,8 @@ foreach($q in $queries){
   $span=($lines[$key][($q.start-1)..($q.end-1)] | ForEach-Object {$_.TrimEnd([char]13,[char]10)}) -join "`n"
   if($ref.Count -ne 1 -or $ref[0].commit -cne $holdout.snapshots[$q.repo] -or (Hash-Text $span) -cne $ref[0].span_sha256){throw 'referencia divergente'}
 }
-Expect ($lines.Count -eq 73 -and $queries.Count -eq 50) 'blobs_e_referencias'
+foreach($key in $denied){if(!$lines.Remove($key)){throw 'exclusao de politica divergente'}}
+Expect ($lines.Count -eq 71 -and $queries.Count -eq 50) 'blobs_e_referencias'
 $env:SPRING_DATASOURCE_URL='jdbc:postgresql://127.0.0.1:55439/ke_m11_pilot'
 $env:SPRING_DATASOURCE_USERNAME='ke_writer'
 $env:SPRING_DATASOURCE_PASSWORD=$writer
@@ -130,7 +132,7 @@ for($i=-1;$i -lt $queries.Count;$i++){
   $scope=$scopes[$q.repo]
   $body=[ordered]@{repositorio=$scope.repository;commitSha=$scope.commitSha;geracao=$scope.generation;consulta=$q.query;limite=10;kRrf=60}
   $class=if($q.query -cmatch '\b[A-Z]{2,}\b|[_/]|[a-z][A-Z]'){'technical'}else{'natural'}
-  $record=[ordered]@{id=$q.id;language=$q.language;class=$class}
+  $record=[ordered]@{id=$q.id;reference_eligible=(($q.repo+'/'+$q.path) -cnotin $denied);language=$q.language;class=$class}
   foreach($j in 0..2){
     $mode=$modes[($i+3+$j)%3]
     $body.modo=$mode
@@ -149,6 +151,6 @@ foreach($mode in $modes){
 }
 Expect ($results.Count -eq 50) 'ranking_e_blobs'
 [ordered]@{status='EXECUTED';testedRevision=$sha;jar_sha256=(Get-FileHash -LiteralPath $jar).Hash.ToLowerInvariant()
-  query_sha256=$holdout.query_sha256;model_digest=$digest;scopes=$scopes;excluded=$excluded;summary=$summary;queries=$results
+  query_sha256=$holdout.query_sha256;model_digest=$digest;scopes=$scopes;excluded_long_line=$excluded;excluded_policy=$denied;summary=$summary;queries=$results
   tokens='UNKNOWN';samples=$samples.Count;ram_free_min_gib=($samples.ram_free_gib|Measure-Object -Minimum).Minimum
   vram_peak_mib=($samples.vram_used_mib|Measure-Object -Maximum).Maximum} | ConvertTo-Json -Depth 8 -Compress
