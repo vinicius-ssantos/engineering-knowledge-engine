@@ -59,7 +59,13 @@ function Start-PilotOllama {
   $script:ollama=Start-Process -FilePath (Get-Command ollama.exe).Source -ArgumentList 'serve' -Environment $config -WindowStyle Hidden -PassThru -RedirectStandardError (Join-Path $dir 'ollama.err') -RedirectStandardOutput (Join-Path $dir 'ollama.out')
   for($i=0;$i -lt 30;$i++){
     if($ollama.HasExited){throw 'Ollama proprio encerrou'}
-    if(Get-NetTCPConnection -LocalPort 11434 -State Listen -OwningProcess $ollama.Id -ErrorAction SilentlyContinue){return}
+    if(Get-NetTCPConnection -LocalPort 11434 -State Listen -OwningProcess $ollama.Id -ErrorAction SilentlyContinue){
+      try{
+        $catalog=Invoke-RestMethod -Uri 'http://127.0.0.1:11434/api/tags' -NoProxy -MaximumRedirection 0 -TimeoutSec 2
+        if($catalog.models){return}
+      }catch [System.Threading.Tasks.TaskCanceledException]{}
+    }
+    if($elapsed.Elapsed.TotalSeconds -ge 45){break}
     Start-Sleep -Milliseconds 300
   }
   throw 'Ollama proprio indisponivel'
@@ -116,7 +122,7 @@ try{
     Start-Sleep -Milliseconds 250
   }
   if($IsolatedFailureTest){Start-PilotOllama}
-  $models=(Invoke-RestMethod -Uri 'http://127.0.0.1:11434/api/tags' -TimeoutSec 3).models
+  $models=(Invoke-RestMethod -Uri 'http://127.0.0.1:11434/api/tags' -MaximumRedirection 0 -TimeoutSec 3).models
   Expect (@($models|Where-Object{$_.name -eq 'qwen3-embedding:0.6b' -and $_.digest -eq 'ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d'}).Count -eq 1) 'modelo_local_digest'
   $metrics.ram_preflight_min_gib=[math]::Round(($ram|Measure-Object -Minimum).Minimum,2)
   $env:POSTGRES_PASSWORD=[guid]::NewGuid().ToString('N')
