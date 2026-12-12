@@ -37,3 +37,7 @@ Executar protocolo #80/#87 em corpus autorizado, preservando histórico; estabel
 
 Critérios: Reprodução lexical/vetorial/híbrida por trecho e tarefa, p95 por estratégia, custo e recursos, testes independentes e isolamento; comparar sem KE vs piloto; publicar GO/NO-GO/ADIAR no SHA exato; ausência de execução real é NOT_TESTED; nenhuma adoção se falha crítica.
 Refinamentos e referências: https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/96
+
+## #94 — Ensaio operacional a partir de 97ed2d3
+
+Usar JDK 21, pgvector por digest e apenas a cópia local verificada do modelo. Exigir cinco leituras de RAM livre ≥ 8 GiB, disco ≥ 15 GiB e VRAM observável antes do ensaio de falhas. Interromper com RAM livre < 4 GiB. Registrar amostras do host por fase, sem atribuir causalidade. Medir cinco consultas aquecidas por modo e p50/p95 por posto mais próximo. Exigir igualdade do hash do dump e do conteúdo lógico restaurado. Com o banco isolado indisponível exigir 503 de prontidão e consulta. Sem o Ollama próprio exigir 503 de prontidão e busca vetorial, 200 lexical e liveness preservada. Não alterar instâncias compartilhadas. Reverter pelo desligamento do perfil e remoção das fixtures próprias. Nenhum resultado de smoke autoriza adoção.

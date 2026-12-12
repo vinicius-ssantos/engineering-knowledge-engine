@@ -28,3 +28,11 @@ O piloto real é smoke de ingestão e três modos HTTP, não holdout representat
 Use um único objeto JSON por arquivo de política e por requisição. Chaves repetidas, campos desconhecidos e conversões de tipo são rejeitados. Informe `revoked` como booleano e `limite` e `kRrf` como inteiros. A política inválida nega acesso. Para revogar todos os consumidores, substitua atomicamente o arquivo por `{"grants":[]}`. As respostas de contexto e de prontidão enviam `Cache-Control: no-store`.
 
 O teste `autorizaHttpComLeitorRestritoERevogaSemCache` usa somente o banco descartável `ke_m11_fixture` do CI, com uma role de leitura temporária. Não conceda criação de roles ao processo da API. O teste verifica isolamento entre dois repositórios, texto não confiável, revogação e ausência dos marcadores privados nos logs capturados. O teste cobre a credencial local do piloto. A integração com o consumidor externo continua em #95.
+
+## Falhas isoladas e recuperação (#94)
+
+No Windows com PowerShell 7.4+, JDK 21, Docker e uma GPU NVIDIA, execute `./mvnw.cmd clean verify` e depois `./scripts/ke-m11-pilot.ps1 -IsolatedFailureTest` em processo dedicado. Use a imagem pgvector fixada no workflow, previamente disponível. As portas locais 11434, 18083 e 55439 devem estar livres. Caso já exista um Ollama em uso, adie o ensaio. A opção copia o manifesto local e os blobs verificados de qwen3-embedding:0.6b para armazenamento temporário. Não faz download de modelo nem interrompe um Ollama existente.
+
+O teste desabilita conexões apenas na base descartável restaurada, recupera o acesso e encerra o Ollama do próprio ensaio. A prontidão deve sinalizar indisponibilidade nas duas falhas. A busca lexical continua operando sem modelo. O script encerra os processos e o contêiner próprios na saída. Para rollback, desative o perfil contexto-api e reverta a alteração do piloto.
+
+O JSON final registra hashes do dump e dos dados, amostras de RAM livre e VRAM usada no host e cinco latências aquecidas por estratégia. O p95 por posto mais próximo é o máximo dessas cinco consultas. Os valores descrevem apenas esse ensaio curto. As leituras são pontuais e incluem outros processos do host. A contagem de tokens permanece UNKNOWN.

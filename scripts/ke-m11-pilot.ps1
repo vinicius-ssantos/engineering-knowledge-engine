@@ -1,4 +1,4 @@
-param([string]$SnapshotSha='31a2eecf88cee7c10a127081864a44fe1a1e43ee')
+param([switch]$IsolatedFailureTest,[string]$SnapshotSha='31a2eecf88cee7c10a127081864a44fe1a1e43ee')
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location $root
@@ -6,6 +6,11 @@ $utf=[Text.UTF8Encoding]::new($false)
 $repo='vinicius-ssantos/engineering-knowledge-engine'
 if($SnapshotSha -notmatch '^[0-9a-f]{40}$'){throw 'snapshot invalido'}
 $sha=(git rev-parse HEAD).Trim()
+if($IsolatedFailureTest){
+  if($PSVersionTable.PSVersion -lt [version]'7.4'){throw 'PowerShell 7.4 necessario'}
+  if(git status --porcelain){throw 'workspace alterado'}
+  if(Get-NetTCPConnection -LocalPort 18083,55439,11434 -State Listen -ErrorAction SilentlyContinue){throw 'porta do piloto ocupada'}
+}
 $jar=Join-Path $root 'target/engineering-knowledge-engine-0.0.1-SNAPSHOT.jar'
 if(!(Test-Path $jar)){throw 'Execute mvnw verify primeiro'}
 $java='C:\Program Files\Java\jdk-21\bin\java.exe'
@@ -19,12 +24,58 @@ $checks=[ordered]@{}
 $metrics=[ordered]@{}
 function Hash-Text([string]$s){$h=[Security.Cryptography.SHA256]::Create();try{return -join ($h.ComputeHash([Text.Encoding]::UTF8.GetBytes($s))|ForEach-Object{$_.ToString('x2')})}finally{$h.Dispose()}}
 function Ram {return (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB}
-function ResourceCheck([int]$minimum){if((Ram) -lt $minimum){throw 'RAM abaixo do limite de seguranca'}}
+$ollama=$null
+$samples=[Collections.Generic.List[object]]::new()
+$elapsed=[Diagnostics.Stopwatch]::StartNew()
+$phaseName='preflight'
+function ResourceCheck([int]$minimum){
+  $free=Ram
+  if($free -lt $minimum){throw 'RAM abaixo do limite de seguranca'}
+  if($IsolatedFailureTest){
+    $gpu=nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits
+    if($LASTEXITCODE -ne 0 -or @($gpu).Count -ne 1 -or $gpu -notmatch '^[0-9]+$'){throw 'VRAM indisponivel ou ambigua'}
+    $samples.Add([ordered]@{ms=$elapsed.ElapsedMilliseconds;phase=$phaseName;ram_free_gib=[math]::Round($free,3);vram_used_mib=[int]$gpu})
+  }
+}
+function Start-PilotOllama {
+  if(Get-NetTCPConnection -LocalPort 11434 -State Listen -ErrorAction SilentlyContinue){throw 'porta do Ollama ocupada'}
+  $modelRoot=Join-Path $dir 'models'
+  $relative='manifests/registry.ollama.ai/library/qwen3-embedding/0.6b'
+  $source=Join-Path $HOME '.ollama/models'
+  $dest=Join-Path $modelRoot $relative
+  [void][IO.Directory]::CreateDirectory((Split-Path $dest))
+  [void][IO.Directory]::CreateDirectory((Join-Path $modelRoot 'blobs'))
+  Copy-Item -LiteralPath (Join-Path $source $relative) -Destination $dest
+  if((Get-FileHash -LiteralPath $dest).Hash -ne 'ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d'){throw 'manifesto local divergente'}
+  $model=Get-Content -LiteralPath $dest -Raw | ConvertFrom-Json
+  foreach($blob in @($model.config)+@($model.layers)){
+    if($blob.digest -notmatch '^sha256:[0-9a-f]{64}$'){throw 'digest invalido'}
+    $file='blobs/'+$blob.digest.Replace(':','-')
+    $copy=Join-Path $modelRoot $file
+    Copy-Item -LiteralPath (Join-Path $source $file) -Destination $copy
+    if((Get-FileHash -LiteralPath $copy).Hash -ne $blob.digest.Substring(7)){throw 'blob divergente'}
+  }
+  $config=@{OLLAMA_HOST='127.0.0.1:11434';OLLAMA_MODELS=$modelRoot;OLLAMA_NO_CLOUD='1';OLLAMA_NOPRUNE='1'}
+  $script:ollama=Start-Process -FilePath (Get-Command ollama.exe).Source -ArgumentList 'serve' -Environment $config -WindowStyle Hidden -PassThru -RedirectStandardError (Join-Path $dir 'ollama.err') -RedirectStandardOutput (Join-Path $dir 'ollama.out')
+  for($i=0;$i -lt 30;$i++){
+    if($ollama.HasExited){throw 'Ollama proprio encerrou'}
+    if(Get-NetTCPConnection -LocalPort 11434 -State Listen -OwningProcess $ollama.Id -ErrorAction SilentlyContinue){return}
+    Start-Sleep -Milliseconds 300
+  }
+  throw 'Ollama proprio indisponivel'
+}
+function Assert-Unavailable([string]$check){
+  $r=Invoke-WebRequest -Uri $readyUri -Headers @{Authorization='Bearer '+$token} -TimeoutSec 15 -SkipHttpErrorCheck -MaximumRedirection 0
+  Expect ($r.StatusCode -eq 503 -and ($r.Content|ConvertFrom-Json).status -eq 'UNAVAILABLE') ('readiness_'+$check)
+  $live=Invoke-RestMethod -Uri 'http://127.0.0.1:18083/api/v1/health/live' -TimeoutSec 5
+  Expect ($live.status -eq 'UP') ('liveness_'+$check)
+}
 function JavaProcess([string]$phase,[string[]]$arguments){
   $out=Join-Path $dir ($phase+'.out')
   $err=Join-Path $dir ($phase+'.err')
   $a=@('-Xmx512m','-jar',$jar)+$arguments
-  $child=Start-Process -FilePath $java -ArgumentList $a -PassThru -RedirectStandardOutput $out -RedirectStandardError $err; $null=$child.Handle; return $child
+  $script:phaseName=$phase
+  $child=Start-Process -WindowStyle Hidden -FilePath $java -ArgumentList $a -PassThru -RedirectStandardOutput $out -RedirectStandardError $err; $null=$child.Handle; return $child
 }
 function Wait-Owned($p,[int]$seconds){
   $sw=[Diagnostics.Stopwatch]::StartNew()
@@ -47,7 +98,7 @@ function Http([string]$path,[string]$json,[string]$token){
   if($token){$headers.Authorization='Bearer '+$token}
   $sw=[Diagnostics.Stopwatch]::StartNew()
   try{
-    $r=Invoke-WebRequest -UseBasicParsing -Uri ('http://127.0.0.1:18083'+$path) -Method Post -ContentType 'application/json' -Headers $headers -Body ([Text.Encoding]::UTF8.GetBytes($json)) -TimeoutSec 30
+    $r=Invoke-WebRequest -UseBasicParsing -Uri ('http://127.0.0.1:18083'+$path) -Method Post -ContentType 'application/json' -Headers $headers -Body ([Text.Encoding]::UTF8.GetBytes($json)) -TimeoutSec 30 -MaximumRedirection 0
     return [pscustomobject]@{code=[int]$r.StatusCode;data=([Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray())|ConvertFrom-Json);ms=[math]::Round($sw.Elapsed.TotalMilliseconds,2);bytes=$r.RawContentStream.Length}
   }catch{
     if($_.Exception.Response){return [pscustomobject]@{code=[int]$_.Exception.Response.StatusCode;data=$null;ms=[math]::Round($sw.Elapsed.TotalMilliseconds,2);bytes=0}}
@@ -58,17 +109,19 @@ function Expect($ok,[string]$check){if(!$ok){throw ('FAIL '+$check)};$checks[$ch
 try{
   $ram=@()
   for($i=0;$i -lt 5;$i++){
+    ResourceCheck 8
     $ram+=Ram
     if($ram[-1] -lt 8){throw 'preflight RAM'}
     if((Get-PSDrive C).Free/1GB -lt 15){throw 'preflight disco'}
     Start-Sleep -Milliseconds 250
   }
+  if($IsolatedFailureTest){Start-PilotOllama}
   $models=(Invoke-RestMethod -Uri 'http://127.0.0.1:11434/api/tags' -TimeoutSec 3).models
   Expect (@($models|Where-Object{$_.name -eq 'qwen3-embedding:0.6b' -and $_.digest -eq 'ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d'}).Count -eq 1) 'modelo_local_digest'
   $metrics.ram_preflight_min_gib=[math]::Round(($ram|Measure-Object -Minimum).Minimum,2)
   $env:POSTGRES_PASSWORD=[guid]::NewGuid().ToString('N')
   $writer=[guid]::NewGuid().ToString('N');$reader=[guid]::NewGuid().ToString('N')
-  docker run --rm -d --pull never --name $name --memory 512m --cpus 1 -p '127.0.0.1:55439:5432' -e POSTGRES_PASSWORD -e POSTGRES_DB=ke_m11_pilot pgvector/pgvector:pg17 | Out-Null
+  docker run --rm -d --pull never --name $name --memory 512m --cpus 1 -p '127.0.0.1:55439:5432' -e POSTGRES_PASSWORD -e POSTGRES_DB=ke_m11_pilot pgvector/pgvector@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd | Out-Null
   if($LASTEXITCODE -ne 0){throw 'container fixture falhou'}
   $started=$true
   $ready=$false
@@ -121,6 +174,16 @@ try{
       if($c.repositorio -ne $repo -or $c.commitSha -ne $SnapshotSha -or $c.geracao -ne $gen -or (Hash-Text $c.conteudo) -ne $c.conteudoHash -or $c.confiabilidade -ne 'nao_confiavel'){throw 'procedencia divergente'}
     }
     $metrics[$mode+'_smoke_ms']=$r.ms
+    if($IsolatedFailureTest){
+      $phaseName='smoke-'+$mode
+      $times=foreach($iteration in 1..5){
+        $sample=Http '/api/v1/contexto' $json $token
+        if($sample.code -ne 200 -or $sample.data.status -ne 'OK'){throw 'falha em consulta aquecida'}
+        $sample.ms
+      }
+      $ordered=@($times|Sort-Object)
+      $metrics[$mode+'_warm']=[ordered]@{samples_ms=$times;p50_ms=$ordered[2];p95_ms=$ordered[4];tokens='UNKNOWN'}
+    }
   }
   $checks.procedencia_trechos='PASS'
   Expect ((Http '/api/v1/contexto' $json '').code -eq 403) 'sem_credencial'
@@ -136,10 +199,21 @@ try{
   # Dump and restore only the disposable database, never the shared instance.
   docker exec $name pg_dump -U postgres -Fc -f /tmp/ke-m11.dump ke_m11_pilot
   if($LASTEXITCODE -ne 0){throw 'backup falhou'}
+  $dump=docker exec $name sha256sum /tmp/ke-m11.dump
+  if($LASTEXITCODE -ne 0 -or $dump -notmatch '^([a-f0-9]{64}) '){throw 'hash do backup indisponivel'}
+  $metrics.dump_sha256=$Matches[1]
   docker exec $name createdb -U postgres ke_m11_restore
   if($LASTEXITCODE -ne 0){throw 'database restore falhou'}
   docker exec $name pg_restore -U postgres -d ke_m11_restore --exit-on-error /tmp/ke-m11.dump
   if($LASTEXITCODE -ne 0){throw 'restore falhou'}
+  $after=docker exec $name sha256sum /tmp/ke-m11.dump
+  Expect ($LASTEXITCODE -eq 0 -and $dump -eq $after) 'dump_integro'
+  $logical="SELECT encode(sha256(convert_to(jsonb_build_array((SELECT jsonb_agg(s ORDER BY geracao) FROM ke_snapshot_v1 s),(SELECT jsonb_agg(c ORDER BY id) FROM ke_chunk_v1 c))::text,'UTF8')),'hex');"
+  $original=docker exec $name psql -U postgres -d ke_m11_pilot -Atc $logical
+  if($LASTEXITCODE -ne 0 -or $original -notmatch '^[a-f0-9]{64}$'){throw 'hash logico indisponivel'}
+  $restored=docker exec $name psql -U postgres -d ke_m11_restore -Atc $logical
+  Expect ($LASTEXITCODE -eq 0 -and $original -eq $restored) 'restore_hash_logico'
+  $metrics.logical_sha256=$original
   Stop-Process -Id $api.Id -Force; $api.WaitForExit()
   $env:SPRING_DATASOURCE_URL='jdbc:postgresql://127.0.0.1:55439/ke_m11_restore'
   $api=JavaProcess 'restore-api' @('--spring.profiles.active=recuperacao-pgvector,contexto-api','--server.port=18083',('--ke.v1.grants-file='+$grant))
@@ -152,6 +226,29 @@ try{
   Expect $ready 'backup_restore_consulta_real'
   foreach($c in $r.data.chunks){
     if($c.repositorio -ne $repo -or $c.commitSha -ne $SnapshotSha -or $c.geracao -ne $gen -or (Hash-Text $c.conteudo) -ne $c.conteudoHash){throw 'restore procedencia divergente'}
+  }
+  if($IsolatedFailureTest){
+    $phaseName='db-off'
+    Sql 'ALTER DATABASE ke_m11_restore ALLOW_CONNECTIONS false;' | Out-Null
+    try{
+      Assert-Unavailable 'db_off'
+      Expect ((Http '/api/v1/contexto' $json $token).code -eq 503) 'consulta_db_off'
+    }finally{Sql 'ALTER DATABASE ke_m11_restore ALLOW_CONNECTIONS true;' | Out-Null}
+    $health=Invoke-RestMethod -Uri $readyUri -Headers @{Authorization='Bearer '+$token} -TimeoutSec 10
+    Expect ($health.status -eq 'READY') 'db_recuperado'
+    $phaseName='ollama-off'
+    if($ollama.HasExited){throw 'Ollama encerrou antes do teste'}
+    $ollama.Kill($true)
+    $ollama.WaitForExit()
+    Assert-Unavailable 'ollama_off'
+    $body.modo='vetorial'
+    Expect ((Http '/api/v1/contexto' ($body|ConvertTo-Json -Compress) $token).code -eq 503) 'vetorial_ollama_off'
+    $body.modo='lexical'
+    $lex=Http '/api/v1/contexto' ($body|ConvertTo-Json -Compress) $token
+    Expect ($lex.code -eq 200 -and $lex.data.status -eq 'OK') 'lexical_ollama_off'
+    $metrics.host_samples=$samples
+    $metrics.vram_peak_mib=($samples.vram_used_mib|Measure-Object -Maximum).Maximum
+    $metrics.ram_free_min_gib=($samples.ram_free_gib|Measure-Object -Minimum).Minimum
   }
   $g.revoked=$true
   $tmp=$grant+'.tmp'
@@ -172,9 +269,33 @@ try{
   }
   throw
 }finally{
-  foreach($p in @($proc,$api)){if($p -and !$p.HasExited){Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue}}
+  foreach($p in @($proc,$api,$ollama)){if($p -and !$p.HasExited){$p.Kill($true);$p.WaitForExit()}}
   if($started){docker stop $name|Out-Null}
   Remove-Item Env:POSTGRES_PASSWORD,Env:SPRING_DATASOURCE_URL,Env:SPRING_DATASOURCE_USERNAME,Env:SPRING_DATASOURCE_PASSWORD -ErrorAction SilentlyContinue
   # Ephemeral credentials/logs are never committed.
-  if(Test-Path $dir){Remove-Item $dir -Recurse -Force}
+  if(Test-Path -LiteralPath $dir){
+    $target=(Resolve-Path -LiteralPath $dir).Path
+    if((Split-Path $target) -ne (Resolve-Path -LiteralPath $env:TEMP).Path.TrimEnd([IO.Path]::DirectorySeparatorChar) -or (Split-Path $target -Leaf) -notmatch '^ke-m11-pilot-[a-f0-9]{32}$'){throw 'diretorio temporario inesperado'}
+    foreach($file in @('manifest.json','grants.json','grants.json.tmp','grants.json.bak')){
+      Remove-Item -LiteralPath (Join-Path $target $file) -Force -ErrorAction SilentlyContinue
+    }
+    foreach($prefix in @('api','restore-api','ingest','ingest-repeat','ollama')){
+      foreach($suffix in @('.out','.err')){
+        Remove-Item -LiteralPath (Join-Path $target ($prefix+$suffix)) -Force -ErrorAction SilentlyContinue
+      }
+    }
+    foreach($relative in @('models/blobs','models/manifests/registry.ollama.ai/library/qwen3-embedding')){
+      $folder=Join-Path $target $relative
+      if(Test-Path -LiteralPath $folder){
+        foreach($item in Get-ChildItem -LiteralPath $folder -File){
+          if($item.Name -match '^(sha256-[0-9a-f]{64}|0\.6b)$'){Remove-Item -LiteralPath $item.FullName}
+        }
+      }
+    }
+    foreach($relative in @('models/blobs','models/manifests/registry.ollama.ai/library/qwen3-embedding','models/manifests/registry.ollama.ai/library','models/manifests/registry.ollama.ai','models/manifests','models')){
+      $folder=Join-Path $target $relative
+      if(Test-Path -LiteralPath $folder){[IO.Directory]::Delete($folder)}
+    }
+    [IO.Directory]::Delete($target)
+  }
 }
