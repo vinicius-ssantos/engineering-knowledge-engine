@@ -1,0 +1,387 @@
+{
+  "status": "PASS",
+  "testedRevision": "1de4dda7534fb4462abc7908106e02001055dd30",
+  "sourceRevision": "31a2eecf88cee7c10a127081864a44fe1a1e43ee",
+  "generation": "8cbfa8752ef1ad28dd66906a291d4064d7136b681dc8c928e99e1aedb9ae8f1f",
+  "checks": {
+    "modelo_local_digest": "PASS",
+    "ingestao_real_git_ollama_pgvector": "PASS",
+    "reingestao_idempotente": "PASS",
+    "segregacao_roles": "PASS",
+    "http_real_lexical": "PASS",
+    "http_real_vetorial": "PASS",
+    "http_real_hibrida": "PASS",
+    "procedencia_trechos": "PASS",
+    "sem_credencial": "PASS",
+    "sha_forgado": "PASS",
+    "legado_bloqueado": "PASS",
+    "liveness_real": "PASS",
+    "readiness_real": "PASS",
+    "dump_integro": "PASS",
+    "restore_hash_logico": "PASS",
+    "backup_restore_consulta_real": "PASS",
+    "readiness_db_off": "PASS",
+    "liveness_db_off": "PASS",
+    "consulta_db_off": "PASS",
+    "db_recuperado": "PASS",
+    "readiness_ollama_off": "PASS",
+    "liveness_ollama_off": "PASS",
+    "vetorial_ollama_off": "PASS",
+    "lexical_ollama_off": "PASS",
+    "revogacao_real": "PASS",
+    "readiness_revogado": "PASS"
+  },
+  "metrics": {
+    "ram_preflight_min_gib": 12.37,
+    "chunks": 5,
+    "lexical_smoke_ms": 88.31,
+    "lexical_warm": {
+      "samples_ms": [
+        83.44,
+        78.01,
+        81.81,
+        77.23,
+        73.93
+      ],
+      "p50_ms": 78.01,
+      "p95_ms": 83.44,
+      "tokens": "UNKNOWN"
+    },
+    "vetorial_smoke_ms": 577.98,
+    "vetorial_warm": {
+      "samples_ms": [
+        355.33,
+        334.84,
+        181.28,
+        182.39,
+        182.85
+      ],
+      "p50_ms": 182.85,
+      "p95_ms": 355.33,
+      "tokens": "UNKNOWN"
+    },
+    "hibrida_smoke_ms": 191.94,
+    "hibrida_warm": {
+      "samples_ms": [
+        185.52,
+        199.84,
+        209.08,
+        198.96,
+        196.3
+      ],
+      "p50_ms": 198.96,
+      "p95_ms": 209.08,
+      "tokens": "UNKNOWN"
+    },
+    "dump_sha256": "7d23fd29798a3199b92f79aa4c07f07c8fa451d427067aa32779609c53559b73",
+    "logical_sha256": "53a1b6685c856c709208bfe2cc9bfecc86b4ad88ce997c088e1d85e877c4c5bf",
+    "host_samples": [
+      {
+        "ms": 187,
+        "phase": "preflight",
+        "ram_free_gib": 12.376,
+        "vram_used_mib": 1079
+      },
+      {
+        "ms": 776,
+        "phase": "preflight",
+        "ram_free_gib": 12.373,
+        "vram_used_mib": 1079
+      },
+      {
+        "ms": 1304,
+        "phase": "preflight",
+        "ram_free_gib": 12.375,
+        "vram_used_mib": 1079
+      },
+      {
+        "ms": 1838,
+        "phase": "preflight",
+        "ram_free_gib": 12.378,
+        "vram_used_mib": 1079
+      },
+      {
+        "ms": 2381,
+        "phase": "preflight",
+        "ram_free_gib": 12.37,
+        "vram_used_mib": 1079
+      },
+      {
+        "ms": 9126,
+        "phase": "ingest",
+        "ram_free_gib": 11.886,
+        "vram_used_mib": 1074
+      },
+      {
+        "ms": 9814,
+        "phase": "ingest",
+        "ram_free_gib": 11.822,
+        "vram_used_mib": 1074
+      },
+      {
+        "ms": 10485,
+        "phase": "ingest",
+        "ram_free_gib": 11.798,
+        "vram_used_mib": 1074
+      },
+      {
+        "ms": 11169,
+        "phase": "ingest",
+        "ram_free_gib": 11.794,
+        "vram_used_mib": 1074
+      },
+      {
+        "ms": 11838,
+        "phase": "ingest",
+        "ram_free_gib": 11.815,
+        "vram_used_mib": 1074
+      },
+      {
+        "ms": 12506,
+        "phase": "ingest",
+        "ram_free_gib": 11.668,
+        "vram_used_mib": 1074
+      },
+      {
+        "ms": 13175,
+        "phase": "ingest",
+        "ram_free_gib": 11.55,
+        "vram_used_mib": 1074
+      },
+      {
+        "ms": 13860,
+        "phase": "ingest",
+        "ram_free_gib": 11.476,
+        "vram_used_mib": 1180
+      },
+      {
+        "ms": 14546,
+        "phase": "ingest",
+        "ram_free_gib": 11.328,
+        "vram_used_mib": 3210
+      },
+      {
+        "ms": 15222,
+        "phase": "ingest",
+        "ram_free_gib": 11.18,
+        "vram_used_mib": 3232
+      },
+      {
+        "ms": 15894,
+        "phase": "ingest",
+        "ram_free_gib": 11.179,
+        "vram_used_mib": 3232
+      },
+      {
+        "ms": 16683,
+        "phase": "ingest-repeat",
+        "ram_free_gib": 11.335,
+        "vram_used_mib": 3232
+      },
+      {
+        "ms": 17371,
+        "phase": "ingest-repeat",
+        "ram_free_gib": 11.226,
+        "vram_used_mib": 3232
+      },
+      {
+        "ms": 18064,
+        "phase": "ingest-repeat",
+        "ram_free_gib": 11.22,
+        "vram_used_mib": 3232
+      },
+      {
+        "ms": 18734,
+        "phase": "ingest-repeat",
+        "ram_free_gib": 11.196,
+        "vram_used_mib": 3232
+      },
+      {
+        "ms": 19403,
+        "phase": "ingest-repeat",
+        "ram_free_gib": 11.2,
+        "vram_used_mib": 3232
+      },
+      {
+        "ms": 20337,
+        "phase": "api",
+        "ram_free_gib": 11.348,
+        "vram_used_mib": 3233
+      },
+      {
+        "ms": 23075,
+        "phase": "api",
+        "ram_free_gib": 11.199,
+        "vram_used_mib": 3233
+      },
+      {
+        "ms": 23666,
+        "phase": "api",
+        "ram_free_gib": 11.201,
+        "vram_used_mib": 3233
+      },
+      {
+        "ms": 23916,
+        "phase": "smoke-lexical",
+        "ram_free_gib": 11.2,
+        "vram_used_mib": 3233
+      },
+      {
+        "ms": 24165,
+        "phase": "smoke-lexical",
+        "ram_free_gib": 11.189,
+        "vram_used_mib": 3233
+      },
+      {
+        "ms": 24397,
+        "phase": "smoke-lexical",
+        "ram_free_gib": 11.197,
+        "vram_used_mib": 3233
+      },
+      {
+        "ms": 24628,
+        "phase": "smoke-lexical",
+        "ram_free_gib": 11.208,
+        "vram_used_mib": 3233
+      },
+      {
+        "ms": 24861,
+        "phase": "smoke-lexical",
+        "ram_free_gib": 11.203,
+        "vram_used_mib": 3233
+      },
+      {
+        "ms": 25095,
+        "phase": "smoke-lexical",
+        "ram_free_gib": 11.198,
+        "vram_used_mib": 3233
+      },
+      {
+        "ms": 25825,
+        "phase": "smoke-vetorial",
+        "ram_free_gib": 11.228,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 26340,
+        "phase": "smoke-vetorial",
+        "ram_free_gib": 11.215,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 26835,
+        "phase": "smoke-vetorial",
+        "ram_free_gib": 11.222,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 27176,
+        "phase": "smoke-vetorial",
+        "ram_free_gib": 11.213,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 27518,
+        "phase": "smoke-vetorial",
+        "ram_free_gib": 11.23,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 27860,
+        "phase": "smoke-vetorial",
+        "ram_free_gib": 11.217,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 28215,
+        "phase": "smoke-hibrida",
+        "ram_free_gib": 11.203,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 28556,
+        "phase": "smoke-hibrida",
+        "ram_free_gib": 11.202,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 28913,
+        "phase": "smoke-hibrida",
+        "ram_free_gib": 11.208,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 29285,
+        "phase": "smoke-hibrida",
+        "ram_free_gib": 11.213,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 29641,
+        "phase": "smoke-hibrida",
+        "ram_free_gib": 11.212,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 29994,
+        "phase": "health",
+        "ram_free_gib": 11.193,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 30166,
+        "phase": "health",
+        "ram_free_gib": 11.209,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 30322,
+        "phase": "health",
+        "ram_free_gib": 11.209,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 31433,
+        "phase": "restore-api",
+        "ram_free_gib": 11.419,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 34157,
+        "phase": "restore-api",
+        "ram_free_gib": 11.231,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 35398,
+        "phase": "db-off",
+        "ram_free_gib": 11.23,
+        "vram_used_mib": 3230
+      },
+      {
+        "ms": 35801,
+        "phase": "ollama-off",
+        "ram_free_gib": 11.993,
+        "vram_used_mib": 1069
+      },
+      {
+        "ms": 35987,
+        "phase": "ollama-off",
+        "ram_free_gib": 11.996,
+        "vram_used_mib": 1069
+      },
+      {
+        "ms": 36236,
+        "phase": "revocation",
+        "ram_free_gib": 12.003,
+        "vram_used_mib": 1069
+      }
+    ],
+    "vram_peak_mib": 3233.0,
+    "ram_free_min_gib": 11.179,
+    "jar_sha256": "27c3873347c061cab05c62fa48c254457f1193864ef6875c9c8bbbe862250978",
+    "postgresql": "17.12 (Debian 17.12-1.pgdg12+1)",
+    "pgvector": "0.8.7"
+  },
+  "limitation": "smoke local real; nao e benchmark holdout nem integracao Gateway/consumidor externo"
+}

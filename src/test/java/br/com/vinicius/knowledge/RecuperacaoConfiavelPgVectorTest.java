@@ -1,5 +1,6 @@
 package br.com.vinicius.knowledge;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.io.*;
 import java.net.URI;
 import java.net.http.*;
@@ -27,6 +28,7 @@ class RecuperacaoConfiavelPgVectorTest {
     static final String SCHEMA="ke_fixture_"+UUID.randomUUID().toString().replace("-","");
     static final String SHA1="a".repeat(40),SHA2="b".repeat(40);
     static JdbcTemplate admin,jdbc;
+    final SimpleMeterRegistry registry = new SimpleMeterRegistry();
     EmbeddingKeV1 embedding;
     ServicoRecuperacaoHibrida service;
 
@@ -49,7 +51,7 @@ class RecuperacaoConfiavelPgVectorTest {
     @AfterAll static void limpar(){ if(admin!=null)admin.execute("DROP SCHEMA IF EXISTS "+SCHEMA+" CASCADE"); }
     @BeforeEach void preparar(){
         embedding=mock(EmbeddingKeV1.class);
-        service=new ServicoRecuperacaoHibrida(jdbc,embedding);
+        service = new ServicoRecuperacaoHibrida(jdbc, embedding, new MetricasRecuperacao(registry));
         jdbc.execute("DELETE FROM ke_chunk_v1");
         jdbc.execute("DELETE FROM ke_snapshot_v1");
     }
@@ -151,6 +153,27 @@ class RecuperacaoConfiavelPgVectorTest {
         assertTrue(logs.getAll().contains("ke_v1 correlacao="));
         for (String privado : List.of(consulta, "dadoexterno", token, senha, escopo.geracao()))
             assertFalse(logs.getAll().contains(privado), "valor privado nos logs do teste");
+    }
+
+    @Test void metricasNaoIncluemConsultaEscopoOuMensagemDeErro(){
+        var e = fixture();
+        for (int i=0; i<15; i++)
+            service.buscar("privada" + i, e, ServicoRecuperacaoHibrida.Modo.LEXICAL, 60, 5);
+        assertEquals(4, registry.getMeters().size());
+        assertEquals(15, registry.get("ke.recuperacao").tag("etapa","TOTAL").timer().count());
+        when(embedding.gerar(anyString())).thenThrow(new IllegalStateException("privada"));
+        assertThrows(IllegalStateException.class, () ->
+            service.buscar("privada", e, ServicoRecuperacaoHibrida.Modo.VETORIAL, 60, 5));
+        assertEquals(1, registry.get("ke.recuperacao").tag("etapa","EMBEDDING")
+            .tag("resultado","ERRO").timer().count());
+        for (var meter : registry.getMeters()) {
+            var id = meter.getId();
+            assertEquals("ke.recuperacao", id.getName());
+            assertEquals(3, id.getTags().size());
+            assertNotNull(ServicoRecuperacaoHibrida.Modo.valueOf(id.getTag("modo")));
+            assertNotNull(MetricasRecuperacao.Etapa.valueOf(id.getTag("etapa")));
+            assertTrue(Set.of("OK","ERRO").contains(id.getTag("resultado")));
+        }
     }
 
     @Test void empateRrfIndependeDaOrdemDeInsercao(){
