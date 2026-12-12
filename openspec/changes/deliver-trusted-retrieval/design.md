@@ -39,3 +39,13 @@ Comparar o desempate por ID serial com a chave natural única dentro da geraçã
 ## #93 — Autorização da API v1 sobre 30f19fb
 
 Exigir JSON inequívoco para política e requisição, sem alterar o leitor global do Spring. Exigir respostas sem cache e validar metadados antes da saída. Testar negação antes da busca, revogação durante a busca e descarte integral de resultados inconsistentes. Reverter o commit com o perfil contexto-api desativado em caso de regressão.
+
+## #92 e #39 — Comparação por trecho pré-registrada em e91deb0
+
+Rodar `scripts/ke-m11-pilot.ps1 -BenchmarkRanking` após build limpo JDK 21. Conferir hashes do inventário, manifesto, 75 blobs Git, 50 perguntas e 50 intervalos. Dois documentos sem rótulo têm linhas acima de 1.400 caracteres e ficam fora da ingestão v1. Preservar os 73 restantes, sem seleção por resultado. Uma geração nova por repositório em pgvector descartável e credencial de leitura por escopo. Não promover índice anterior.
+
+Aquecer as três estratégias na primeira pergunta, depois alternar a primeira estratégia por consulta. Medir no HTTP local Hit@10 do caminho, Hit@10 e MRR@10 por interseção de linhas no caminho rotulado, p50/p95 por posto mais próximo e cardinalidade. Rank zero indica ausência. Verificar todos os trechos retornados contra o Git. Comparar por idioma e por presença de sigla em caixa alta, sublinhado, barra ou camelCase. Não chamar os acertos de recall exaustivo. A coleção histórica já foi observada, portanto é regressão, sem ajuste. A baseline de rollback é lexical sem inferência. Escolher candidato por mais interseções, depois maior MRR e menor p95, com alvo de 85% de acertos e 500 ms. Sem adoção automática. Manter análise de ANN, outros modelos e consumidor separada.
+
+### Correção anterior à primeira consulta
+
+A tentativa 9ea34c0 validou os 75 blobs e 50 intervalos, mas a ingestão recusou dois nomes com a palavra secrets. O leitor v1 permanece inalterado. Indexar 71 arquivos após as quatro exclusões. H05 e H06 continuam nas 50 consultas como erros de cobertura em todas as estratégias. A comparação não pode ser tratada como equivalente à execução histórica com 75 documentos.

@@ -1,4 +1,5 @@
-param([switch]$IsolatedFailureTest,[string]$SnapshotSha='31a2eecf88cee7c10a127081864a44fe1a1e43ee')
+param([switch]$IsolatedFailureTest,[switch]$BenchmarkRanking,[string]$SnapshotSha='31a2eecf88cee7c10a127081864a44fe1a1e43ee')
+if($BenchmarkRanking){$IsolatedFailureTest=$true}
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location $root
@@ -137,6 +138,10 @@ try{
   Sql $schema|Out-Null
   $sql="CREATE ROLE ke_writer LOGIN PASSWORD '$writer'; CREATE ROLE ke_reader LOGIN PASSWORD '$reader'; REVOKE ALL ON ke_snapshot_v1,ke_chunk_v1 FROM PUBLIC; GRANT USAGE ON SCHEMA public TO ke_writer,ke_reader; GRANT SELECT,INSERT ON ke_snapshot_v1,ke_chunk_v1 TO ke_writer; GRANT USAGE,SELECT ON SEQUENCE ke_chunk_v1_id_seq TO ke_writer; GRANT SELECT ON ke_snapshot_v1,ke_chunk_v1 TO ke_reader;"
   Sql $sql|Out-Null
+  if($BenchmarkRanking){
+    . (Join-Path $PSScriptRoot 'ke-m11-ranking.ps1')
+    return
+  }
   $manifest=Join-Path $dir 'manifest.json'
   $paths=@('docs/adr/0001-boundary.md','docs/adr/0003-autonomia-sem-gate-humano.md','docs/adr/0004-produto-e-qualificacao-m11.md','docs/THREAT-MODEL.md')
   [IO.File]::WriteAllText($manifest,(@{repository=$repo;commitSha=$SnapshotSha;paths=$paths}|ConvertTo-Json -Compress),$utf)

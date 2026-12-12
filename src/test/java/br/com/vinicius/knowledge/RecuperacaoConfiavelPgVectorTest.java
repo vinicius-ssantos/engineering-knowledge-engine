@@ -176,6 +176,79 @@ class RecuperacaoConfiavelPgVectorTest {
         }
     }
 
+    @Test void reproduzSqlHistoricoEComparaTrechoPorRevisao(){
+        var escopo = fixture();
+        String repo = escopo.repositorio();
+        String digest = EmbeddingKeV1.DIGEST;
+        // Projeção exclusiva da fixture. SQL histórico de 31a2eec, sem executar serviços antigos.
+        jdbc.execute("""
+            CREATE VIEW fonte_chunk AS
+            SELECT g.repositorio, g.commit_sha, g.modelo_digest, c.caminho, c.conteudo,
+                   c.linha_inicio, c.linha_fim, c.embedding
+            FROM ke_chunk_v1 c JOIN ke_snapshot_v1 g USING (geracao)
+            """);
+        try {
+            var erro = assertThrows(org.springframework.jdbc.BadSqlGrammarException.class, () ->
+                jdbc.queryForList("""
+                    SELECT DISTINCT caminho FROM fonte_chunk
+                    WHERE repositorio = ? AND modelo_digest = ?
+                    ORDER BY embedding <=> ?::vector LIMIT 1000
+                    """, String.class, repo, digest, ServicoIngestao.formatarVetor(vetor(0))));
+            assertEquals("42P10", erro.getSQLException().getSQLState());
+            var caminhos = jdbc.queryForList("""
+                SELECT DISTINCT caminho FROM fonte_chunk
+                WHERE repositorio = ? AND modelo_digest = ?
+                AND to_tsvector('portuguese', conteudo) @@ plainto_tsquery('portuguese', ?)
+                LIMIT 1000
+                """, String.class, repo, digest, "kafka");
+            assertEquals(List.of("a.md"), caminhos);
+            assertEquals(2, jdbc.queryForObject("""
+                SELECT count(DISTINCT commit_sha) FROM fonte_chunk
+                WHERE repositorio = ? AND modelo_digest = ? AND caminho = ?
+                """, Integer.class, repo, digest, caminhos.getFirst()));
+            assertEquals(1, jdbc.queryForObject("""
+                SELECT linha_inicio FROM fonte_chunk
+                WHERE repositorio = ? AND modelo_digest = ? AND caminho = ?
+                ORDER BY linha_inicio LIMIT 1
+                """, Integer.class, repo, digest, caminhos.getFirst()));
+            var atual = service.buscar("kafka", escopo, ServicoRecuperacaoHibrida.Modo.LEXICAL, 60, 1).getFirst();
+            assertEquals(15, atual.linhaInicio());
+            assertEquals(SHA1, atual.commitSha());
+            assertTrue(atual.score() > 0);
+        } finally {
+            jdbc.execute("DROP VIEW " + SCHEMA + ".fonte_chunk");
+        }
+    }
+
+    @Test void semLexicalMesmoVetorPreservaOrdemEScoresRrf(){
+        var escopo = fixture();
+        String consulta = "termoausente";
+        when(embedding.gerar(consulta)).thenReturn(vetor(0));
+        assertTrue(service.buscar(consulta, escopo, ServicoRecuperacaoHibrida.Modo.LEXICAL, 60, 10).isEmpty());
+        var vetorial = service.buscar(consulta, escopo, ServicoRecuperacaoHibrida.Modo.VETORIAL, 60, 10);
+        var hibrida = service.buscar(consulta, escopo, ServicoRecuperacaoHibrida.Modo.HIBRIDA, 60, 10);
+        assertEquals(3, vetorial.size());
+        assertEquals(vetorial.size(), hibrida.size());
+        for (int i = 0; i < vetorial.size(); i++) {
+            assertEquals(vetorial.get(i).conteudoHash(), hibrida.get(i).conteudoHash());
+            assertEquals(1.0 / (61 + i), hibrida.get(i).score(), 1e-12);
+        }
+    }
+
+    @Test void identificadorRaroNoMeioDoArquivoSemInferencia(){
+        var escopo = inserir("owner/repo", SHA1, List.of(
+            new ManifestoKe.Trecho("src/Index.java", 1, 1, "class Index {"),
+            new ManifestoKe.Trecho("src/Index.java", 7, 7, "void atualizarCacheRaro() {}"),
+            new ManifestoKe.Trecho("src/Index.java", 11, 11, "}")), 2, 0, 1);
+        var modo = ServicoRecuperacaoHibrida.Modo.LEXICAL;
+        var r = service.buscar("atualizarCacheRaro", escopo, modo, 60, 10);
+        assertEquals(1, r.size());
+        assertEquals(7, r.getFirst().linhaInicio());
+        assertTrue(r.getFirst().score() > 0);
+        assertTrue(service.buscar("atualizarCacheRaro inexistente", escopo, modo, 60, 10).isEmpty());
+        verifyNoInteractions(embedding);
+    }
+
     @Test void empateRrfIndependeDaOrdemDeInsercao(){
         var a = new ManifestoKe.Trecho("a.md", 2, 2, "kafka kafka");
         var b = new ManifestoKe.Trecho("a.md", 10, 10, "kafka");
