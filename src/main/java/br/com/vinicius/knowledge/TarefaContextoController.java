@@ -50,7 +50,7 @@ class TarefaContextoController {
     record Evidencia(String evidenceId, Categoria categoria, String classificacao, String caminho,
                      int linhaInicio, int linhaFim, String conteudoHash, String conteudo, String confiabilidade) {}
     record Cobertura(Categoria categoria, boolean obrigatoria, String status) {}
-    record ConsultaExecutada(String consultaHash, String motivo, String status) {}
+    record ConsultaExecutada(String consultaHash, String motivo, String modo, String status) {}
     record Orcamento(int maxBytes, String tokenCountMethod, Integer usedTokens, int omitidas) {}
     record Pacote(int schemaVersion, String correlacao, String tarefaRef, String status, String repositorio,
                   String commitSha, String geracao, String estrategia, List<ConsultaExecutada> consultas,
@@ -95,14 +95,21 @@ class TarefaContextoController {
             var unicos = new LinkedHashMap<String,Evidencia>();
             var executadas = new ArrayList<ConsultaExecutada>();
             boolean prazoEsgotado = false;
-            for (var consulta : CompiladorContexto.planejar(req.objetivo())) {
+            // Integridade verificada uma vez antes do plano e outra depois, não a cada consulta.
+            var entradas = recuperacao.verificarSnapshot(escopo);
+            var plano = CompiladorContexto.planejar(req.objetivo());
+            for (int i = 0; i < plano.size(); i++) {
+                var consulta = plano.get(i);
+                // Só o objetivo completo usa embedding; identificadores e termos são lexicais.
+                Modo usado = i == 0 ? modo : Modo.LEXICAL;
+                String nomeModo = usado.name().toLowerCase(Locale.ROOT);
                 prazoEsgotado |= (nanos.getAsLong() - inicio) / 1_000_000 >= prazoMs;
                 String hash = HashesKe.sha256(consulta.texto());
                 if (prazoEsgotado) {
-                    executadas.add(new ConsultaExecutada(hash, consulta.motivo(), "NOT_SEARCHED"));
+                    executadas.add(new ConsultaExecutada(hash, consulta.motivo(), nomeModo, "NOT_SEARCHED"));
                     continue;
                 }
-                for (var r : recuperacao.buscar(consulta.texto(), escopo, modo, 60, 10)) {
+                for (var r : recuperacao.buscarVerificado(consulta.texto(), escopo, usado, 60, 10, entradas)) {
                     if (!verificavel(r, escopo)) return erro(409, "STALE", id);
                     String evidenceId = HashesKe.sha256(String.join("\n", r.geracao(), r.caminho(),
                         r.linhaInicio() + ":" + r.linhaFim(), r.conteudoHash())).substring(0, 32);
@@ -111,8 +118,9 @@ class TarefaContextoController {
                         r.caminho().startsWith("openspec/specs/") ? "NORMATIVO" : "NAO_NORMATIVO",
                         r.caminho(), r.linhaInicio(), r.linhaFim(), r.conteudoHash(), r.conteudo(), "nao_confiavel"));
                 }
-                executadas.add(new ConsultaExecutada(hash, consulta.motivo(), "SEARCHED"));
+                executadas.add(new ConsultaExecutada(hash, consulta.motivo(), nomeModo, "SEARCHED"));
             }
+            recuperacao.verificarSnapshot(escopo);
             var porCategoria = new EnumMap<Categoria,List<Evidencia>>(Categoria.class);
             unicos.values().forEach(e -> porCategoria.computeIfAbsent(e.categoria(), k -> new ArrayList<>()).add(e));
 

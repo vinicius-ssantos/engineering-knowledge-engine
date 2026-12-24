@@ -80,8 +80,23 @@ class ServicoRecuperacaoHibrida {
         return metricas.medir(modo, Etapa.TOTAL, () -> recuperar(consulta, escopo, modo, kRrf, limite));
     }
 
+    /** Para um plano de várias consultas: o chamador verifica o snapshot antes e depois do plano. */
+    List<ResultadoHibrido> buscarVerificado(String consulta, EscopoKe escopo, Modo modo, int kRrf, int limite,
+                                            Set<String> entradas) {
+        validarConsulta(consulta, modo, kRrf, limite);
+        Objects.requireNonNull(escopo);
+        return metricas.medir(modo, Etapa.TOTAL, () -> consultar(consulta, escopo, modo, kRrf, limite, entradas));
+    }
+
     private List<ResultadoHibrido> recuperar(String consulta, EscopoKe escopo, Modo modo, int kRrf, int limite) {
         Set<String> entradas = metricas.medir(modo, Etapa.SNAPSHOT, () -> verificarSnapshot(escopo));
+        var saida = consultar(consulta, escopo, modo, kRrf, limite, entradas);
+        metricas.medir(modo, Etapa.REVALIDACAO, () -> verificarSnapshot(escopo));
+        return saida;
+    }
+
+    private List<ResultadoHibrido> consultar(String consulta, EscopoKe escopo, Modo modo, int kRrf, int limite,
+                                             Set<String> entradas) {
         List<Candidato> lexical = modo == Modo.VETORIAL ? List.of() :
             metricas.medir(modo, Etapa.LEXICAL, () -> buscarLexical(consulta, escopo));
         List<Candidato> vetorial;
@@ -113,7 +128,6 @@ class ServicoRecuperacaoHibrida {
                 !entradas.contains(ManifestoKe.entrada(r.caminho(),r.linhaInicio(),r.linhaFim(),r.conteudoHash())))
                 throw new SnapshotIndisponivel();
         }
-        metricas.medir(modo, Etapa.REVALIDACAO, () -> verificarSnapshot(escopo));
         return saida;
     }
 
