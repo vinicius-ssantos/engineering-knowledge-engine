@@ -36,8 +36,25 @@ class PoliticaAcessoKe {
     }
 
     Optional<Identidade> autorizar(String authorization, EscopoKe escopo) {
+        return escopo == null ? Optional.empty() : concessao(authorization)
+            .filter(g -> escopo.equals(escopoDe(g).orElse(null)))
+            .map(g -> new Identidade(g.identity()));
+    }
+
+    /** Escopo fixado na concessão, para consumidores que não escolhem repositório nem revisão. */
+    Optional<EscopoKe> escopoDaCredencial(String authorization) {
+        return concessao(authorization).flatMap(PoliticaAcessoKe::escopoDe);
+    }
+
+    private static Optional<EscopoKe> escopoDe(Grant g) {
+        try { return Optional.of(new EscopoKe(g.repository(), g.commitSha(), g.generation())); }
+        catch (IllegalArgumentException e) { return Optional.empty(); }
+    }
+
+    /** Concessão única, vigente e não revogada da credencial. */
+    private Optional<Grant> concessao(String authorization) {
         try {
-            if (escopo == null || arquivo == null || arquivo.isBlank() || authorization == null ||
+            if (arquivo == null || arquivo.isBlank() || authorization == null ||
                 !authorization.matches("Bearer [A-Za-z0-9._~-]{32,256}")) return Optional.empty();
             String hash = HashesKe.sha256(authorization.substring(7));
             Path p = Path.of(arquivo);
@@ -60,11 +77,8 @@ class PoliticaAcessoKe {
             }
             if (match == null || !Boolean.FALSE.equals(match.revoked()) ||
                 match.identity() == null || !match.identity().matches("[A-Za-z0-9._@:-]{1,128}") ||
-                !escopo.repositorio().equals(match.repository()) ||
-                !escopo.commitSha().equals(match.commitSha()) ||
-                !escopo.geracao().equals(match.generation()) ||
                 !clock.instant().isBefore(Instant.parse(match.expiresAt()))) return Optional.empty();
-            return Optional.of(new Identidade(match.identity()));
+            return Optional.of(match);
         } catch (Exception e) {
             // Não registrar credenciais, arquivo, conteúdo, parâmetros ou exceções.
             return Optional.empty();

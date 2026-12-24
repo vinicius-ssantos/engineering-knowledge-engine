@@ -60,6 +60,13 @@ class TarefaContextoController {
     @PostMapping(path = "/api/v1/tarefa/contexto", consumes = "application/json", produces = "application/json")
     ResponseEntity<byte[]> preparar(HttpServletRequest http,
             @RequestHeader(value = "Authorization", required = false) String authorization) {
+        return compilar(() -> http.getInputStream().readNBytes(MAX_BODY + 1), authorization);
+    }
+
+    interface Corpo { byte[] ler() throws java.io.IOException; }
+
+    /** Único caminho de compilação, usado pelo REST e pelo adaptador MCP. */
+    ResponseEntity<byte[]> compilar(Corpo corpo, String authorization) {
         long inicio = nanos.getAsLong();
         String id = UUID.randomUUID().toString();
         if (authorization == null || !authorization.matches("Bearer [A-Za-z0-9._~-]{32,256}"))
@@ -71,7 +78,7 @@ class TarefaContextoController {
         var obrigatorias = new LinkedHashSet<Categoria>();
         int maxBytes, prazoMs;
         try {
-            byte[] bytes = http.getInputStream().readNBytes(MAX_BODY + 1);
+            byte[] bytes = corpo.ler();
             if (bytes.length > MAX_BODY) return erro(400, "INVALID_REQUEST", id);
             req = EntradaJsonKe.ler(bytes, Requisicao.class);
             escopo = new EscopoKe(req.repositorio(), req.commitSha(), req.geracao());

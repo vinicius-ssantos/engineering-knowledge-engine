@@ -24,3 +24,7 @@ O piloto usa banco descartável próprio, credenciais efêmeras e snapshot Git e
 ## Validações
 
 `mvnw verify` executa testes locais; os testes de integração PostgreSQL reais exigem `KE_V1_TEST_DSN`, `KE_V1_TEST_USER` e `KE_V1_TEST_PASSWORD` de um banco **descartável** `ke_m11_fixture`. O CI usa serviço isolado. Consulte o runbook para os limites e evidências. A qualificação histórica não deve ser usada como gate atual.
+
+## Adaptador MCP (desligado por padrão)
+
+`--ke.v1.mcp.enabled=true` junto com `--ke.v1.tarefa.enabled=true` expõe `POST /mcp` com a tool `get_task_context` (`tipo`, `objetivo`, `tarefaRef`, `maxBytes`, padrão 20000). Repositório, commit e geração vêm da concessão da credencial Bearer. O modo de busca é do operador (`ke.v1.mcp.modo`, padrão `hibrida`). Requisições com `Origin` são recusadas. Ver [o plano de integração](docs/PLANO-INTEGRACAO-GATEWAY.md).
