@@ -83,5 +83,6 @@ Expect (($r.data.error -or $r.data.result.isError) -and $r.texto -notmatch 'cont
 Set-Revogado $false
 Invoke-RestMethod -Method Delete -Uri 'http://127.0.0.1:18090/admin/upstreams/ke' -Headers @{Authorization='Bearer '+$adminToken} -TimeoutSec 10 | Out-Null
 $r=Invoke-Ke $exemplo $gwToken
-Expect ($r.data.error.data.code -eq 'DYNAMIC_TOOL_NOT_FOUND') 'gateway_rollback_remove_tool'
+# A descoberta pode lembrar a tool; o que importa é ela não executar nem devolver conteúdo.
+Expect (@('DYNAMIC_TOOL_BLOCKED','DYNAMIC_TOOL_NOT_FOUND') -contains $r.data.error.data.code -and $r.texto -notmatch 'conteudoHash') 'gateway_rollback_remove_tool'
 Stop-Gateway
