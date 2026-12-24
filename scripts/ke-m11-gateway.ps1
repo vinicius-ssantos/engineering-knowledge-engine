@@ -86,3 +86,8 @@ $r=Invoke-Ke $exemplo $gwToken
 # A descoberta pode lembrar a tool; o que importa é ela não executar nem devolver conteúdo.
 Expect (@('DYNAMIC_TOOL_BLOCKED','DYNAMIC_TOOL_NOT_FOUND') -contains $r.data.error.data.code -and $r.texto -notmatch 'conteudoHash') 'gateway_rollback_remove_tool'
 Stop-Gateway
+if($AvaliarAgente){
+  Start-Gateway 'gw-off' 'false'
+  . (Join-Path $PSScriptRoot 'ke-m11-agente.ps1')
+  Stop-Gateway
+}
