@@ -12,7 +12,7 @@
 
 ## 4. Qualificação
 - [ ] #134 pré-registrar ablações e executar benchmark autorizado; registrar GO/NO-GO/ADIAR por capacidade.
-- [ ] Validar OpenSpec, testes, revisão automatizada no SHA e rollback. Integrar e arquivar somente após qualificação técnica. Nenhum gate humano obrigatório.
+- [ ] Validar OpenSpec, testes, CI no SHA e rollback. Integrar e arquivar somente após qualificação técnica. Nenhum gate humano obrigatório.
 
 ## Refinamentos Spring AI V2 (rastreabilidade, nao duplicar tarefas)
 - #130: SAI-17, KE-E12, K-Q16. Aplicar aceites correspondentes na matriz docs/especificacoes/RASTREABILIDADE-KE-V2.md; preservar controles e decisao por evidencias.

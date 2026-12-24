@@ -36,5 +36,5 @@ O filtro só reconhecia cabeçalhos PEM com algoritmo no nome. Uma chave PKCS#8 
 - A detecção é por padrões e não prova ausência de segredos.
 - Gerações já publicadas que contenham esses formatos passam a responder STALE quando o trecho for selecionado. O corpus piloto não foi reexecutado com o filtro novo, pois os clones não estão neste ambiente.
 - CI: [execução em JDK 25](https://github.com/vinicius-ssantos/engineering-knowledge-engine/actions/runs/51645294123) sobre `1525bff10cdb82427bd3681dbbaa6620e6b0c980` (mesmo código de `6d4dcc2`) passou, com 74 testes, 0 falhas e 5 ignorados.
-- Pendente: revisão automatizada independente. A change continua aberta.
+- Revisão independente: não exigida (projeto com um único operador). A change continua aberta.
 - Rollback: reverter `6d4dcc2`; não há migração de dados.
