@@ -16,7 +16,7 @@ Empacotar localmente, testar operação, integração real e reproduzir baseline
 Pré-registrar fixtures, métricas e limites antes do holdout; usar dados autorizados e perfil isolado; executar testes reais quando exigidos. Registrar versões, SHA, comandos, artefatos, falhas e resultados desconhecidos. Usar flags, migrações reversíveis, baseline anterior e restauração testada quando aplicável. Se alternativa mais simples for suficiente, registrar NO-GO/ADIAR das demais.
 
 ## Governança
-Decisões, edição de specs/ADRs, implementação, revisão automatizada independente quando aplicável, qualificação e integração podem ser realizadas por IA autorizada. Não há aprovação, assinatura, revisão, espera, CODEOWNERS ou gate humano obrigatório. A IA registra alternativas, justificativas, evidências no SHA e rollback; pode revisar a própria proposta e escolher GO/NO-GO/ADIAR conforme critérios técnicos pré-registrados. Revisão independente é automatizada por outra execução/agente ou mecanismo técnico apropriado, com evidência real; não fabricar parecer. Falha técnica ou autorização ausente bloqueia somente o escopo afetado; não contornar controles externos nem ampliar permissões, custos ou implantação sem autorização vigente.
+Decisões, edição de specs/ADRs, implementação, conferência do próprio diff, qualificação e integração podem ser realizadas por IA autorizada. Não há aprovação, assinatura, revisão, espera, CODEOWNERS ou gate humano obrigatório. A IA registra alternativas, justificativas, evidências no SHA e rollback; pode revisar a própria proposta e escolher GO/NO-GO/ADIAR conforme critérios técnicos pré-registrados. O projeto tem um único operador: não se exige revisão independente, humana ou por outro agente; o próprio agente confere o diff e usa o CI no SHA como evidência; não fabricar parecer. Falha técnica ou autorização ausente bloqueia somente o escopo afetado; não contornar controles externos nem ampliar permissões, custos ou implantação sem autorização vigente.
 
 ## Escopo técnico por issue
 
@@ -28,6 +28,8 @@ Refinamentos e referências: https://github.com/vinicius-ssantos/engineering-kno
 
 ### #95 — Integrar primeiro consumidor real via Repo Research/AES
 Selecionar piloto autorizado (Repo Research existente ou consumidor AES, sem presumir acesso), adaptar contrato de contexto com proveniência e status de frescor, feature flag e fallback explicitamente degradado. Não criar nova superfície MCP pública por padrão.
+
+Herdado da #93: o E2E passa obrigatoriamente pelo Gateway, com identidade atestada; outra fronteira não encerra esse item.
 
 Critérios: E2E real consumidor→Gateway/fronteira→KE→contexto usado em tarefa, identidade e escopo verificados, correlação e telemetria; flag off/on, timeout, falha, negação e rollback; nenhuma alegação de integração se somente mock; mudanças em outro repo apenas autorizadas.
 Refinamentos e referências: https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/95

@@ -9,7 +9,12 @@ class FiltroSegredos {
     static final String PLACEHOLDER = "[SEGREDO_REMOVIDO]";
 
     private static final List<Pattern> PADROES = List.of(
-        Pattern.compile("-----BEGIN (?:RSA|EC|DSA|OPENSSH|PGP) PRIVATE KEY-----"),
+        // PKCS#8 (simples ou cifrado), formatos por algoritmo e bloco PGP.
+        Pattern.compile("-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY(?: BLOCK)?-----"),
+        Pattern.compile("\\bgh[ou]_[A-Za-z0-9]{36}\\b"),
+        Pattern.compile("\\bgithub_pat_[A-Za-z0-9_]{22,}"),
+        Pattern.compile("\\b(?:AKIA|ASIA)[0-9A-Z]{16}\\b"),
+        Pattern.compile("\\bsk-(?:proj|ant)-[A-Za-z0-9_-]{20,}"),
         Pattern.compile("\\bghp_[A-Za-z0-9]{36}\\b"),
         Pattern.compile("\\bghs_[A-Za-z0-9]{36}\\b"),
         Pattern.compile("\\bghr_[A-Za-z0-9]{36}\\b"),

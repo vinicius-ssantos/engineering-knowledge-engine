@@ -20,7 +20,7 @@
 
 ## 3. Qualificação e encerramento
 - [ ] Executar openspec validate para esta change em modo strict e os testes aplicáveis; guardar comandos, SHA e saídas reais.
-- [ ] Obter revisão automatizada vinculada ao SHA e resolver achados materiais sem gate humano.
+- [ ] Conferir o próprio diff e o CI vinculados ao SHA e resolver achados materiais, sem revisor independente.
 - [ ] Registrar GO/NO-GO/ADIAR por requisito, limitações e rollback. Integrar e arquivar somente após qualificação técnica; atualizar roadmap e issues sem confundir especificação com entrega.
 
 ## Refinamentos Spring AI V2 (rastreabilidade, nao duplicar tarefas)

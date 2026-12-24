@@ -152,7 +152,7 @@ Custo por sucesso = custo total de todas tentativas / tarefas concluídas valida
 
 ## 7. Governança e integração
 
-- Documentação PT-BR, OpenSpec e ADRs, commits/PRs rastreáveis, testes reproduzíveis, revisão automatizada e decisão determinística. Sem gates humanos obrigatórios.
+- Documentação PT-BR, OpenSpec e ADRs, commits/PRs rastreáveis, testes reproduzíveis, conferência do diff pelo próprio agente e decisão determinística. Sem gates humanos obrigatórios.
 - Nenhuma ampliação de acesso, alteração de serviços compartilhados ou de outros repos sem autorização. Dados sensíveis não indexados ou enviados indevidamente.
 - AES: consumo de contexto e experiência; Gateway/Repo Research: fronteira e adaptador; Runtime/Workspace: execução e arquivos relevantes; Git Authority: consumidor de evidências de impacto, não autoridade substituída; CertForge/VagaDeck/JobHunterAgent: potenciais pilotos autorizados. Não declarar integrações existentes sem prova.
 - Manter 63 pesquisas anteriores; avaliar alternativas simples antes de bibliotecas novas. Não exigir implementação de toda pesquisa para atingir objetivo de produto. No momento todas as novas entregas estão abertas/não implementadas.

@@ -26,7 +26,7 @@ A change SHALL permitir decisões e alterações de design, especificações, c�
 
 #### Scenario: Decisão técnica por agente autorizado
 - **WHEN** a IA avaliar uma alternativa ou revisão de implementação
-- **THEN** registrar justificativa, testes, revisão automatizada, SHA e decisão GO, NO-GO ou ADIAR; nenhuma aprovação humana é requisito.
+- **THEN** registrar justificativa, testes, resultado do CI, SHA e decisão GO, NO-GO ou ADIAR; nenhuma aprovação humana é requisito.
 
 #### Scenario: Falha técnica ou escopo não autorizado
 - **WHEN** a validação falhar, a evidência estiver ausente ou a autorização for insuficiente

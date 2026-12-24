@@ -16,7 +16,7 @@ Corrigir chunk/ranking/SQL e implementar autorização, snapshot e egress; teste
 Pré-registrar fixtures, métricas e limites antes do holdout; usar dados autorizados e perfil isolado; executar testes reais quando exigidos. Registrar versões, SHA, comandos, artefatos, falhas e resultados desconhecidos. Usar flags, migrações reversíveis, baseline anterior e restauração testada quando aplicável. Se alternativa mais simples for suficiente, registrar NO-GO/ADIAR das demais.
 
 ## Governança
-Decisões, edição de specs/ADRs, implementação, revisão automatizada independente quando aplicável, qualificação e integração podem ser realizadas por IA autorizada. Não há aprovação, assinatura, revisão, espera, CODEOWNERS ou gate humano obrigatório. A IA registra alternativas, justificativas, evidências no SHA e rollback; pode revisar a própria proposta e escolher GO/NO-GO/ADIAR conforme critérios técnicos pré-registrados. Revisão independente é automatizada por outra execução/agente ou mecanismo técnico apropriado, com evidência real; não fabricar parecer. Falha técnica ou autorização ausente bloqueia somente o escopo afetado; não contornar controles externos nem ampliar permissões, custos ou implantação sem autorização vigente.
+Decisões, edição de specs/ADRs, implementação, conferência do próprio diff, qualificação e integração podem ser realizadas por IA autorizada. Não há aprovação, assinatura, revisão, espera, CODEOWNERS ou gate humano obrigatório. A IA registra alternativas, justificativas, evidências no SHA e rollback; pode revisar a própria proposta e escolher GO/NO-GO/ADIAR conforme critérios técnicos pré-registrados. O projeto tem um único operador: não se exige revisão independente, humana ou por outro agente; o próprio agente confere o diff e usa o CI no SHA como evidência; não fabricar parecer. Falha técnica ou autorização ausente bloqueia somente o escopo afetado; não contornar controles externos nem ampliar permissões, custos ou implantação sem autorização vigente.
 
 ## Escopo técnico por issue
 
@@ -49,3 +49,7 @@ Aquecer as três estratégias na primeira pergunta, depois alternar a primeira e
 ### Correção anterior à primeira consulta
 
 A tentativa 9ea34c0 validou os 75 blobs e 50 intervalos, mas a ingestão recusou dois nomes com a palavra secrets. O leitor v1 permanece inalterado. Indexar 71 arquivos após as quatro exclusões. H05 e H06 continuam nas 50 consultas como erros de cobertura em todas as estratégias. A comparação não pode ser tratada como equivalente à execução histórica com 75 documentos.
+
+## #93 — Detecção de segredos sobre 1f5bff6 (pré-registro)
+
+A conferência dos critérios mostrou que o filtro só reconhece cabeçalhos PEM com prefixo de algoritmo. Reproduzir com fixtures sintéticas os formatos: PKCS#8 (simples e cifrado), bloco PGP, `github_pat_`, `gho_`, `ghu_`, `AKIA`/`ASIA` e chaves `sk-proj-`/`sk-ant-`. Aceite: todos detectados; texto que apenas cita prefixos ou chave pública permanece elegível; nenhuma saída pela API com PKCS#8. A lista é por padrão e não prova ausência de segredos. Rollback por reversão do commit, sem migração. Correção após revisão: só o trecho que contém o cabeçalho passa a responder STALE; os demais trechos da mesma chave ainda podem sair. Gerações publicadas antes deste filtro devem ser descartadas e reingeridas. O padrão limita a repetição para não estourar a pilha.
