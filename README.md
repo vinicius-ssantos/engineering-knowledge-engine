@@ -1,5 +1,7 @@
 # Engineering Knowledge Engine
 
+> **Estado:** v1 experimental, adoção adiada. Ver [o fechamento](docs/FECHAMENTO-V1.md).
+
 Motor Java de recuperação de conhecimento de engenharia. A KE-M11 entrega a primeira fronteira operacional opt-in; **não equivale a autorização de produção**. Os resultados M5 (Recall@10 vetorial 0,92; p95 264 ms) e M6 pertencem ao corpus e implementação históricos. Não são métricas da API v1.
 
 - [Roadmap](docs/ROADMAP.md), [governança](AGENTS.md), [contrato v1](docs/CONTRATO-PRODUTO-KE-V1.md) e [política M11](benchmark/politica-ke-m11.json).
