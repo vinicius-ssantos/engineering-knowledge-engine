@@ -23,7 +23,18 @@ function Start-Gateway([string]$fase,[string]$protecao){
   $r=Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:18090/admin/upstreams' -Headers @{Authorization='Bearer '+$adminToken} -ContentType 'application/json' -Body $reg -TimeoutSec 20
   if($r.probe_status -ne 'ok'){throw 'sondagem do KE falhou'}
 }
+$script:esperasLimite=0
+# Respeita o limite padrão do Gateway; a espera não entra no tempo medido.
 function Invoke-Ke($argumentos,[string]$credencial){
+  for($tentativa=0;$tentativa -lt 3;$tentativa++){
+    $r=Invoke-KeUmaVez $argumentos $credencial
+    if($r.code -ne 429){return $r}
+    $script:esperasLimite++
+    Start-Sleep -Seconds ([math]::Min([math]::Max($r.espera,1),65))
+  }
+  return $r
+}
+function Invoke-KeUmaVez($argumentos,[string]$credencial){
   $rpc=@{jsonrpc='2.0';id=1;method='tools/call';params=@{name='gateway.invoke_discovered_tool';arguments=@{upstream='ke';tool_name='get_task_context';arguments=$argumentos}}}|ConvertTo-Json -Depth 6 -Compress
   $sw=[Diagnostics.Stopwatch]::StartNew()
   try{
@@ -31,7 +42,7 @@ function Invoke-Ke($argumentos,[string]$credencial){
     $texto=[Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray())
     return [pscustomobject]@{code=[int]$r.StatusCode;texto=$texto;data=($texto|ConvertFrom-Json);ms=[math]::Round($sw.Elapsed.TotalMilliseconds,2);bytes=$r.RawContentStream.Length}
   }catch{
-    if($_.Exception.Response){return [pscustomobject]@{code=[int]$_.Exception.Response.StatusCode;texto='';data=$null;ms=0;bytes=0}}
+    if($_.Exception.Response){$espera=0;[void][int]::TryParse([string]$_.Exception.Response.Headers['Retry-After'],[ref]$espera);return [pscustomobject]@{code=[int]$_.Exception.Response.StatusCode;texto='';data=$null;ms=0;bytes=0;espera=$espera}}
     throw
   }
 }
@@ -62,6 +73,7 @@ $metrics.gateway=@(foreach($t in $plano.tarefas){
   [ordered]@{ref=$t.ref;status=$pacote.status;acertos=@($t.esperados|Where-Object{$caminhos -contains $_}).Count;trechos=@($pacote.evidencias).Count;bytes=$r.bytes;amostras_ms=$amostras}
 })
 $checks.gateway_tarefas='PASS'
+$metrics.gateway_esperas_limite=$script:esperasLimite
 $r=Invoke-Ke $exemplo ([guid]::NewGuid().ToString('N'))
 Expect ($r.code -eq 401) 'gateway_nega_credencial'
 function Set-Revogado([bool]$valor){$g.revoked=$valor;[IO.File]::WriteAllText($grant,(@{grants=@($g)}|ConvertTo-Json -Depth 5 -Compress),$utf)}
