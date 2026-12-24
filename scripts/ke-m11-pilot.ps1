@@ -1,4 +1,4 @@
-param([switch]$IsolatedFailureTest,[switch]$BenchmarkRanking,[string]$SnapshotSha='31a2eecf88cee7c10a127081864a44fe1a1e43ee')
+param([switch]$IsolatedFailureTest,[switch]$BenchmarkRanking,[switch]$TaskContext,[string]$SnapshotSha='31a2eecf88cee7c10a127081864a44fe1a1e43ee')
 if($BenchmarkRanking){$IsolatedFailureTest=$true}
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -7,6 +7,11 @@ $utf=[Text.UTF8Encoding]::new($false)
 $repo='vinicius-ssantos/engineering-knowledge-engine'
 if($SnapshotSha -notmatch '^[0-9a-f]{40}$'){throw 'snapshot invalido'}
 $sha=(git rev-parse HEAD).Trim()
+if($TaskContext){
+  if($BenchmarkRanking){throw 'escolha um ensaio por vez'}
+  if(git status --porcelain){throw 'workspace alterado'}
+  $SnapshotSha=$sha
+}
 if($IsolatedFailureTest){
   if($PSVersionTable.PSVersion -lt [version]'7.4'){throw 'PowerShell 7.4 necessario'}
   if(git status --porcelain){throw 'workspace alterado'}
@@ -144,6 +149,12 @@ try{
   }
   $manifest=Join-Path $dir 'manifest.json'
   $paths=@('docs/adr/0001-boundary.md','docs/adr/0003-autonomia-sem-gate-humano.md','docs/adr/0004-produto-e-qualificacao-m11.md','docs/THREAT-MODEL.md')
+  $tarefaArgs=@()
+  if($TaskContext){
+    $plano=[IO.File]::ReadAllText((Join-Path $root 'benchmark/tarefas-m12-smoke.json'),$utf)|ConvertFrom-Json
+    $paths=@($plano.paths)
+    $tarefaArgs=@('--ke.v1.tarefa.enabled=true')
+  }
   [IO.File]::WriteAllText($manifest,(@{repository=$repo;commitSha=$SnapshotSha;paths=$paths}|ConvertTo-Json -Compress),$utf)
   $env:SPRING_DATASOURCE_URL='jdbc:postgresql://127.0.0.1:55439/ke_m11_pilot'
   $env:SPRING_DATASOURCE_USERNAME='ke_writer';$env:SPRING_DATASOURCE_PASSWORD=$writer
@@ -167,7 +178,7 @@ try{
   $grant=Join-Path $dir 'grants.json'
   $g=[ordered]@{tokenSha256=(Hash-Text $token);identity='ke-local-pilot';repository=$repo;commitSha=$SnapshotSha;generation=$gen;expiresAt=[DateTime]::UtcNow.AddMinutes(15).ToString('o');revoked=$false}
   [IO.File]::WriteAllText($grant,(@{grants=@($g)}|ConvertTo-Json -Depth 5 -Compress),$utf)
-  $api=JavaProcess 'api' @('--spring.profiles.active=recuperacao-pgvector,contexto-api','--server.port=18083',('--ke.v1.grants-file='+$grant))
+  $api=JavaProcess 'api' (@('--spring.profiles.active=recuperacao-pgvector,contexto-api','--server.port=18083',('--ke.v1.grants-file='+$grant))+$tarefaArgs)
   $body=[ordered]@{repositorio=$repo;commitSha=$SnapshotSha;geracao=$gen;consulta='autonomia';modo='lexical';limite=5;kRrf=60}
   $json=$body|ConvertTo-Json -Compress
   $ready=$false
@@ -195,6 +206,23 @@ try{
       $ordered=@($times|Sort-Object)
       $metrics[$mode+'_warm']=[ordered]@{samples_ms=$times;p50_ms=$ordered[2];p95_ms=$ordered[4];tokens='UNKNOWN'}
     }
+  }
+  if($TaskContext){
+    $phaseName='tarefas'
+    $metrics.tarefas=@(foreach($t in $plano.tarefas){
+      $pedido=[ordered]@{schemaVersion=1;tarefaRef=$t.ref;tipo=$t.tipo;objetivo=$t.objetivo;repositorio=$repo;commitSha=$SnapshotSha;geracao=$gen;modo='hibrida';maxBytes=50000;prazoMs=30000}
+      $p=Http '/api/v1/tarefa/contexto' ($pedido|ConvertTo-Json -Compress) $token
+      $unica=[ordered]@{repositorio=$repo;commitSha=$SnapshotSha;geracao=$gen;consulta=$t.objetivo;modo='hibrida';limite=10;kRrf=60}
+      $u=Http '/api/v1/contexto' ($unica|ConvertTo-Json -Compress) $token
+      if($p.code -ne 200 -or $u.code -ne 200){throw ('tarefa sem resposta '+$t.ref+' '+$p.code+' '+$u.code)}
+      foreach($c in $p.data.evidencias){if((Hash-Text $c.conteudo) -ne $c.conteudoHash){throw 'evidencia divergente'}}
+      $pc=@($p.data.evidencias|ForEach-Object{$_.caminho}|Select-Object -Unique)
+      $uc=@($u.data.chunks|ForEach-Object{$_.caminho}|Select-Object -Unique)
+      [ordered]@{ref=$t.ref;tipo=$t.tipo;esperados=@($t.esperados).Count
+        pacote_acertos=@($t.esperados|Where-Object{$pc -contains $_}).Count;pacote_status=$p.data.status;pacote_trechos=@($p.data.evidencias).Count;pacote_omitidas=$p.data.orcamento.omitidas;pacote_bytes=$p.bytes;pacote_ms=$p.ms
+        unica_acertos=@($t.esperados|Where-Object{$uc -contains $_}).Count;unica_trechos=@($u.data.chunks).Count;unica_bytes=$u.bytes;unica_ms=$u.ms}
+    })
+    $checks.tarefas_executadas='PASS'
   }
   $phaseName='health'
   $checks.procedencia_trechos='PASS'
