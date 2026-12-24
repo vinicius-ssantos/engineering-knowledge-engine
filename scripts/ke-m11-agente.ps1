@@ -29,7 +29,8 @@ function Invoke-Agente($pergunta,[bool]$comTool){
   $usos=@($eventos|Where-Object{$_.type -eq 'assistant'}|ForEach-Object{$_.message.content}|Where-Object{$_.type -eq 'tool_use'})
   $u=$fim.usage
   $acertos=@($pergunta.exigido|Where-Object{$fim.result -match $_}).Count
-  [ordered]@{ref=$pergunta.ref;comTool=$comTool;acertos=$acertos;exigidos=@($pergunta.exigido).Count
+  $contaminado=[bool](@($usos|ForEach-Object{$_.input|ConvertTo-Json -Compress -Depth 5}|Where-Object{$_ -match 'benchmark|tarefas-fase3|ke-f3'}).Count)
+  [ordered]@{ref=$pergunta.ref;contaminado=$contaminado;comTool=$comTool;acertos=$acertos;exigidos=@($pergunta.exigido).Count
     chamadas=$usos.Count;chamadas_ke=@($usos|Where-Object{$_.name -like 'mcp__*'}).Count
     tokens_entrada=[long]$u.input_tokens+[long]$u.cache_read_input_tokens+[long]$u.cache_creation_input_tokens
     tokens_saida=[long]$u.output_tokens;turnos=$fim.num_turns;ms=$fim.duration_ms;custo_usd=$fim.total_cost_usd
