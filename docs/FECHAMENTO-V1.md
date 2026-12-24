@@ -21,6 +21,22 @@ O v1 fica como serviço **local e experimental**. A adoção está **ADIADA**: n
 - Medições com um cliente e corpus pequeno; sem teste de carga.
 - As mudanças OpenSpec não qualificadas continuam como propostas, sem arquivamento.
 
+## Ensaio na VPS
+
+Em 2026-12-24, o commit `28e7b5d` rodou de ponta a ponta na VPS (KVM 4, sem GPU, Ubuntu 24.04), em contêineres Docker próprios, fora do k3s, sem portas publicadas, com o modelo limitado a 3 CPUs. Ensaio único, roteiro temporário não versionado.
+
+| Medida | Resultado |
+|---|---|
+| Build sem testes | 20 s |
+| Indexação de 407 trechos | 483 s (inclui a inicialização da JVM) |
+| Reindexação sem mudança | 6 s |
+| Consulta lexical, vetorial e híbrida (mediana de 6) | 66, 231 e 209 ms (máximo 759 ms) |
+| Pacote de contexto via MCP (18 chamadas) | mediana 262 ms, máximo 348 ms |
+| Memória após o uso | modelo 1,05 GiB; serviço 197 MiB; banco 34 MiB |
+| Sem credencial e após revogação | 403 |
+
+Nas 18 chamadas, 9 vieram `COMPLETE` e 9 `INSUFFICIENT_EVIDENCE` (alguma categoria obrigatória sem evidência, em 20 mil bytes). Não foram testados: Gateway, agente, backup e restauração, carga, concorrência e operação contínua. Contêineres, rede, imagens, código e credenciais do ensaio foram removidos.
+
 ## Quando retomar
 
 Retomar quando houver um caso real em que a busca textual não baste, como um repositório grande ou vários repositórios. A #95 (consumidor) e a #102 (qualificação em tarefas reais) ficam abertas para isso. O primeiro passo seria ampliar os limites de indexação e repetir a fase 3 com perguntas que não saturem.
