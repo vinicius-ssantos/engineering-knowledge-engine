@@ -1,0 +1,288 @@
+{
+  "origem": "transcrito da saída de scripts/ke-m11-pilot.ps1 -TaskContext, Windows 11",
+  "limitacao": "n=30 amostras sequenciais de seis tarefas, corpus de 96 trechos, um cliente",
+  "antes": {
+    "testedRevision": "a587d2dd1d45e0ba6bbdbcadab392a76f5ad6ee3",
+    "status": "PASS",
+    "jar_sha256_prefixo": "303135c49cd8",
+    "p50_ms": 1230.52,
+    "p95_ms": 1566.11,
+    "max_ms": 1596.79,
+    "tarefas": [
+      {
+        "ref": "T1",
+        "pacote": {
+          "acertos": 2,
+          "trechos": 28,
+          "bytes": 48903
+        },
+        "reduzido20k": {
+          "acertos": 2,
+          "trechos": 11,
+          "bytes": 19556
+        },
+        "unica_acertos": 2,
+        "status": "COMPLETE",
+        "amostras_ms": [
+          1566.11,
+          1538.95,
+          1596.79,
+          1562.67,
+          1550.26
+        ]
+      },
+      {
+        "ref": "T2",
+        "pacote": {
+          "acertos": 2,
+          "trechos": 29,
+          "bytes": 48377
+        },
+        "reduzido20k": {
+          "acertos": 2,
+          "trechos": 12,
+          "bytes": 19717
+        },
+        "unica_acertos": 1,
+        "status": "COMPLETE",
+        "amostras_ms": [
+          1230.52,
+          1222.87,
+          1208.08,
+          1208.97,
+          1244.46
+        ]
+      },
+      {
+        "ref": "T3",
+        "pacote": {
+          "acertos": 2,
+          "trechos": 28,
+          "bytes": 47817
+        },
+        "reduzido20k": {
+          "acertos": 2,
+          "trechos": 11,
+          "bytes": 19039
+        },
+        "unica_acertos": 2,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "amostras_ms": [
+          972.39,
+          1106.58,
+          1209.09,
+          1169.99,
+          1190.16
+        ]
+      },
+      {
+        "ref": "T4",
+        "pacote": {
+          "acertos": 2,
+          "trechos": 29,
+          "bytes": 49512
+        },
+        "reduzido20k": {
+          "acertos": 2,
+          "trechos": 12,
+          "bytes": 19970
+        },
+        "unica_acertos": 2,
+        "status": "COMPLETE",
+        "amostras_ms": [
+          1285.91,
+          1304.97,
+          1478.5,
+          1480.28,
+          1508.84
+        ]
+      },
+      {
+        "ref": "T5",
+        "pacote": {
+          "acertos": 2,
+          "trechos": 23,
+          "bytes": 39110
+        },
+        "reduzido20k": {
+          "acertos": 2,
+          "trechos": 11,
+          "bytes": 19748
+        },
+        "unica_acertos": 2,
+        "status": "COMPLETE",
+        "amostras_ms": [
+          1199.82,
+          965.71,
+          1164.89,
+          826.46,
+          817.57
+        ]
+      },
+      {
+        "ref": "T6",
+        "pacote": {
+          "acertos": 2,
+          "trechos": 25,
+          "bytes": 44408
+        },
+        "reduzido20k": {
+          "acertos": 2,
+          "trechos": 10,
+          "bytes": 18538
+        },
+        "unica_acertos": 2,
+        "status": "COMPLETE",
+        "amostras_ms": [
+          1514.97,
+          1463.94,
+          1492.85,
+          1203.76,
+          1398.49
+        ]
+      }
+    ]
+  },
+  "depois": {
+    "testedRevision": "c34509757cee6edfba63d606799a58198ee2eac3",
+    "status": "PASS",
+    "jar_sha256_prefixo": "a09d82bc0318",
+    "p50_ms": 370.92,
+    "p95_ms": 415.38,
+    "max_ms": 421.12,
+    "tarefas": [
+      {
+        "ref": "T1",
+        "pacote": {
+          "acertos": 2,
+          "trechos": 13,
+          "bytes": 23657
+        },
+        "reduzido20k": {
+          "acertos": 2,
+          "trechos": 10,
+          "bytes": 18445
+        },
+        "unica_acertos": 2,
+        "status": "COMPLETE",
+        "amostras_ms": [
+          415.22,
+          388.29,
+          364.09,
+          378.36,
+          400.12
+        ]
+      },
+      {
+        "ref": "T2",
+        "pacote": {
+          "acertos": 2,
+          "trechos": 21,
+          "bytes": 34688
+        },
+        "reduzido20k": {
+          "acertos": 2,
+          "trechos": 12,
+          "bytes": 19846
+        },
+        "unica_acertos": 1,
+        "status": "COMPLETE",
+        "amostras_ms": [
+          384.58,
+          352.3,
+          354.33,
+          372.21,
+          366.68
+        ]
+      },
+      {
+        "ref": "T3",
+        "pacote": {
+          "acertos": 2,
+          "trechos": 19,
+          "bytes": 32229
+        },
+        "reduzido20k": {
+          "acertos": 2,
+          "trechos": 11,
+          "bytes": 19046
+        },
+        "unica_acertos": 2,
+        "status": "INSUFFICIENT_EVIDENCE",
+        "amostras_ms": [
+          357.08,
+          379.91,
+          377.04,
+          365.5,
+          375.09
+        ]
+      },
+      {
+        "ref": "T4",
+        "pacote": {
+          "acertos": 2,
+          "trechos": 28,
+          "bytes": 47230
+        },
+        "reduzido20k": {
+          "acertos": 2,
+          "trechos": 12,
+          "bytes": 19974
+        },
+        "unica_acertos": 2,
+        "status": "COMPLETE",
+        "amostras_ms": [
+          421.12,
+          400.54,
+          408.45,
+          415.14,
+          415.38
+        ]
+      },
+      {
+        "ref": "T5",
+        "pacote": {
+          "acertos": 2,
+          "trechos": 17,
+          "bytes": 30151
+        },
+        "reduzido20k": {
+          "acertos": 2,
+          "trechos": 11,
+          "bytes": 19628
+        },
+        "unica_acertos": 2,
+        "status": "COMPLETE",
+        "amostras_ms": [
+          355.46,
+          359.23,
+          351.55,
+          360.18,
+          362.35
+        ]
+      },
+      {
+        "ref": "T6",
+        "pacote": {
+          "acertos": 2,
+          "trechos": 11,
+          "bytes": 20326
+        },
+        "reduzido20k": {
+          "acertos": 2,
+          "trechos": 10,
+          "bytes": 18537
+        },
+        "unica_acertos": 2,
+        "status": "COMPLETE",
+        "amostras_ms": [
+          370.08,
+          370.92,
+          356.86,
+          374.18,
+          363.07
+        ]
+      }
+    ]
+  }
+}

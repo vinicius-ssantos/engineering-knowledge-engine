@@ -45,7 +45,7 @@ class TarefaContextoControllerTest {
             HashesKe.sha256(texto), EmbeddingKeV1.DIGEST, ServicoRecuperacaoHibrida.TRANSFORMACAO, 0.5);
     }
     void retornar(ServicoRecuperacaoHibrida.ResultadoHibrido... r) {
-        when(recuperacao.buscar(anyString(), any(), any(), anyInt(), anyInt())).thenReturn(List.of(r));
+        when(recuperacao.buscarVerificado(anyString(), any(), any(), anyInt(), anyInt(), any())).thenReturn(List.of(r));
     }
     Map<String,Object> corpo() {
         var m = new LinkedHashMap<String,Object>();
@@ -64,8 +64,8 @@ class TarefaContextoControllerTest {
         chamar(corpo()).andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
             .andExpect(jsonPath("$.status").value("COMPLETE")).andExpect(jsonPath("$.evidencias.length()").value(2))
             .andExpect(jsonPath("$.orcamento.tokenCountMethod").value("UNKNOWN"));
-        verify(recuperacao, atMost(CompiladorContexto.MAX_CONSULTAS)).buscar(anyString(), any(), any(), anyInt(), anyInt());
-        verify(recuperacao).buscar(eq("atualizarCache"), any(), any(), anyInt(), anyInt());
+        verify(recuperacao).buscarVerificado(eq("atualizarCache"), any(), eq(ServicoRecuperacaoHibrida.Modo.LEXICAL), anyInt(), anyInt(), any());
+        verify(recuperacao, times(2)).verificarSnapshot(any());
     }
     @Test void categoriaObrigatoriaAusente() throws Exception {
         retornar(trecho("src/main/java/Cache.java", "codigo"));
@@ -88,7 +88,7 @@ class TarefaContextoControllerTest {
             () -> passo.getAndAdd(60_000_000_000L))).build();
         chamar(corpo()).andExpect(jsonPath("$.status").value("INSUFFICIENT_EVIDENCE"))
             .andExpect(jsonPath("$.consultas[0].status").value("NOT_SEARCHED"));
-        verifyNoInteractions(recuperacao);
+        verify(recuperacao, never()).buscarVerificado(anyString(), any(), any(), anyInt(), anyInt(), any());
     }
     @Test void escopoForjadoEEntradaInvalida() throws Exception {
         var outro = corpo();
@@ -103,7 +103,7 @@ class TarefaContextoControllerTest {
         verifyNoInteractions(recuperacao);
     }
     @Test void revogacaoDuranteMontagemNaoVazaConteudo() throws Exception {
-        when(recuperacao.buscar(anyString(), any(), any(), anyInt(), anyInt())).thenAnswer(i -> {
+        when(recuperacao.buscarVerificado(anyString(), any(), any(), anyInt(), anyInt(), any())).thenAnswer(i -> {
             gravar(true);
             return List.of(trecho("src/main/java/Cache.java", "conteudoprivado"));
         });
@@ -111,9 +111,25 @@ class TarefaContextoControllerTest {
             .andExpect(r -> assertFalse(r.getResponse().getContentAsString().contains("conteudoprivado")));
     }
     @Test void geracaoIndisponivel() throws Exception {
-        when(recuperacao.buscar(anyString(), any(), any(), anyInt(), anyInt()))
+        when(recuperacao.buscarVerificado(anyString(), any(), any(), anyInt(), anyInt(), any()))
             .thenThrow(new ServicoRecuperacaoHibrida.SnapshotIndisponivel());
         chamar(corpo()).andExpect(status().isConflict()).andExpect(jsonPath("$.status").value("STALE"));
+    }
+    @Test void somenteObjetivoUsaSemantica() throws Exception {
+        var corpo = corpo();
+        corpo.put("modo", "hibrida");
+        retornar();
+        chamar(corpo).andExpect(jsonPath("$.consultas[0].modo").value("hibrida"))
+            .andExpect(jsonPath("$.consultas[1].modo").value("lexical"));
+        verify(recuperacao).buscarVerificado(anyString(), any(), eq(ServicoRecuperacaoHibrida.Modo.HIBRIDA),
+            anyInt(), anyInt(), any());
+    }
+    @Test void geracaoAlteradaDuranteOPlanoNaoVaza() throws Exception {
+        retornar(trecho("src/main/java/Cache.java", "conteudoprivado"));
+        when(recuperacao.verificarSnapshot(any())).thenReturn(Set.of())
+            .thenThrow(new ServicoRecuperacaoHibrida.SnapshotIndisponivel());
+        chamar(corpo()).andExpect(status().isConflict())
+            .andExpect(r -> assertFalse(r.getResponse().getContentAsString().contains("conteudoprivado")));
     }
     @Test void classificacaoPorCaminho() {
         assertEquals(Categoria.DECISAO, CompiladorContexto.classificar("docs/adr/0001-x.md"));

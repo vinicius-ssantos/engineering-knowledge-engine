@@ -29,6 +29,16 @@ Revisão `896eb17`, Ollama `qwen3-embedding:0.6b`, pgvector descartável, 96 tre
 | Pacote, 50 KB | 12/12 | 39,1–49,5 KB | 1,3–1,6 s |
 | Pacote, 20 KB (exploratório) | 12/12 | 18,5–20,0 KB | não registrada |
 
-A diferença é de um arquivo em uma tarefa e não demonstra superioridade. O pacote de 50 KB devolve cerca de um quarto a um terço do corpus. A latência passa do limite de 500 ms usado no M11. **ADIAR** a adoção.
+A diferença é de um arquivo em uma tarefa e não demonstra superioridade. O pacote de 50 KB devolve cerca de um quarto a um terço do corpus. A latência passava do limite de 500 ms usado no M11 (ver a seção Latência). **ADIAR** a adoção.
 
 A primeira execução (`f2fc420`) passou nos controles, mas a limpeza falhou no PowerShell 5.1 (`Process.Kill(bool)`). Os processos foram encerrados à mão e o script foi corrigido.
+
+## Latência
+
+| | antes (`a587d2d`) | depois (`c345097`) |
+|---|---:|---:|
+| p50 | 1231 ms | 371 ms |
+| p95 | 1566 ms | 415 ms |
+| Arquivos esperados, 50 KB e 20 KB | 12/12 | 12/12 |
+
+**GO** para a mudança: o critério pré-registrado (p95 até 500 ms sem perder acerto) foi atendido no piloto. Agora só a consulta do objetivo usa embedding, e o snapshot é verificado uma vez antes e uma depois do plano. O pacote de 50 KB passou a devolver menos trechos (11 a 28, antes 23 a 29). São 30 amostras sequenciais, um cliente e 96 trechos; não há medição sob concorrência nem em corpus maior. A adoção continua **ADIAR** por falta de consumidor real. [Evidência](../benchmark/evidencia-ke-m12-latencia.json).
