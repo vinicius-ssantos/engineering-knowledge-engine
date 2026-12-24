@@ -221,10 +221,18 @@ try{
       $e=Http '/api/v1/tarefa/contexto' ($pedido|ConvertTo-Json -Compress) $token
       if($e.code -ne 200){throw ('pacote reduzido sem resposta '+$t.ref)}
       $ec=@($e.data.evidencias|ForEach-Object{$_.caminho}|Select-Object -Unique)
+      # Latência aquecida do pacote completo, depois das chamadas acima.
+      $pedido.maxBytes=50000
+      $amostras=@(foreach($n in 1..5){
+        $a=Http '/api/v1/tarefa/contexto' ($pedido|ConvertTo-Json -Compress) $token
+        if($a.code -ne 200){throw ('amostra sem resposta '+$t.ref)}
+        $a.ms
+      })
       $pc=@($p.data.evidencias|ForEach-Object{$_.caminho}|Select-Object -Unique)
       $uc=@($u.data.chunks|ForEach-Object{$_.caminho}|Select-Object -Unique)
       [ordered]@{ref=$t.ref;tipo=$t.tipo;esperados=@($t.esperados).Count
         pacote_acertos=@($t.esperados|Where-Object{$pc -contains $_}).Count;pacote_status=$p.data.status;pacote_trechos=@($p.data.evidencias).Count;pacote_omitidas=$p.data.orcamento.omitidas;pacote_bytes=$p.bytes;pacote_ms=$p.ms
+        amostras_ms=$amostras
         reduzido_acertos=@($t.esperados|Where-Object{$ec -contains $_}).Count;reduzido_status=$e.data.status;reduzido_trechos=@($e.data.evidencias).Count;reduzido_bytes=$e.bytes
         unica_acertos=@($t.esperados|Where-Object{$uc -contains $_}).Count;unica_trechos=@($u.data.chunks).Count;unica_bytes=$u.bytes;unica_ms=$u.ms}
     })

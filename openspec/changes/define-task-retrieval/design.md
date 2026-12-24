@@ -35,3 +35,7 @@ Refinamentos e referências: https://github.com/vinicius-ssantos/engineering-kno
 ## Pré-registro do compilador v1 sobre 9a44fce
 
 `POST /api/v1/tarefa/contexto`, desligado por padrão (`ke.v1.tarefa.enabled`). Plano determinístico, sem LLM: objetivo completo, até quatro identificadores citados e até três termos longos; no máximo oito consultas, dentro do prazo. Categorias classificadas pelo caminho; normativo apenas `openspec/specs/`. Trechos inteiros, orçamento em bytes serializados, tokens `UNKNOWN`. Categoria obrigatória ausente gera `INSUFFICIENT_EVIDENCE`; presente mas sem espaço gera `BUDGET_EXHAUSTED`. Mesma autenticação e revalidação da API v1. Contradições não são avaliadas. Rollback: desligar a propriedade.
+
+## Latência do pacote (pré-registro sobre 8fe0b09)
+
+Medição anterior: 1,2 a 1,7 s por pacote, com embedding e duas verificações de snapshot em cada consulta. Aceite: p95 das 30 amostras aquecidas (seis tarefas, cinco repetições) até 500 ms, sem perder arquivo esperado nos pacotes de 50 KB e 20 KB (12/12). Alternativa a testar: semântica só na consulta do objetivo, demais lexicais, e uma verificação de snapshot antes e outra depois do plano. Se perder acerto, não adotar. Rollback por reversão.
