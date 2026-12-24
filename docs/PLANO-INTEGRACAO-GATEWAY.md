@@ -1,6 +1,6 @@
 # Plano: integrar o KE ao Gateway (#95)
 
-Estado: fases 1 e 2 executadas; fases 3 e 4 não executadas. Base: `central-mcp-gateway` `6aea20f` (v0.55.0) e `personal-platform-infra` na `main`, lidos sem alteração.
+Estado: fases 1 a 3 executadas, decisão **ADIAR**; fase 4 não executada. Base: `central-mcp-gateway` `6aea20f` (v0.55.0) e `personal-platform-infra` na `main`, lidos sem alteração.
 
 ## O que já existe e o que falta
 
@@ -44,6 +44,24 @@ Gateway `6aea20f` isolado, KE `fbab25f`, modelo real, `scripts/ke-m11-pilot.ps1 
 - O limite padrão (30 por minuto no grupo `gateway`) gerou 6 esperas. A espera não entra nas latências.
 
 **Para a fase 4:** o caminho dinâmico não serve sem desligar a proteção. A alternativa é uma entrada estática `ke.get_task_context` no catálogo do Gateway, marcada como `untrusted`, que usa confirmação por token em duas etapas. Exige mudar o `central-mcp-gateway`. Não declarar o conteúdo como confiável.
+
+## Fase 3: resultado
+
+Claude Code (`claude-sonnet-4-6`), seis perguntas e critério [fixados antes](../benchmark/tarefas-fase3.json), duas repetições, com e sem a tool, 406 trechos. [Evidência](../benchmark/evidencia-ke-m11-fase3-agente.json).
+
+| Mediana por execução | Sem a tool | Com a tool |
+|---|---:|---:|
+| Acerto | 100% | 100% |
+| Tokens de entrada, com cache | 37,9 mil | 68,0 mil |
+| Chamadas de ferramenta | 3,5 | 3 |
+| Duração | 16,4 s | 25,9 s |
+| Custo estimado, 12 execuções | US$ 0,59 | US$ 1,05 |
+
+**ADIAR**, pelo critério registrado: o acerto não caiu, mas não houve redução de 20% em tokens ou chamadas, e a duração piorou. Nesta amostra a tool só acrescentou custo.
+
+Limites: as perguntas saturaram (100% nas duas condições), então não medem ganho de qualidade; são de consulta, num repositório pequeno em que `Grep` basta; o prompt mandava usar a tool primeiro; o caminho pelo Gateway usa a tool genérica de invocação, que pode custar mais que uma tool direta. O corpus não inclui `.ps1`, assunto de uma das perguntas.
+
+**Recomendação:** não executar a fase 4 com esta evidência. Reavaliar só com tarefas em que a busca textual falhe (repositório maior ou vários repositórios).
 
 ## Rollback
 
