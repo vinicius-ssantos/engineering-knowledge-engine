@@ -1,5 +1,7 @@
 # Roadmap executável — ordem de implementação
 
+> **Pausa:** o v1 ficou experimental. Não implementar issues com a etiqueta `pos-v1` sem pedido específico do operador. Ver [o fechamento](../FECHAMENTO-V1.md).
+
 Programa #127; pesquisa #26. Estado: changes abertas em proposta, sem implementação. As dependências duras são de fechamento técnico; as pesquisas podem executar em paralelo e entregar evidência parcial. A IA pode revisar, editar, repriorizar e decidir alternativas/GO/NO-GO/ADIAR, registrando a justificativa e mantendo um DAG válido, sem gate humano obrigatório. Não ampliar autorização, ignorar gates técnicos ou fabricar evidência.
 
 ## Caminho crítico de produto
