@@ -31,3 +31,7 @@ Orquestrar busca de requisitos, ADRs, contratos, símbolos, testes e restriçõe
 
 Critérios: Fixtures com consultas simples/compostas, limite fan-out, dedup por identidade, escopo em cada busca, deadline, tratamento de contradição e falta de evidência; comparar seleção contra consulta única; nenhum loop ilimitado.
 Refinamentos e referências: https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/98
+
+## Pré-registro do compilador v1 sobre 9a44fce
+
+`POST /api/v1/tarefa/contexto`, desligado por padrão (`ke.v1.tarefa.enabled`). Plano determinístico, sem LLM: objetivo completo, até quatro identificadores citados e até três termos longos; no máximo oito consultas, dentro do prazo. Categorias classificadas pelo caminho; normativo apenas `openspec/specs/`. Trechos inteiros, orçamento em bytes serializados, tokens `UNKNOWN`. Categoria obrigatória ausente gera `INSUFFICIENT_EVIDENCE`; presente mas sem espaço gera `BUDGET_EXHAUSTED`. Mesma autenticação e revalidação da API v1. Contradições não são avaliadas. Rollback: desligar a propriedade.

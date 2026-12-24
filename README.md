@@ -17,6 +17,10 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
 
 O piloto usa banco descartável próprio, credenciais efêmeras e snapshot Git explícito. Não altera serviços compartilhados, não instala modelos e não chama provedores pagos. A API v1 exige grant de serviço válido, repositório, SHA e geração. A rota histórica `/api/contexto` nega acesso; fallback não contorna negação. Não exponha o piloto em interfaces externas.
 
+## Contexto por tarefa
+
+`POST /api/v1/tarefa/contexto` monta um pacote de evidências para uma tarefa (`BUG`, `FEATURE`, `REVIEW`, `IMPACTO`, `TESTE`). Fica desligado por padrão; ligue com `ke.v1.tarefa.enabled=true`. Usa o mesmo grant da API v1. Campos: `schemaVersion` (1), `tarefaRef`, `tipo`, `objetivo`, `repositorio`, `commitSha`, `geracao`, e opcionalmente `modo`, `categoriasObrigatorias`, `maxBytes` e `prazoMs`. O pacote não é ordem de execução e não prova suficiência além das categorias exigidas.
+
 ## Validações
 
 `mvnw verify` executa testes locais; os testes de integração PostgreSQL reais exigem `KE_V1_TEST_DSN`, `KE_V1_TEST_USER` e `KE_V1_TEST_PASSWORD` de um banco **descartável** `ke_m11_fixture`. O CI usa serviço isolado. Consulte o runbook para os limites e evidências. A qualificação histórica não deve ser usada como gate atual.
