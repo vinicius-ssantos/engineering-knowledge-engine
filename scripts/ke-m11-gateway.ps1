@@ -48,7 +48,12 @@ $metrics.gateway=@(foreach($t in $plano.tarefas){
   $amostras=@();$r=$null
   foreach($n in 1..5){
     $r=Invoke-Ke $args6 $gwToken
-    if($r.code -ne 200 -or $r.data.error -or $r.data.result.isError){throw ('gateway sem resposta '+$t.ref)}
+    if($r.code -ne 200 -or $r.data.error -or $r.data.result.isError){
+      # Só códigos e status; nunca o conteúdo.
+      $st='';if($r.data.result.content){$st=($r.data.result.content[0].text|ConvertFrom-Json).status}
+      Write-Host ('falha gateway '+$t.ref+' chamada='+$n+' http='+$r.code+' erro='+$r.data.error.data.code+' isError='+$r.data.result.isError+' status='+$st+' ms='+$r.ms)
+      throw ('gateway sem resposta '+$t.ref)
+    }
     $amostras+=$r.ms
   }
   $pacote=$r.data.result.content[0].text|ConvertFrom-Json
