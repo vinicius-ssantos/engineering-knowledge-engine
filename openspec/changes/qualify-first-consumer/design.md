@@ -29,6 +29,8 @@ Refinamentos e referências: https://github.com/vinicius-ssantos/engineering-kno
 ### #95 — Integrar primeiro consumidor real via Repo Research/AES
 Selecionar piloto autorizado (Repo Research existente ou consumidor AES, sem presumir acesso), adaptar contrato de contexto com proveniência e status de frescor, feature flag e fallback explicitamente degradado. Não criar nova superfície MCP pública por padrão.
 
+Herdado da #93: o E2E passa obrigatoriamente pelo Gateway, com identidade atestada; outra fronteira não encerra esse item.
+
 Critérios: E2E real consumidor→Gateway/fronteira→KE→contexto usado em tarefa, identidade e escopo verificados, correlação e telemetria; flag off/on, timeout, falha, negação e rollback; nenhuma alegação de integração se somente mock; mudanças em outro repo apenas autorizadas.
 Refinamentos e referências: https://github.com/vinicius-ssantos/engineering-knowledge-engine/issues/95
 

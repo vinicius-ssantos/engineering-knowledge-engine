@@ -10,7 +10,7 @@ class FiltroSegredos {
 
     private static final List<Pattern> PADROES = List.of(
         // PKCS#8 (simples ou cifrado), formatos por algoritmo e bloco PGP.
-        Pattern.compile("-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----"),
+        Pattern.compile("-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY(?: BLOCK)?-----"),
         Pattern.compile("\\bgh[ou]_[A-Za-z0-9]{36}\\b"),
         Pattern.compile("\\bgithub_pat_[A-Za-z0-9_]{22,}"),
         Pattern.compile("\\b(?:AKIA|ASIA)[0-9A-Z]{16}\\b"),

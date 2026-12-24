@@ -98,7 +98,14 @@ class FiltroSegredosTest {
                 "-----BEGIN CERTIFICATE-----",
                 "tokens github_pat_, gho_ e sk-ant- não podem ser versionados",
                 "a PRIVATE KEY fica fora do repositório",
-                "task-project-planning-and-estimation-guidelines"))
+                "task-project-planning-and-estimation-guidelines",
+                "task-proj-planning-and-estimation-guidelines"))
             assertFalse(FiltroSegredos.temSegredo(texto), texto);
+    }
+
+    @Test
+    void entradaRepetitivaNaoEstouraPilha() {
+        for (int repeticoes : new int[] {2030, 32_000})
+            assertFalse(FiltroSegredos.temSegredo("-----BEGIN " + "A ".repeat(repeticoes)));
     }
 }

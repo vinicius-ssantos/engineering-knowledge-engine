@@ -8,6 +8,7 @@
 - [x] #94 — Empacotar serviço operacional local e diagnóstico de saúde: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
 - [x] #94 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
 - [ ] #95 — Integrar primeiro consumidor real via Repo Research/AES: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
+- [ ] #95 — verificar no E2E a identidade atestada pelo Gateway (item BLOCKED herdado da #93).
 - [ ] #95 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
 - [ ] #96 — Qualificar baseline Java e piloto operacional: executar o escopo definido em design/spec e na issue, com alternativas e rollback.
 - [ ] #96 — validar critérios e refinamentos da issue, registrar evidência no SHA e decisão por capacidade; não concluir item bloqueado ou não testado como PASS.
