@@ -216,10 +216,16 @@ try{
       $u=Http '/api/v1/contexto' ($unica|ConvertTo-Json -Compress) $token
       if($p.code -ne 200 -or $u.code -ne 200){throw ('tarefa sem resposta '+$t.ref+' '+$p.code+' '+$u.code)}
       foreach($c in $p.data.evidencias){if((Hash-Text $c.conteudo) -ne $c.conteudoHash){throw 'evidencia divergente'}}
+      # Exploratório: mesmo orçamento aproximado da consulta única.
+      $pedido.maxBytes=20000
+      $e=Http '/api/v1/tarefa/contexto' ($pedido|ConvertTo-Json -Compress) $token
+      if($e.code -ne 200){throw ('pacote reduzido sem resposta '+$t.ref)}
+      $ec=@($e.data.evidencias|ForEach-Object{$_.caminho}|Select-Object -Unique)
       $pc=@($p.data.evidencias|ForEach-Object{$_.caminho}|Select-Object -Unique)
       $uc=@($u.data.chunks|ForEach-Object{$_.caminho}|Select-Object -Unique)
       [ordered]@{ref=$t.ref;tipo=$t.tipo;esperados=@($t.esperados).Count
         pacote_acertos=@($t.esperados|Where-Object{$pc -contains $_}).Count;pacote_status=$p.data.status;pacote_trechos=@($p.data.evidencias).Count;pacote_omitidas=$p.data.orcamento.omitidas;pacote_bytes=$p.bytes;pacote_ms=$p.ms
+        reduzido_acertos=@($t.esperados|Where-Object{$ec -contains $_}).Count;reduzido_status=$e.data.status;reduzido_trechos=@($e.data.evidencias).Count;reduzido_bytes=$e.bytes
         unica_acertos=@($t.esperados|Where-Object{$uc -contains $_}).Count;unica_trechos=@($u.data.chunks).Count;unica_bytes=$u.bytes;unica_ms=$u.ms}
     })
     $checks.tarefas_executadas='PASS'
@@ -307,7 +313,7 @@ try{
   Write-Output (([ordered]@{status='FAIL';testedRevision=$sha;phase=$phaseName;checks=$checks;host_samples=$samples;line=$_.InvocationInfo.ScriptLineNumber;errorType=$_.Exception.GetType().Name}|ConvertTo-Json -Depth 6 -Compress))
   throw 'Falha no piloto isolado. Consulte a fase e os checks registrados.'
 }finally{
-  foreach($p in @($proc,$api,$ollama)){if($p -and !$p.HasExited){$p.Kill($true);$p.WaitForExit()}}
+  foreach($p in @($proc,$api,$ollama)){if($p -and !$p.HasExited){Stop-Process -Id $p.Id -Force;$p.WaitForExit()}}
   if($started){docker stop $name|Out-Null}
   Remove-Item Env:POSTGRES_PASSWORD,Env:SPRING_DATASOURCE_URL,Env:SPRING_DATASOURCE_USERNAME,Env:SPRING_DATASOURCE_PASSWORD -ErrorAction SilentlyContinue
   # Ephemeral credentials/logs are never committed.
