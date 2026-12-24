@@ -112,7 +112,7 @@ class RecuperacaoConfiavelPgVectorTest {
             try (var app = SpringApplication.run(KnowledgeApplication.class,
                      "--spring.profiles.active=recuperacao-pgvector,contexto-api",
                      "--server.address=127.0.0.1", "--server.port=0", "--ke.v1.grants-file=" + arquivo,
-                     "--ke.v1.tarefa.enabled=true",
+                     "--ke.v1.tarefa.enabled=true", "--ke.v1.mcp.enabled=true", "--ke.v1.mcp.modo=lexical",
                      "--spring.datasource.url=" + url, "--spring.datasource.username=" + leitor,
                      "--spring.datasource.password=" + senha);
                  var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()) {
@@ -150,6 +150,21 @@ class RecuperacaoConfiavelPgVectorTest {
                 assertEquals("INSUFFICIENT_EVIDENCE", corpo.path("status").asText());
                 assertEquals(texto, corpo.path("evidencias").get(0).path("conteudo").asText());
                 assertFalse(pacote.body().contains("dadoexterno"));
+                var mcp = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/mcp"))
+                    .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
+                    .header("Accept", "application/json, text/event-stream")
+                    .header("Authorization", "Bearer " + token)
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(mapper.writeValueAsBytes(Map.of(
+                        "jsonrpc", "2.0", "id", 1, "method", "tools/call", "params", Map.of(
+                            "name", "get_task_context",
+                            "arguments", Map.of("tipo", "BUG", "objetivo", consulta)))))).build();
+                var chamada = client.send(mcp, HttpResponse.BodyHandlers.ofString());
+                assertEquals(200, chamada.statusCode());
+                var resultado = mapper.readTree(chamada.body()).path("result");
+                assertFalse(resultado.path("isError").asBoolean(), chamada.body());
+                var viaMcp = mapper.readTree(resultado.path("content").get(0).path("text").asText());
+                assertEquals(texto, viaMcp.path("evidencias").get(0).path("conteudo").asText());
+                assertFalse(chamada.body().contains("dadoexterno"));
                 Path nova = dir.resolve("nova.json");
                 Files.write(nova, mapper.writeValueAsBytes(Map.of("grants", List.of())));
                 Files.move(nova, arquivo, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
@@ -159,6 +174,7 @@ class RecuperacaoConfiavelPgVectorTest {
                 assertFalse(negada.body().contains(consulta));
                 assertFalse(negada.body().contains(escopo.geracao()));
                 assertEquals(403, client.send(tarefa, HttpResponse.BodyHandlers.ofString()).statusCode());
+                assertEquals(403, client.send(mcp, HttpResponse.BodyHandlers.ofString()).statusCode());
             }
         } finally {
             jdbc.execute("REVOKE SELECT ON ke_snapshot_v1, ke_chunk_v1 FROM " + leitor);

@@ -1,6 +1,6 @@
 # Plano: integrar o KE ao Gateway (#95)
 
-Estado: PROPOSTA, nada implementado. Base: `central-mcp-gateway` `6aea20f` (v0.55.0) e `personal-platform-infra` na `main`, lidos sem alteração.
+Estado: fase 1 implementada; fases 2 a 4 não executadas. Base: `central-mcp-gateway` `6aea20f` (v0.55.0) e `personal-platform-infra` na `main`, lidos sem alteração.
 
 ## O que já existe e o que falta
 
@@ -23,12 +23,16 @@ Estado: PROPOSTA, nada implementado. Base: `central-mcp-gateway` `6aea20f` (v0.5
 
 As fases 1 a 3 não alteram os outros dois repositórios.
 
-## Decisão pendente: identidade
+## Decisão de identidade: opção A
 
 A #95 pede identidade atestada pelo Gateway. Duas opções:
 
-- **A (recomendada para o piloto):** o KE confia na credencial de serviço do Gateway; o Gateway autentica o agente e a auditoria é correlacionada por `X-Request-ID`. Simples, mas não prova no KE quem é o usuário final. Registrar como limitação, sem marcar o critério como PASS integral.
+- **A (adotada para o piloto):** o KE confia na credencial de serviço do Gateway; o Gateway autentica o agente e a auditoria é correlacionada por `X-Request-ID`. Simples, mas não prova no KE quem é o usuário final. Registrar como limitação, sem marcar o critério como PASS integral.
 - **B:** o Gateway passa a enviar uma asserção assinada do chamador e o KE a valida. Atende o critério, mas muda o código do Gateway.
+
+## Fase 1: evidência
+
+`mvn -B clean verify` com pgvector descartável: 90 testes, 0 falhas, 5 ignorados. Cobre MCP sobre HTTP real com busca lexical e revogação. A função de descoberta do Gateway `6aea20f` classifica a tool como `read-only`, `untrusted`, `auto_allowed_read`. Ainda **NOT_TESTED**: uma instância do Gateway chamando o KE e a busca híbrida por esta rota.
 
 ## A confirmar antes da fase 2
 
