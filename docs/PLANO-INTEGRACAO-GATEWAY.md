@@ -1,6 +1,6 @@
 # Plano: integrar o KE ao Gateway (#95)
 
-Estado: fase 1 implementada; fases 2 a 4 não executadas. Base: `central-mcp-gateway` `6aea20f` (v0.55.0) e `personal-platform-infra` na `main`, lidos sem alteração.
+Estado: fases 1 e 2 executadas; fases 3 e 4 não executadas. Base: `central-mcp-gateway` `6aea20f` (v0.55.0) e `personal-platform-infra` na `main`, lidos sem alteração.
 
 ## O que já existe e o que falta
 
@@ -34,10 +34,16 @@ A #95 pede identidade atestada pelo Gateway. Duas opções:
 
 `mvn -B clean verify` com pgvector descartável: 90 testes, 0 falhas, 5 ignorados. Cobre MCP sobre HTTP real com busca lexical e revogação. A função de descoberta do Gateway `6aea20f` classifica a tool como `read-only`, `untrusted`, `auto_allowed_read`. Ainda **NOT_TESTED**: uma instância do Gateway chamando o KE e a busca híbrida por esta rota.
 
-## A confirmar antes da fase 2
+## Fase 2: evidência
 
-- Python 3.12 e `uv` no computador, ou usar a imagem publicada do Gateway.
-- Que a versão em produção se comporta como a `6aea20f` lida aqui.
+Gateway `6aea20f` isolado, KE `fbab25f`, modelo real, `scripts/ke-m11-pilot.ps1 -GatewayDir`. [Evidência](../benchmark/evidencia-ke-m11-gateway-isolado.json).
+
+- **Com a proteção de conteúdo ligada (padrão), o Gateway bloqueia a tool** (`DYNAMIC_TOOL_BLOCKED`): no caminho dinâmico não há confirmação para conteúdo `untrusted`.
+- As checagens abaixo rodaram com `GATEWAY_CONTENT_TRUST_ENFORCEMENT=false`, só na instância descartável. Seis tarefas com 12/12 arquivos esperados, credencial errada recusada, revogação sem conteúdo e remoção do upstream impede a chamada.
+- Latência de 30 chamadas: p50 371 ms, p95 445 ms. Uma chamada levou 2696 ms, logo depois de uma espera pelo limite; a causa provável é a recarga do modelo, não verificada.
+- O limite padrão (30 por minuto no grupo `gateway`) gerou 6 esperas. A espera não entra nas latências.
+
+**Para a fase 4:** o caminho dinâmico não serve sem desligar a proteção. A alternativa é uma entrada estática `ke.get_task_context` no catálogo do Gateway, marcada como `untrusted`, que usa confirmação por token em duas etapas. Exige mudar o `central-mcp-gateway`. Não declarar o conteúdo como confiável.
 
 ## Rollback
 
