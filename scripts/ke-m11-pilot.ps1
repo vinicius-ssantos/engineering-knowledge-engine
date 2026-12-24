@@ -1,5 +1,6 @@
-param([switch]$IsolatedFailureTest,[switch]$BenchmarkRanking,[switch]$TaskContext,[string]$SnapshotSha='31a2eecf88cee7c10a127081864a44fe1a1e43ee')
+param([switch]$IsolatedFailureTest,[switch]$BenchmarkRanking,[switch]$TaskContext,[string]$GatewayDir,[string]$SnapshotSha='31a2eecf88cee7c10a127081864a44fe1a1e43ee')
 if($BenchmarkRanking){$IsolatedFailureTest=$true}
+if($GatewayDir){$TaskContext=$true}
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location $root
@@ -25,7 +26,9 @@ $name='ke-m11-pilot-20261210'
 if(docker ps -a --filter ('name=^/'+$name+'$') --format '{{.Names}}'){throw 'fixture existente; nao reutilizar'}
 $dir=Join-Path $env:TEMP ('ke-m11-pilot-'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($dir)
-$proc=$null;$api=$null;$started=$false
+$proc=$null;$api=$null;$started=$false;$gw=$null
+# taskkill /T encerra só a árvore do processo que este script iniciou.
+function Stop-Gateway{if($script:gw -and !$script:gw.HasExited){taskkill /PID $script:gw.Id /T /F | Out-Null;$script:gw.WaitForExit()};$script:gw=$null}
 $checks=[ordered]@{}
 $metrics=[ordered]@{}
 function Hash-Text([string]$s){$h=[Security.Cryptography.SHA256]::Create();try{return -join ($h.ComputeHash([Text.Encoding]::UTF8.GetBytes($s))|ForEach-Object{$_.ToString('x2')})}finally{$h.Dispose()}}
@@ -154,6 +157,7 @@ try{
     $plano=[IO.File]::ReadAllText((Join-Path $root 'benchmark/tarefas-m12-smoke.json'),$utf)|ConvertFrom-Json
     $paths=@($plano.paths)
     $tarefaArgs=@('--ke.v1.tarefa.enabled=true')
+    if($GatewayDir){$tarefaArgs+='--ke.v1.mcp.enabled=true'}
   }
   [IO.File]::WriteAllText($manifest,(@{repository=$repo;commitSha=$SnapshotSha;paths=$paths}|ConvertTo-Json -Compress),$utf)
   $env:SPRING_DATASOURCE_URL='jdbc:postgresql://127.0.0.1:55439/ke_m11_pilot'
@@ -238,6 +242,9 @@ try{
     })
     $checks.tarefas_executadas='PASS'
   }
+  if($GatewayDir){
+    . (Join-Path $PSScriptRoot 'ke-m11-gateway.ps1')
+  }
   $phaseName='health'
   $checks.procedencia_trechos='PASS'
   Expect ((Http '/api/v1/contexto' $json '').code -eq 403) 'sem_credencial'
@@ -321,6 +328,7 @@ try{
   Write-Output (([ordered]@{status='FAIL';testedRevision=$sha;phase=$phaseName;checks=$checks;host_samples=$samples;line=$_.InvocationInfo.ScriptLineNumber;errorType=$_.Exception.GetType().Name}|ConvertTo-Json -Depth 6 -Compress))
   throw 'Falha no piloto isolado. Consulte a fase e os checks registrados.'
 }finally{
+  Stop-Gateway
   foreach($p in @($proc,$api,$ollama)){if($p -and !$p.HasExited){Stop-Process -Id $p.Id -Force;$p.WaitForExit()}}
   if($started){docker stop $name|Out-Null}
   Remove-Item Env:POSTGRES_PASSWORD,Env:SPRING_DATASOURCE_URL,Env:SPRING_DATASOURCE_USERNAME,Env:SPRING_DATASOURCE_PASSWORD -ErrorAction SilentlyContinue
@@ -331,7 +339,7 @@ try{
     foreach($file in @('manifest.json','grants.json','grants.json.tmp','grants.json.bak')){
       Remove-Item -LiteralPath (Join-Path $target $file) -Force -ErrorAction SilentlyContinue
     }
-    foreach($prefix in @('api','restore-api','ingest','ingest-repeat','ollama')){
+    foreach($prefix in @('api','restore-api','ingest','ingest-repeat','ollama','gw-on','gw-off')){
       foreach($suffix in @('.out','.err')){
         Remove-Item -LiteralPath (Join-Path $target ($prefix+$suffix)) -Force -ErrorAction SilentlyContinue
       }
