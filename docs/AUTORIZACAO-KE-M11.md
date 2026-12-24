@@ -1,0 +1,39 @@
+# Autorização, snapshot e egress no piloto KE-M11 (#93)
+
+## Decisão
+
+- **GO** para a fronteira local do piloto (credencial de serviço, loopback, banco descartável).
+- **BLOCKED** para identidade atestada pelo Gateway e autenticação com consumidor externo. A verificação passa a ser feita na #95, cujo aceite já exige E2E real consumidor→Gateway→KE com identidade e escopo verificados. Isso não vale como PASS: sem essa evidência, não há operação integrada (contrato v1, §2).
+
+Motivo da separação: o ambiente consultado em 10/12/2026 não tinha rota autorizada, e a #93 proíbe ampliar permissões ou substituir o Gateway. A alternativa, manter a #93 parada até a #95, travaria o fechamento da etapa 02, da qual a #95 depende.
+
+## Evidência
+
+Revisão `6d4dcc2025e4c4f954392acce6a1b7bb67c9abba`, JDK 21, Maven 3.9.11, PostgreSQL com a imagem pgvector fixada no workflow. `mvn -B clean verify`: 74 testes, 0 falhas, 5 ignorados (um de `KnowledgeApplicationTest` e quatro de `RecuperacaoPgVectorTest`, condicionais). OpenSpec 2.4.2, `validate deliver-trusted-retrieval --strict`: válida.
+
+| Critério | Teste | Estado |
+|---|---|---|
+| Identidade forjada | `legadoNaoConfiaEmClaims`, `semCredencialOuCredencialFalsa`, `rejeitaJsonAmbiguoAntesDaBusca` | PASS |
+| Path traversal e symlink | `rejeitaTraversalSymlinkSegredoERepoDivergente` | PASS |
+| SHA, repositório e geração divergentes | `scopeRepoShaEGeracaoNaoPodemSerForjados`, `geracaoAusenteOuIncompletaBloqueia` | PASS |
+| Corrida de revogação | `revogacaoDuranteBuscaImpedeEgress`, `revogacaoDuranteReadiness` | PASS |
+| Cache | `autorizaHttpComLeitorRestritoERevogaSemCache` | PASS |
+| Logs | o mesmo teste, caminhos de sucesso e negação | PASS |
+| Prompt injection | o mesmo teste: instrução volta como dado, sem conteúdo de outro repositório | PASS no KE; comportamento do consumidor NOT_TESTED |
+| Limite serializado | `envelopeSerializadoLimitadoSemCortarTrecho` | PASS |
+| Segredos | `FiltroSegredosTest`, `chavePrivadaPkcs8NaoSaiNemEntraNaConsulta` | PASS para os formatos listados |
+| Blobs exatos | `leBlobDoCommitNaoWorkspace` | PASS |
+| Menor privilégio | role somente leitura no teste HTTP | PASS |
+| Fallback não contorna negação | rota legada responde 403; `IntegracaoOptinServiceTest` | PASS |
+| Autenticação fim a fim | HTTP local real | PASS local; Gateway BLOCKED |
+
+## Achado corrigido
+
+O filtro só reconhecia cabeçalhos PEM com algoritmo no nome. Uma chave PKCS#8 (`PRIVATE KEY` ou `ENCRYPTED PRIVATE KEY`), um bloco PGP e os formatos `github_pat_`, `gho_`, `ghu_`, `AKIA`/`ASIA` e `sk-proj-`/`sk-ant-` passavam. Os testes falharam antes da correção.
+
+## Limites e rollback
+
+- A detecção é por padrões e não prova ausência de segredos.
+- Gerações já publicadas que contenham esses formatos passam a responder STALE quando o trecho for selecionado. O corpus piloto não foi reexecutado com o filtro novo, pois os clones não estão neste ambiente.
+- Pendentes: CI em JDK 25 sobre esta revisão e revisão automatizada independente. A change continua aberta.
+- Rollback: reverter `6d4dcc2`; não há migração de dados.
