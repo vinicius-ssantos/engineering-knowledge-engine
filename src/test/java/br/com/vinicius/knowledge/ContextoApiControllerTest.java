@@ -146,6 +146,17 @@ class ContextoApiControllerTest {
         mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON).content(body()))
             .andExpect(status().isConflict()).andExpect(jsonPath("$.chunks").isEmpty());
     }
+    @Test void chavePrivadaPkcs8NaoSaiNemEntraNaConsulta() throws Exception {
+        String cabecalho = "-----BEGIN " + "PRIVATE KEY-----";
+        mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON)
+                .content(body("owner/repo",SHA,GEN,cabecalho,"lexical",10)))
+            .andExpect(status().isBadRequest());
+        verifyNoInteractions(recuperacao);
+        when(recuperacao.buscar(anyString(),any(),any(),anyInt(),anyInt()))
+            .thenReturn(List.of(resultado(cabecalho+"\nfixture")));
+        mvc.perform(post(URL).header("Authorization","Bearer "+TOKEN).contentType(MediaType.APPLICATION_JSON).content(body()))
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.chunks").isEmpty());
+    }
     @Test void falhaEStaleNaoRetornamConteudo() throws Exception {
         when(recuperacao.buscar(anyString(),any(),any(),anyInt(),anyInt()))
             .thenThrow(new ServicoRecuperacaoHibrida.SnapshotIndisponivel()).thenThrow(new IllegalStateException("detalhe privado"));
