@@ -49,10 +49,6 @@
     "docs/especificacoes/RASTREABILIDADE-KE-V2.md",
     "docs/estrategia/KE-M18-agent-assisted-knowledge.md",
     "docs/estrategia/KE-maturidade-9-5.md",
-    "docs/estrategia/ROADMAP-IMPLEMENTACAO.md",
-    "scripts/ke-m11-gateway.ps1",
-    "scripts/ke-m11-pilot.ps1",
-    "scripts/ke-m11-ranking.ps1",
     "src/main/java/br/com/vinicius/knowledge/ChunkadorTexto.java",
     "src/main/java/br/com/vinicius/knowledge/CompiladorContexto.java",
     "src/main/java/br/com/vinicius/knowledge/ConfiguracaoMetricasKe.java",
@@ -82,10 +78,6 @@
     "src/main/java/br/com/vinicius/knowledge/ServicoRecuperacaoHibrida.java",
     "src/main/java/br/com/vinicius/knowledge/SondaEmbedding.java",
     "src/main/java/br/com/vinicius/knowledge/TarefaContextoController.java",
-    "src/main/resources/application-contexto-api.properties",
-    "src/main/resources/application.properties",
-    "src/main/resources/db/schema-v1.sql",
-    "src/main/resources/db/schema.sql",
     "src/test/java/br/com/vinicius/knowledge/BenchmarkRankingTest.java",
     "src/test/java/br/com/vinicius/knowledge/ChunkadorTextoTest.java",
     "src/test/java/br/com/vinicius/knowledge/ContextoApiControllerTest.java",
@@ -171,5 +163,6 @@
         "jsonb_agg|hash l[oó]gico|l[oó]gico"
       ]
     }
-  ]
+  ],
+  "corpus": "ajustado antes de qualquer execução do agente aos limites da ingestão: extensões elegíveis, linhas representáveis, 512 KiB e 512 trechos"
 }
