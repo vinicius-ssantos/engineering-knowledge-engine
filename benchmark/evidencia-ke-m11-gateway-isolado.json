@@ -1,0 +1,106 @@
+{
+  "origem": "transcrito da saída de scripts/ke-m11-pilot.ps1 -GatewayDir, Windows 11, PowerShell 5.1",
+  "status": "PASS",
+  "testedRevision": "fbab25f519b52db4beb456ba13b7b6682bd54661",
+  "gatewayRevision": "6aea20f940f17df6d78bdcd87f58e800cb7ede54",
+  "generation": "a0a92051ab74a68f2cd692cb24af4207d39372d36cef8975c73a6eb4ebf9a291",
+  "chunks": 97,
+  "checks": {
+    "gateway_protecao_bloqueia_nao_confiavel": "PASS",
+    "gateway_tarefas": "PASS",
+    "gateway_nega_credencial": "PASS",
+    "gateway_revogacao_sem_conteudo": "PASS",
+    "gateway_rollback_remove_tool": "PASS"
+  },
+  "protecaoConteudo": "ligada: bloqueio; desligada somente na instância descartável para as demais checagens",
+  "esperasPorLimite": 6,
+  "p50_ms": 371.26,
+  "p95_ms": 444.74,
+  "max_ms": 2696.21,
+  "tarefas": [
+    {
+      "ref": "T1",
+      "status": "COMPLETE",
+      "acertos": 2,
+      "trechos": 10,
+      "bytes": 19775,
+      "amostras_ms": [
+        420.7,
+        375.03,
+        409.48,
+        367.44,
+        375.1
+      ]
+    },
+    {
+      "ref": "T2",
+      "status": "COMPLETE",
+      "acertos": 2,
+      "trechos": 12,
+      "bytes": 20839,
+      "amostras_ms": [
+        400.78,
+        365.48,
+        377.55,
+        431.78,
+        366.75
+      ]
+    },
+    {
+      "ref": "T3",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "acertos": 2,
+      "trechos": 11,
+      "bytes": 20039,
+      "amostras_ms": [
+        419.66,
+        351.79,
+        379.01,
+        400.77,
+        371.26
+      ]
+    },
+    {
+      "ref": "T4",
+      "status": "COMPLETE",
+      "acertos": 2,
+      "trechos": 12,
+      "bytes": 20990,
+      "amostras_ms": [
+        444.74,
+        427.97,
+        366.74,
+        398.19,
+        379.71
+      ]
+    },
+    {
+      "ref": "T5",
+      "status": "COMPLETE",
+      "acertos": 2,
+      "trechos": 11,
+      "bytes": 20693,
+      "amostras_ms": [
+        2696.21,
+        292.71,
+        286.75,
+        274.12,
+        273.46
+      ]
+    },
+    {
+      "ref": "T6",
+      "status": "COMPLETE",
+      "acertos": 2,
+      "trechos": 10,
+      "bytes": 19443,
+      "amostras_ms": [
+        283.2,
+        277.74,
+        292.32,
+        277.6,
+        278.65
+      ]
+    }
+  ]
+}
