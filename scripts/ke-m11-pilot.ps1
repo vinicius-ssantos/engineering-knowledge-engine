@@ -1,6 +1,7 @@
-param([switch]$IsolatedFailureTest,[switch]$BenchmarkRanking,[switch]$TaskContext,[string]$GatewayDir,[string]$SnapshotSha='31a2eecf88cee7c10a127081864a44fe1a1e43ee')
+param([switch]$IsolatedFailureTest,[switch]$BenchmarkRanking,[switch]$TaskContext,[string]$GatewayDir,[switch]$AvaliarAgente,[string]$SnapshotSha='31a2eecf88cee7c10a127081864a44fe1a1e43ee')
 if($BenchmarkRanking){$IsolatedFailureTest=$true}
 if($GatewayDir){$TaskContext=$true}
+if($AvaliarAgente -and !$GatewayDir){throw 'AvaliarAgente exige GatewayDir'}
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location $root
@@ -156,6 +157,7 @@ try{
   if($TaskContext){
     $plano=[IO.File]::ReadAllText((Join-Path $root 'benchmark/tarefas-m12-smoke.json'),$utf)|ConvertFrom-Json
     $paths=@($plano.paths)
+    if($AvaliarAgente){$fase3=[IO.File]::ReadAllText((Join-Path $root 'benchmark/tarefas-fase3.json'),$utf)|ConvertFrom-Json;$paths=@($fase3.paths)}
     $tarefaArgs=@('--ke.v1.tarefa.enabled=true')
     if($GatewayDir){$tarefaArgs+='--ke.v1.mcp.enabled=true'}
   }
@@ -164,14 +166,15 @@ try{
   $env:SPRING_DATASOURCE_USERNAME='ke_writer';$env:SPRING_DATASOURCE_PASSWORD=$writer
   $ingestArgs=@('--spring.profiles.active=recuperacao-pgvector,ingestao-corpus',('--ke.v1.repo-root='+$root),('--ke.v1.manifest-file='+$manifest),('--ke.v1.allowed-repository='+$repo),('--ke.v1.allowed-commit='+$SnapshotSha))
   $proc=JavaProcess 'ingest' $ingestArgs
-  Wait-Owned $proc 180
+  $limiteIngestao=180;if($AvaliarAgente){$limiteIngestao=1200}
+  Wait-Owned $proc $limiteIngestao
   $row=docker exec $name psql -U postgres -d ke_m11_pilot -At -F '|' -c 'SELECT geracao,total_chunks,repositorio,commit_sha FROM ke_snapshot_v1;'
   if($LASTEXITCODE -ne 0 -or @($row).Count -ne 1){throw 'geracao nao publicada'}
   $parts=$row.Split('|');$gen=$parts[0];$chunks=[int]$parts[1]
   Expect ($gen -match '^[0-9a-f]{64}$' -and $chunks -gt 0 -and $parts[2] -eq $repo -and $parts[3] -eq $SnapshotSha) 'ingestao_real_git_ollama_pgvector'
   $metrics.chunks=$chunks
   $proc=JavaProcess 'ingest-repeat' $ingestArgs
-  Wait-Owned $proc 180
+  Wait-Owned $proc $limiteIngestao
   $count=docker exec $name psql -U postgres -d ke_m11_pilot -Atc 'SELECT count(*) FROM ke_chunk_v1;'
   Expect ([int]$count -eq $chunks) 'reingestao_idempotente'
   # Actual DB permissions, not application simulation. Check privileges without performing a mutation.
@@ -180,7 +183,7 @@ try{
   $env:SPRING_DATASOURCE_USERNAME='ke_reader';$env:SPRING_DATASOURCE_PASSWORD=$reader
   $token=[guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')
   $grant=Join-Path $dir 'grants.json'
-  $g=[ordered]@{tokenSha256=(Hash-Text $token);identity='ke-local-pilot';repository=$repo;commitSha=$SnapshotSha;generation=$gen;expiresAt=[DateTime]::UtcNow.AddMinutes(15).ToString('o');revoked=$false}
+  $g=[ordered]@{tokenSha256=(Hash-Text $token);identity='ke-local-pilot';repository=$repo;commitSha=$SnapshotSha;generation=$gen;expiresAt=[DateTime]::UtcNow.AddMinutes($(if($AvaliarAgente){90}else{15})).ToString('o');revoked=$false}
   [IO.File]::WriteAllText($grant,(@{grants=@($g)}|ConvertTo-Json -Depth 5 -Compress),$utf)
   $api=JavaProcess 'api' (@('--spring.profiles.active=recuperacao-pgvector,contexto-api','--server.port=18083',('--ke.v1.grants-file='+$grant))+$tarefaArgs)
   $body=[ordered]@{repositorio=$repo;commitSha=$SnapshotSha;geracao=$gen;consulta='autonomia';modo='lexical';limite=5;kRrf=60}
