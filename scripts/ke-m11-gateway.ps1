@@ -26,11 +26,11 @@ function Start-Gateway([string]$fase,[string]$protecao){
 $script:esperasLimite=0
 # Respeita o limite padrão do Gateway; a espera não entra no tempo medido.
 function Invoke-Ke($argumentos,[string]$credencial){
-  for($tentativa=0;$tentativa -lt 3;$tentativa++){
+  for($tentativa=0;$tentativa -lt 8;$tentativa++){
     $r=Invoke-KeUmaVez $argumentos $credencial
     if($r.code -ne 429){return $r}
     $script:esperasLimite++
-    Start-Sleep -Seconds ([math]::Min([math]::Max($r.espera,1),65))
+    Start-Sleep -Seconds ([math]::Min([math]::Max($r.espera,10),65))
   }
   return $r
 }
