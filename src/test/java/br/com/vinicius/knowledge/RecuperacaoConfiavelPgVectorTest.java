@@ -112,6 +112,7 @@ class RecuperacaoConfiavelPgVectorTest {
             try (var app = SpringApplication.run(KnowledgeApplication.class,
                      "--spring.profiles.active=recuperacao-pgvector,contexto-api",
                      "--server.address=127.0.0.1", "--server.port=0", "--ke.v1.grants-file=" + arquivo,
+                     "--ke.v1.tarefa.enabled=true",
                      "--spring.datasource.url=" + url, "--spring.datasource.username=" + leitor,
                      "--spring.datasource.password=" + senha);
                  var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()) {
@@ -136,6 +137,19 @@ class RecuperacaoConfiavelPgVectorTest {
                 assertEquals(texto, chunks.get(0).path("conteudo").asText());
                 assertEquals("nao_confiavel", chunks.get(0).path("confiabilidade").asText());
                 assertFalse(resposta.body().contains("dadoexterno"));
+                var tarefa = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/tarefa/contexto"))
+                    .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
+                    .header("Authorization", "Bearer " + token)
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(mapper.writeValueAsBytes(Map.of(
+                        "schemaVersion", 1, "tarefaRef", "BUG-1", "tipo", "BUG", "objetivo", consulta,
+                        "repositorio", escopo.repositorio(), "commitSha", SHA1, "geracao", escopo.geracao(),
+                        "modo", "lexical")))).build();
+                var pacote = client.send(tarefa, HttpResponse.BodyHandlers.ofString());
+                assertEquals(200, pacote.statusCode());
+                var corpo = mapper.readTree(pacote.body());
+                assertEquals("INSUFFICIENT_EVIDENCE", corpo.path("status").asText());
+                assertEquals(texto, corpo.path("evidencias").get(0).path("conteudo").asText());
+                assertFalse(pacote.body().contains("dadoexterno"));
                 Path nova = dir.resolve("nova.json");
                 Files.write(nova, mapper.writeValueAsBytes(Map.of("grants", List.of())));
                 Files.move(nova, arquivo, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
@@ -144,6 +158,7 @@ class RecuperacaoConfiavelPgVectorTest {
                 assertEquals("no-store", negada.headers().firstValue("Cache-Control").orElseThrow());
                 assertFalse(negada.body().contains(consulta));
                 assertFalse(negada.body().contains(escopo.geracao()));
+                assertEquals(403, client.send(tarefa, HttpResponse.BodyHandlers.ofString()).statusCode());
             }
         } finally {
             jdbc.execute("REVOKE SELECT ON ke_snapshot_v1, ke_chunk_v1 FROM " + leitor);

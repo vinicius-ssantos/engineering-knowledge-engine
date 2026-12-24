@@ -1,0 +1,151 @@
+{
+  "status": "PASS",
+  "origem": "transcrito da saída JSON de scripts/ke-m11-pilot.ps1 -TaskContext em Windows 11, PowerShell 5.1",
+  "testedRevision": "896eb175f4f3b92903203a9f9427f9e3752c4f1f",
+  "generation": "132ef0eb4c9dd74ad18d5638055327ec46db7e70f9bba21223388f94a053106c",
+  "jar_sha256": "303135c49cd8320fd86bc66eb21a51bd8e08edf05b0d11bdaa2f26d13eb08c5f",
+  "postgresql": "17.12",
+  "pgvector": "0.8.7",
+  "chunks": 96,
+  "limitacao": "n=6, acerto por arquivo, tarefas e rótulos escritos pelo autor da implementação; medição de 20 KB definida depois da primeira execução (exploratória)",
+  "tarefas": [
+    {
+      "ref": "T1",
+      "tipo": "BUG",
+      "esperados": 2,
+      "status": "COMPLETE",
+      "pacote": {
+        "acertos": 2,
+        "trechos": 28,
+        "bytes": 48903,
+        "ms": 1644.02
+      },
+      "reduzido20k": {
+        "acertos": 2,
+        "trechos": 11,
+        "bytes": 19556
+      },
+      "unica": {
+        "acertos": 2,
+        "trechos": 10,
+        "bytes": 19717,
+        "ms": 372.87
+      }
+    },
+    {
+      "ref": "T2",
+      "tipo": "BUG",
+      "esperados": 2,
+      "status": "COMPLETE",
+      "pacote": {
+        "acertos": 2,
+        "trechos": 29,
+        "bytes": 48377,
+        "ms": 1440.52
+      },
+      "reduzido20k": {
+        "acertos": 2,
+        "trechos": 12,
+        "bytes": 19717
+      },
+      "unica": {
+        "acertos": 1,
+        "trechos": 10,
+        "bytes": 19639,
+        "ms": 373.32
+      }
+    },
+    {
+      "ref": "T3",
+      "tipo": "FEATURE",
+      "esperados": 2,
+      "status": "INSUFFICIENT_EVIDENCE",
+      "pacote": {
+        "acertos": 2,
+        "trechos": 28,
+        "bytes": 47817,
+        "ms": 1282.1
+      },
+      "reduzido20k": {
+        "acertos": 2,
+        "trechos": 11,
+        "bytes": 19039
+      },
+      "unica": {
+        "acertos": 2,
+        "trechos": 10,
+        "bytes": 20102,
+        "ms": 334.61
+      }
+    },
+    {
+      "ref": "T4",
+      "tipo": "REVIEW",
+      "esperados": 2,
+      "status": "COMPLETE",
+      "pacote": {
+        "acertos": 2,
+        "trechos": 29,
+        "bytes": 49512,
+        "ms": 1564.95
+      },
+      "reduzido20k": {
+        "acertos": 2,
+        "trechos": 12,
+        "bytes": 19970
+      },
+      "unica": {
+        "acertos": 2,
+        "trechos": 10,
+        "bytes": 18712,
+        "ms": 350.81
+      }
+    },
+    {
+      "ref": "T5",
+      "tipo": "IMPACTO",
+      "esperados": 2,
+      "status": "COMPLETE",
+      "pacote": {
+        "acertos": 2,
+        "trechos": 23,
+        "bytes": 39110,
+        "ms": 1314.51
+      },
+      "reduzido20k": {
+        "acertos": 2,
+        "trechos": 11,
+        "bytes": 19748
+      },
+      "unica": {
+        "acertos": 2,
+        "trechos": 10,
+        "bytes": 19458,
+        "ms": 357.56
+      }
+    },
+    {
+      "ref": "T6",
+      "tipo": "TESTE",
+      "esperados": 2,
+      "status": "COMPLETE",
+      "pacote": {
+        "acertos": 2,
+        "trechos": 25,
+        "bytes": 44408,
+        "ms": 1561.17
+      },
+      "reduzido20k": {
+        "acertos": 2,
+        "trechos": 10,
+        "bytes": 18538
+      },
+      "unica": {
+        "acertos": 2,
+        "trechos": 10,
+        "bytes": 19875,
+        "ms": 341.63
+      }
+    }
+  ]
+}

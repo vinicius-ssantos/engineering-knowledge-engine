@@ -1,0 +1,87 @@
+{
+  "paths": [
+    "AGENTS.md",
+    "docs/adr/0001-boundary.md",
+    "docs/adr/0003-autonomia-sem-gate-humano.md",
+    "docs/adr/0004-produto-e-qualificacao-m11.md",
+    "docs/THREAT-MODEL.md",
+    "docs/CONTRATO-PRODUTO-KE-V1.md",
+    "docs/OPERACAO-KE-M11.md",
+    "openspec/specs/define-product-contract/spec.md",
+    "src/main/java/br/com/vinicius/knowledge/LeitorGitKe.java",
+    "src/main/java/br/com/vinicius/knowledge/ManifestoKe.java",
+    "src/main/java/br/com/vinicius/knowledge/EscopoKe.java",
+    "src/main/java/br/com/vinicius/knowledge/PoliticaAcessoKe.java",
+    "src/main/java/br/com/vinicius/knowledge/ContextoApiController.java",
+    "src/main/java/br/com/vinicius/knowledge/SaudeKeController.java",
+    "src/main/java/br/com/vinicius/knowledge/ServicoRecuperacaoHibrida.java",
+    "src/main/java/br/com/vinicius/knowledge/IngestaoSnapshotKe.java",
+    "src/main/java/br/com/vinicius/knowledge/CompiladorContexto.java",
+    "src/main/java/br/com/vinicius/knowledge/TarefaContextoController.java",
+    "src/main/java/br/com/vinicius/knowledge/HashesKe.java",
+    "src/main/java/br/com/vinicius/knowledge/EntradaJsonKe.java",
+    "src/main/java/br/com/vinicius/knowledge/MetricasRecuperacao.java",
+    "src/main/java/br/com/vinicius/knowledge/EmbeddingKeV1.java",
+    "src/test/java/br/com/vinicius/knowledge/IngestaoCorpusRunnerTest.java",
+    "src/test/java/br/com/vinicius/knowledge/ContextoApiControllerTest.java",
+    "src/test/java/br/com/vinicius/knowledge/SaudeKeControllerTest.java",
+    "src/test/java/br/com/vinicius/knowledge/TarefaContextoControllerTest.java",
+    "src/test/java/br/com/vinicius/knowledge/ServicoRecuperacaoHibridaTest.java"
+  ],
+  "tarefas": [
+    {
+      "ref": "T1",
+      "tipo": "BUG",
+      "objetivo": "Corrigir LeitorGitKe quando um symlink no commit é aceito como arquivo",
+      "esperados": [
+        "src/main/java/br/com/vinicius/knowledge/LeitorGitKe.java",
+        "src/test/java/br/com/vinicius/knowledge/IngestaoCorpusRunnerTest.java"
+      ]
+    },
+    {
+      "ref": "T2",
+      "tipo": "BUG",
+      "objetivo": "Acesso revogado durante a busca ainda devolve conteudo ao consumidor",
+      "esperados": [
+        "src/main/java/br/com/vinicius/knowledge/ContextoApiController.java",
+        "src/test/java/br/com/vinicius/knowledge/ContextoApiControllerTest.java"
+      ]
+    },
+    {
+      "ref": "T3",
+      "tipo": "FEATURE",
+      "objetivo": "Adicionar um novo estado HTTP quando a geração autorizada estiver indisponível",
+      "esperados": [
+        "docs/CONTRATO-PRODUTO-KE-V1.md",
+        "src/main/java/br/com/vinicius/knowledge/ContextoApiController.java"
+      ]
+    },
+    {
+      "ref": "T4",
+      "tipo": "REVIEW",
+      "objetivo": "Revisar a fusão RRF e o desempate por identidade de trecho em ServicoRecuperacaoHibrida",
+      "esperados": [
+        "src/main/java/br/com/vinicius/knowledge/ServicoRecuperacaoHibrida.java",
+        "src/test/java/br/com/vinicius/knowledge/ServicoRecuperacaoHibridaTest.java"
+      ]
+    },
+    {
+      "ref": "T5",
+      "tipo": "IMPACTO",
+      "objetivo": "Mudar o formato do manifesto que identifica a geração do snapshot",
+      "esperados": [
+        "src/main/java/br/com/vinicius/knowledge/ManifestoKe.java",
+        "src/main/java/br/com/vinicius/knowledge/IngestaoSnapshotKe.java"
+      ]
+    },
+    {
+      "ref": "T6",
+      "tipo": "TESTE",
+      "objetivo": "Cobrir a readiness quando a revogação acontece durante a verificação em SaudeKeController",
+      "esperados": [
+        "src/main/java/br/com/vinicius/knowledge/SaudeKeController.java",
+        "src/test/java/br/com/vinicius/knowledge/SaudeKeControllerTest.java"
+      ]
+    }
+  ]
+}
