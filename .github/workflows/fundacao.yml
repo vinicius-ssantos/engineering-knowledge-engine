@@ -33,6 +33,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - name: Verificar a ficha do projeto
+        run: python3 scripts/verificar-ficha.py docs/FICHA.md
       - name: Compilar e testar Java
         run: ./mvnw -B -ntp verify
   imagem:
