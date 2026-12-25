@@ -26,6 +26,7 @@ Fontes: `README.md`, `docs/AUTORIZACAO-KE-M11.md`, `docs/FECHAMENTO-V1.md`.
 
 ## Limites e recursos
 Cada indexação aceita até 100 arquivos, 512 KiB, 512 trechos, 64 KiB por arquivo e linhas de até 1400 caracteres, um repositório por concessão. Arquivos `.ps1`, `.sql` e `.properties` não entram.
+Na VPS (sem GPU), uma rajada de consultas híbridas sustentou cerca de 5 por segundo; mais paralelismo só aumenta a espera.
 Fontes: `docs/FECHAMENTO-V1.md`, `src/main/java/br/com/vinicius/knowledge/IngestaoSnapshotKe.java`, `src/main/java/br/com/vinicius/knowledge/LeitorGitKe.java`.
 
 ## Quando falha

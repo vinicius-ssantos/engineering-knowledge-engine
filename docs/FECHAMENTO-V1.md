@@ -18,7 +18,7 @@ O v1 fica como serviço **local e experimental**. A adoção está **ADIADA**: n
 - O Gateway bloqueia a tool no caminho dinâmico com a proteção de conteúdo ligada.
 - O KE não recebe a identidade do usuário final.
 - O filtro de segredos é por padrões e não prova ausência de segredos.
-- Medições com um cliente e corpus pequeno; sem teste de carga.
+- Medições com corpus pequeno; carga medida só em rajada curta, cerca de 5 consultas por segundo.
 - As mudanças OpenSpec não qualificadas continuam como propostas, sem arquivamento.
 
 ## Ensaio na VPS
@@ -36,6 +36,42 @@ Em 2026-12-24, o commit `28e7b5d` rodou de ponta a ponta na VPS (KVM 4, sem GPU,
 | Sem credencial e após revogação | 403 |
 
 Nas 18 chamadas, 9 vieram `COMPLETE` e 9 `INSUFFICIENT_EVIDENCE` (alguma categoria obrigatória sem evidência, em 20 mil bytes). Não foram testados: Gateway, agente, backup e restauração, carga, concorrência e operação contínua. Contêineres, rede, imagens, código e credenciais do ensaio foram removidos.
+
+## Uso na VPS e nova medição (2026-12-25)
+
+Depois do fechamento, o KE passou a rodar no k3s da VPS com três índices (este repositório, o `personal-platform-infra` e um mapa gerado das fichas), e um agente no PC do operador consulta por uma ferramenta MCP local (SSH).
+
+### Agente com e sem o KE
+
+Seis perguntas e o gabarito automático foram fixados antes da execução (`scripts/avaliar-agente-ke.py` no `personal-platform-infra`, commit `49edb85`). Os dois lados tinham leitura de um clone do infra em `d72fb3f`; um deles tinha também a ferramenta KE. Modelo `sonnet` do Claude Code 2.1.140, uma execução por pergunta e lado.
+
+| Medida | Sem KE | Com KE |
+|---|---|---|
+| Acertos pelo gabarito | 5/6 | 4/6 |
+| Chamadas de ferramenta | 28 | 12 |
+| Tokens (com cache) | 616768 | 343493 |
+| Tempo total | 111 s | 76 s |
+
+Leitura: **não houve ganho de qualidade**, e a adoção continua **ADIADA**. O agente usou o KE em só 2 das 6 perguntas; nas outras quatro a diferença entre os lados é variação da execução. Nessas 2 houve menos descoberta (20 chamadas sem KE, 5 com), o que é um indício e não uma conclusão. O gabarito é frágil: na pergunta 2 (ambígua) os dois lados erraram, e na pergunta 4 o acerto sem KE parece falso positivo, pois a resposta diz não ter encontrado o limite.
+
+### Restauração do banco
+
+Um `pg_dump` novo do banco `ke` da VPS foi restaurado num contêiner descartável, sem rede, com a mesma imagem do PostgreSQL: 4 gerações e 695 trechos com resumos MD5 idênticos aos da origem. O ensaio não exercitou o backup cifrado no R2, que depende da chave privada.
+
+### Revogação e carga no k3s
+
+Executado com `scripts/qualificar-vps-ke.py` do `personal-platform-infra` (commit `a13af68`).
+
+- Revogação: a concessão do mapa respondeu 200, depois 403 quando revogada (outro índice seguiu 200) e 200 depois de restaurada. Cada troca reinicia o KE.
+- Carga: 60 consultas híbridas por nível, todas 200, sem reinício de contêiner durante a carga.
+
+| Consultas paralelas | Mediana | p95 | Máximo | Tempo das 60 |
+|---|---|---|---|---|
+| 1 | 210 ms | 248 ms | 316 ms | 12,7 s |
+| 4 | 841 ms | 986 ms | 1083 ms | 12,4 s |
+| 8 | 1786 ms | 1988 ms | 2116 ms | 12,7 s |
+
+A vazão fica em cerca de 5 consultas por segundo nos três níveis: paralelismo só aumenta a espera. É uma rajada curta pelo port-forward, não um teste de operação contínua.
 
 ## Quando retomar
 
