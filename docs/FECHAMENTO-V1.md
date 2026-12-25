@@ -18,7 +18,7 @@ O v1 fica como serviço **local e experimental**. A adoção está **ADIADA**: n
 - O Gateway bloqueia a tool no caminho dinâmico com a proteção de conteúdo ligada.
 - O KE não recebe a identidade do usuário final.
 - O filtro de segredos é por padrões e não prova ausência de segredos.
-- Medições com um cliente e corpus pequeno; sem teste de carga.
+- Medições com corpus pequeno; carga medida só em rajada curta, cerca de 5 consultas por segundo.
 - As mudanças OpenSpec não qualificadas continuam como propostas, sem arquivamento.
 
 ## Ensaio na VPS
@@ -58,9 +58,20 @@ Leitura: **não houve ganho de qualidade**, e a adoção continua **ADIADA**. O 
 
 Um `pg_dump` novo do banco `ke` da VPS foi restaurado num contêiner descartável, sem rede, com a mesma imagem do PostgreSQL: 4 gerações e 695 trechos com resumos MD5 idênticos aos da origem. O ensaio não exercitou o backup cifrado no R2, que depende da chave privada.
 
-### Ainda não testado no k3s
+### Revogação e carga no k3s
 
-Revogação de concessão e carga concorrente: **NOT_TESTED** neste ambiente. A revogação tem testes no CI e respondeu 403 no ensaio de 24/12 em Docker.
+Executado com `scripts/qualificar-vps-ke.py` do `personal-platform-infra` (commit `a13af68`).
+
+- Revogação: a concessão do mapa respondeu 200, depois 403 quando revogada (outro índice seguiu 200) e 200 depois de restaurada. Cada troca reinicia o KE.
+- Carga: 60 consultas híbridas por nível, todas 200, sem reinício de contêiner durante a carga.
+
+| Consultas paralelas | Mediana | p95 | Máximo | Tempo das 60 |
+|---|---|---|---|---|
+| 1 | 210 ms | 248 ms | 316 ms | 12,7 s |
+| 4 | 841 ms | 986 ms | 1083 ms | 12,4 s |
+| 8 | 1786 ms | 1988 ms | 2116 ms | 12,7 s |
+
+A vazão fica em cerca de 5 consultas por segundo nos três níveis: paralelismo só aumenta a espera. É uma rajada curta pelo port-forward, não um teste de operação contínua.
 
 ## Quando retomar
 
