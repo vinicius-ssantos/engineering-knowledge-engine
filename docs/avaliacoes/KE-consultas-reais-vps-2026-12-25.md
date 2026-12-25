@@ -13,4 +13,3 @@ A lexical usa `plainto_tsquery`, que exige todos os termos no mesmo trecho; por 
 
 Lacuna que continua em todos os modos: perguntas sobre limites de indexação e tamanho máximo de arquivo não trazem `IngestaoSnapshotKe.java` nem, para a segunda, `LeitorGitKe.java`. Reavaliar com perguntas de uso real antes de mexer em trechos ou ranking. A adoção continua ADIAR.
 
-Para buscar um identificador no modo lexical, use um termo só ou poucos que apareçam juntos.
