@@ -37,6 +37,31 @@ Em 2026-12-24, o commit `28e7b5d` rodou de ponta a ponta na VPS (KVM 4, sem GPU,
 
 Nas 18 chamadas, 9 vieram `COMPLETE` e 9 `INSUFFICIENT_EVIDENCE` (alguma categoria obrigatória sem evidência, em 20 mil bytes). Não foram testados: Gateway, agente, backup e restauração, carga, concorrência e operação contínua. Contêineres, rede, imagens, código e credenciais do ensaio foram removidos.
 
+## Uso na VPS e nova medição (2026-12-25)
+
+Depois do fechamento, o KE passou a rodar no k3s da VPS com três índices (este repositório, o `personal-platform-infra` e um mapa gerado das fichas), e um agente no PC do operador consulta por uma ferramenta MCP local (SSH).
+
+### Agente com e sem o KE
+
+Seis perguntas e o gabarito automático foram fixados antes da execução (`scripts/avaliar-agente-ke.py` no `personal-platform-infra`, commit `49edb85`). Os dois lados tinham leitura de um clone do infra em `d72fb3f`; um deles tinha também a ferramenta KE. Modelo `sonnet` do Claude Code 2.1.140, uma execução por pergunta e lado.
+
+| Medida | Sem KE | Com KE |
+|---|---|---|
+| Acertos pelo gabarito | 5/6 | 4/6 |
+| Chamadas de ferramenta | 28 | 12 |
+| Tokens (com cache) | 616768 | 343493 |
+| Tempo total | 111 s | 76 s |
+
+Leitura: **não houve ganho de qualidade**, e a adoção continua **ADIADA**. O agente usou o KE em só 2 das 6 perguntas; nas outras quatro a diferença entre os lados é variação da execução. Nessas 2 houve menos descoberta (20 chamadas sem KE, 5 com), o que é um indício e não uma conclusão. O gabarito é frágil: na pergunta 2 (ambígua) os dois lados erraram, e na pergunta 4 o acerto sem KE parece falso positivo, pois a resposta diz não ter encontrado o limite.
+
+### Restauração do banco
+
+Um `pg_dump` novo do banco `ke` da VPS foi restaurado num contêiner descartável, sem rede, com a mesma imagem do PostgreSQL: 4 gerações e 695 trechos com resumos MD5 idênticos aos da origem. O ensaio não exercitou o backup cifrado no R2, que depende da chave privada.
+
+### Ainda não testado no k3s
+
+Revogação de concessão e carga concorrente: **NOT_TESTED** neste ambiente. A revogação tem testes no CI e respondeu 403 no ensaio de 24/12 em Docker.
+
 ## Quando retomar
 
 Retomar quando houver um caso real em que a busca textual não baste, como um repositório grande ou vários repositórios. A #95 (consumidor) e a #102 (qualificação em tarefas reais) ficam abertas para isso. O primeiro passo seria ampliar os limites de indexação e repetir a fase 3 com perguntas que não saturem.
